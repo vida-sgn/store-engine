@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# فروشگاه‌ساز (Store Engine)
 
-## Getting Started
+موتور فروشگاه‌ساز **مالتی‌تننت** با معماری **Server-Driven UI**: پنل ادمین با ویرایشگر بصری [Puck](https://puckeditor.com) چیدمان صفحه را به JSON تبدیل می‌کند و ویتترین همان JSON را سمت سرور رندر می‌کند.
 
-First, run the development server:
+## معماری
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+پنل ادمین (Puck Builder)  --PUT /api/pages/:shop/:page-->  ذخیره‌گاه JSON (.data/pages)
+        |                                                              |
+        |                                              GET (خوانده سمت سرور)
+        v                                                              v
+  /admin/[shopId]/builder/[pageId]                 /store/[shopSlug]/[...slug]  (SSR)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **پروکسی مالتی‌تننت** (`proxy.ts`): هر ساب‌دامین (مثلاً `demo.localhost:3000`) به ویتترین همان فروشگاه rewrite می‌شود.
+- **صفحه‌ساز** (`/admin/[shopId]/builder/[pageId]`): درگ‌اند‌دراپ بلاک‌ها با Puck؛ دکمه «انتشار» داده صفحه را به API می‌فرستد.
+- **ویتترین** (`/store/[shopSlug]/[...slug]`): Server Component که JSON منتشرشده را می‌خواند و با `Render` خود Puck رندر می‌کند — رندر واقعی Server-Driven.
+- **رجیستری فروشگاه‌ها** (`lib/shops.ts`): رابط بین `shopId` (پنل ادمین) و `shopSlug` (ویتترین)؛ بعداً از بک‌اند Go پر می‌شود.
+- **ذخیره‌گاه صفحه** (`lib/page-store.ts`): فعلاً فایل‌محور (`.data/pages`) تا بک‌اند Go آماده شود.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## بلاک‌های آماده
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| بلاک | توضیح |
+| --- | --- |
+| Hero | بنر اصلی با تصویر پس‌زمینه، دکمه و چینش قابل تنظیم |
+| Features | شبکه مزیت‌ها با آیتم‌های تکرارشدنی (array field) |
+| ProductGrid | شبکه محصولات با تعداد ستون و نمایش قیمت اختیاری |
 
-## Learn More
+## اجرا
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- صفحه اصلی پروژه: http://localhost:3000
+- پنل ادمین: http://localhost:3000/admin/1/builder/home
+- ویتترین نمونه: http://localhost:3000/store/demo/home
+- تست ساب‌دامین: `demo.localhost:3000`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## مراحل بعدی
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- اتصال به بک‌اند Go (`NEXT_PUBLIC_API_URL`) و جایگزینی `page-store` و `shops`
+- احراز هویت پنل ادمین
+- بلوک‌های بیشتر (بنر تخفیف، اسلایدر، فرم تماس و…)
