@@ -134,7 +134,7 @@ export default function BuilderPage() {
 
   return (
     <div className="relative h-screen w-full" dir="ltr">
-      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"}>
+      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay}>
         <PageDataProvider value={pageData}>
         <Puck
           config={puckConfig}

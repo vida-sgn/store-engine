@@ -5,6 +5,13 @@ export interface ShopTheme {
   brandInk: string;
 }
 
+/** نوار و باکس اسنپ‌پی خود فروشگاه؛ متن و لوگوها همان نسخه سایت فعلی‌اند */
+export interface SnappPayBranding {
+  topBarText: string;
+  headerLogo: string;
+  productLogo: string;
+}
+
 export interface Shop {
   id: string;
   slug: string;
@@ -13,6 +20,7 @@ export interface Shop {
   tagline?: string;
   phone?: string;
   announcement?: string;
+  snappPay?: SnappPayBranding;
   theme: ShopTheme;
 }
 
@@ -31,7 +39,11 @@ export const shops: Shop[] = [
     title: "مثلث مارکت",
     logo: "https://mosalasmarket.com/upload/image/2026/1791643925.webp",
     tagline: "لوازم برقی، سلامت و سبک زندگی",
-    announcement: "الان از مثلث مارکت بخر، بعداً با اسنپ‌پی پرداخت کن!",
+    snappPay: {
+      topBarText: "الان از فروشگاه اینترنتی مثلث مارکت بخر، بعدا پرداخت کن!",
+      headerLogo: "https://mosalasmarket.com/img/snappay-header.webp",
+      productLogo: "https://mosalasmarket.com/img/snapppay-product.png",
+    },
     theme: { brand: "#d7263d", brandInk: "#5b0f1b" },
   },
 ];

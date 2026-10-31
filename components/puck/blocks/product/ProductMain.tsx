@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- لوگوی اسنپ‌پی از CDN فروشگاه می‌آید و داخل iframe ادیتور Puck هم رندر می‌شود */
 "use client";
 
 import Link from "next/link";
@@ -20,6 +21,22 @@ export interface ProductMainProps {
 
 const MAX_HIGHLIGHTS = 6;
 
+/** باکس خرید اقساطی اسنپ‌پی؛ همان طرح و رنگ صفحه محصول سایت فعلی */
+function SnappPayOffer({ price, installments, logo }: { price: number; installments: number; logo: string }) {
+  return (
+    <section className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-[#0798ed] px-3.5 py-3 text-white shadow-[0_7px_18px_rgb(0_142_249/0.18)]">
+      <div className="grid gap-1">
+        <strong className="text-[15px] font-extrabold">خرید اقساطی با اسنپ‌پی!</strong>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] text-white/80">پرداخت ماهانه ({formatNumber(installments)} قسط)</span>
+          <strong className="text-[13px] font-bold">{formatNumber(Math.ceil(price / installments))} تومان</strong>
+        </div>
+      </div>
+      <img src={logo} alt="Snapp Pay" className="h-[42px] w-[72px] object-contain" />
+    </section>
+  );
+}
+
 export const ProductMain = ({
   showThumbnails,
   showHighlights,
@@ -28,7 +45,7 @@ export const ProductMain = ({
   deliveryText,
 }: ProductMainProps) => {
   const page = useProductPage();
-  const { basePath, shopTitle } = useStore();
+  const { basePath, shopTitle, snappPay } = useStore();
   if (!page) return <NeedsContext label="معرفی و خرید محصول" />;
 
   const { product, details } = page;
@@ -138,7 +155,9 @@ export const ProductMain = ({
           <div className="hidden md:block">
             <AddToCart product={product} variant="full" />
           </div>
-          {inStock && installments > 1 ? (
+          {inStock && installments > 1 && snappPay ? (
+            <SnappPayOffer price={product.price} installments={installments} logo={snappPay.productLogo} />
+          ) : inStock && installments > 1 ? (
             <div className="flex items-center gap-2 rounded-xl bg-white p-3 text-xs text-zinc-600 ring-1 ring-zinc-100">
               <CreditCard className="size-5 shrink-0 text-brand" />
               <span>

@@ -22,7 +22,7 @@ export default async function StorefrontLayout({
   } as React.CSSProperties;
 
   return (
-    <StoreProvider shopSlug={shop.slug} shopTitle={shop.title}>
+    <StoreProvider shopSlug={shop.slug} shopTitle={shop.title} snappPay={shop.snappPay}>
       <div dir="rtl" style={themeVars} className="flex min-h-screen flex-col bg-zinc-100/70">
         <StoreHeader
           shop={{

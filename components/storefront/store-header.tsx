@@ -192,8 +192,20 @@ function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
+/** نوار اسنپ‌پی بالای سایت، با رنگ، لوگو و متن خود فروشگاه */
+function SnappPayTopBar({ text, logo }: { text: string; logo: string }) {
+  return (
+    <div className="bg-[#008ef9] text-white">
+      <div className="mx-auto flex min-h-11 max-w-7xl items-center justify-center gap-2.5 px-4 py-1">
+        <img src={logo} alt="Snapp Pay" className="h-7 w-auto sm:h-8" />
+        <strong className="text-[13px] leading-5 font-extrabold sm:text-[17px] sm:leading-7">{text}</strong>
+      </div>
+    </div>
+  );
+}
+
 export function StoreHeader({ shop }: { shop: HeaderShop }) {
-  const { shopSlug, basePath } = useStore();
+  const { shopSlug, basePath, snappPay } = useStore();
   const { count } = useCart(shopSlug);
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -219,7 +231,9 @@ export function StoreHeader({ shop }: { shop: HeaderShop }) {
 
   return (
     <>
-      {shop.announcement ? (
+      {snappPay ? (
+        <SnappPayTopBar text={snappPay.topBarText} logo={snappPay.headerLogo} />
+      ) : shop.announcement ? (
         <div className="bg-brand-ink text-white">
           <p className="mx-auto flex h-9 max-w-7xl items-center justify-center gap-2 px-4 text-xs font-medium sm:text-[13px]">
             <Zap className="size-4 text-amber-300" />
