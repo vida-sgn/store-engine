@@ -1,0 +1,36 @@
+"use client";
+
+import { createContext, useContext } from "react";
+
+type StoreContextValue = {
+  shopSlug: string;
+  /** پیشوند مسیرهای ویتترین؛ لینک‌های داخل بلاک‌ها از این ساخته می‌شوند */
+  basePath: string;
+};
+
+const StoreContext = createContext<StoreContextValue>({
+  shopSlug: "demo",
+  basePath: "/store/demo",
+});
+
+/**
+ * بلاک‌های Puck فقط props خودشان را می‌گیرند؛ این کانتکست شناسه فروشگاه را
+ * هم در ویتترین و هم داخل ادیتور (که با پورتال رندر می‌کند) به آن‌ها می‌رساند.
+ */
+export function StoreProvider({
+  shopSlug,
+  children,
+}: {
+  shopSlug: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <StoreContext.Provider value={{ shopSlug, basePath: `/store/${shopSlug}` }}>
+      {children}
+    </StoreContext.Provider>
+  );
+}
+
+export function useStore(): StoreContextValue {
+  return useContext(StoreContext);
+}

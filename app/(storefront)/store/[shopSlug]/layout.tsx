@@ -1,16 +1,40 @@
-import React from "react";
+import { notFound } from "next/navigation";
+import { StoreFooter } from "@/components/storefront/store-footer";
+import { StoreHeader } from "@/components/storefront/store-header";
+import { StoreProvider } from "@/components/storefront/store-context";
+import { resolveShop } from "@/lib/shops";
 
-export default function StorefrontLayout({ children }: { children: React.ReactNode }) {
+export default async function StorefrontLayout({
+  children,
+  params,
+}: LayoutProps<"/store/[shopSlug]">) {
+  const { shopSlug } = await params;
+  const shop = resolveShop(shopSlug);
+
+  if (!shop) {
+    notFound();
+  }
+
+  // رنگ برند هر فروشگاه به‌صورت متغیر CSS تزریق می‌شود و کلاس‌های bg-brand/text-brand از آن می‌خوانند
+  const themeVars = {
+    "--brand": shop.theme.brand,
+    "--brand-ink": shop.theme.brandInk,
+  } as React.CSSProperties;
+
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <header className="border-b py-4 px-6 flex justify-between items-center max-w-7xl w-full mx-auto" dir="rtl">
-        <div className="font-bold text-xl">ویترین فروشگاه</div>
-        <nav className="text-sm text-slate-600">سبد خرید | ورود</nav>
-      </header>
-      <div className="flex-1">{children}</div>
-      <footer className="border-t py-6 text-center text-sm text-slate-500" dir="rtl">
-        قدرت گرفته از موتور فروشگاه‌ساز Server-Driven UI
-      </footer>
-    </div>
+    <StoreProvider shopSlug={shop.slug}>
+      <div dir="rtl" style={themeVars} className="flex min-h-screen flex-col bg-zinc-100/70">
+        <StoreHeader
+          shop={{
+            title: shop.title,
+            logo: shop.logo,
+            tagline: shop.tagline,
+            announcement: shop.announcement,
+          }}
+        />
+        <div className="flex-1">{children}</div>
+        <StoreFooter title={shop.title} basePath={`/store/${shop.slug}`} />
+      </div>
+    </StoreProvider>
   );
 }

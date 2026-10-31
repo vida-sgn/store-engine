@@ -1,0 +1,163 @@
+import type { Data } from "@measured/puck";
+import { resolveShop } from "./shops";
+
+const IMG = "https://mosalasmarket.com/upload/image/";
+
+/**
+ * چیدمان پیش‌فرض صفحه اصلی مثلث مارکت.
+ * تا وقتی ادمین چیزی منتشر نکرده، ویتترین و صفحه‌ساز از همین شروع می‌کنند.
+ */
+const mosalasHome: Data = {
+  root: { props: { title: "فروشگاه اینترنتی مثلث مارکت" } },
+  content: [
+    {
+      type: "HeroSlider",
+      props: {
+        id: "HeroSlider-main",
+        interval: 6,
+        slides: [
+          {
+            layout: "product",
+            title: "پنل‌های LED هوشمند",
+            subtitle: "نورپردازی RGB با کنترل موبایل؛ برای اتاق گیم، استودیو و دکور خانه",
+            buttonText: "مشاهده پنل‌ها",
+            link: "category/lighting",
+            image: `${IMG}2025/1756164175.webp`,
+            tone: "violet",
+          },
+          {
+            layout: "banner",
+            title: "زیبایی به سبک خودت",
+            subtitle: "",
+            buttonText: "",
+            link: "category/personal",
+            image: `${IMG}2024/1724627816.webp`,
+            tone: "zinc",
+          },
+          {
+            layout: "product",
+            title: "سرما که رسید، آماده‌اید؟",
+            subtitle: "بخاری و اجاق دوکاره، کتری برقی و هر چیزی برای زمستانی گرم",
+            buttonText: "خرید سرمایشی و گرمایشی",
+            link: "category/climate",
+            image: `${IMG}2025/1739442895.webp`,
+            tone: "amber",
+          },
+          {
+            layout: "product",
+            title: "ماساژور تفنگی بلوآیدیا",
+            subtitle: "۸ سطح سرعت، ۴ سری ماساژ و شارژ Type-C؛ ریکاوری بعد از ورزش",
+            buttonText: "مشاهده محصول",
+            link: "product/177",
+            image: `${IMG}2026/1791229070.webp`,
+            tone: "sky",
+          },
+        ],
+        sideCards: [
+          {
+            title: "بخور سرد ماتسو",
+            subtitle: "هوای مرطوب برای خواب راحت",
+            link: "category/health",
+            image: `${IMG}2026/1789245170.webp`,
+            tone: "emerald",
+          },
+          {
+            title: "بوکس موزیکال",
+            subtitle: "۱۰٪ تخفیف ویژه",
+            link: "product/178",
+            image: `${IMG}2026/1791380298.webp`,
+            tone: "rose",
+          },
+        ],
+      },
+    },
+    {
+      type: "CategoryStrip",
+      props: { id: "CategoryStrip-top", heading: "دسته‌بندی کالاها", variant: "circles" },
+    },
+    {
+      type: "FlashDeals",
+      props: {
+        id: "FlashDeals-main",
+        heading: "پیشنهاد لحظه‌ای",
+        subtitle: "تخفیف‌های امروز را از دست ندهید",
+        limit: 10,
+      },
+    },
+    {
+      type: "ProductCarousel",
+      props: {
+        id: "ProductCarousel-bestsellers",
+        heading: "پرفروش‌ترین محصولات",
+        subtitle: "انتخاب بیشتر مشتری‌های مثلث مارکت",
+        source: "bestsellers",
+        limit: 12,
+      },
+    },
+    {
+      type: "PromoBanners",
+      props: {
+        id: "PromoBanners-mid",
+        items: [
+          {
+            title: "جت‌فن شارژی همه‌کاره",
+            subtitle: "خشک‌کردن، گردگیری و باد کردن",
+            link: "product/73",
+            image: `${IMG}2025/1751732236.webp`,
+            tone: "sky",
+          },
+          {
+            title: "آشپزخانه‌ای سریع‌تر",
+            subtitle: "مخلوط‌کن، غذاساز و کتری برقی",
+            link: "category/kitchen",
+            image: `${IMG}2026/1780338192.webp`,
+            tone: "amber",
+          },
+        ],
+      },
+    },
+    {
+      type: "RankedProducts",
+      props: { id: "RankedProducts-main", heading: "پرفروش‌ترین کالاها", limit: 12 },
+    },
+    {
+      type: "ProductCarousel",
+      props: {
+        id: "ProductCarousel-lighting",
+        heading: "دنیای نور و روشنایی",
+        subtitle: "پنل‌های هوشمند، چراغ‌های شارژی و خورشیدی",
+        source: "category:lighting",
+        limit: 10,
+      },
+    },
+    {
+      type: "ProductCarousel",
+      props: {
+        id: "ProductCarousel-health",
+        heading: "سلامت و مراقبت پوست",
+        subtitle: "بخور سرد، میکرودرم و تنس عضلانی",
+        source: "category:health",
+        limit: 10,
+      },
+    },
+    {
+      type: "ProductCarousel",
+      props: {
+        id: "ProductCarousel-newest",
+        heading: "تازه‌های مثلث مارکت",
+        subtitle: "",
+        source: "newest",
+        limit: 12,
+      },
+    },
+  ],
+};
+
+const templates: Record<string, Record<string, Data>> = {
+  mosalas: { home: mosalasHome },
+};
+
+export function getDefaultPage(shopIdOrSlug: string, pageId: string): Data | null {
+  const shop = resolveShop(shopIdOrSlug);
+  return (shop && templates[shop.slug]?.[pageId]) ?? null;
+}

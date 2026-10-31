@@ -1,11 +1,12 @@
 import type { NextRequest } from "next/server";
 import { getPageData, isPuckData, savePageData } from "@/lib/page-store";
+import { getDefaultPage } from "@/lib/templates";
 
 type Ctx = { params: Promise<{ shop: string; pageId: string }> };
 
 export async function GET(_req: NextRequest, { params }: Ctx) {
   const { shop, pageId } = await params;
-  const data = await getPageData(shop, pageId);
+  const data = (await getPageData(shop, pageId)) ?? getDefaultPage(shop, pageId);
 
   if (!data) {
     return Response.json({ error: "صفحه‌ای برای این فروشگاه منتشر نشده است" }, { status: 404 });

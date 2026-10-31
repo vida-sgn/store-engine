@@ -1,17 +1,39 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Puck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { puckConfig } from "@/components/puck/puck.config";
-import { resolveShop } from "@/lib/shops";
+import { StoreProvider } from "@/components/storefront/store-context";
+import { resolveShop, type Shop } from "@/lib/shops";
 
 const emptyData: Data = {
   content: [],
   root: { props: { title: "صفحه اصلی" } },
 };
+
+/** متغیرهای رنگ برند را داخل iframe پیش‌نمایش Puck هم می‌گذارد تا بلاک‌ها همان رنگ ویتترین را بگیرند */
+function BrandedIframe({
+  shop,
+  document: doc,
+  children,
+}: {
+  shop: Shop | undefined;
+  document?: Document;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (!doc || !shop) return;
+    const root = doc.documentElement;
+    root.style.setProperty("--brand", shop.theme.brand);
+    root.style.setProperty("--brand-ink", shop.theme.brandInk);
+    root.setAttribute("dir", "rtl");
+    doc.body.style.setProperty("background", "#f6f6f7");
+  }, [doc, shop]);
+  return <>{children}</>;
+}
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -81,7 +103,20 @@ export default function BuilderPage() {
 
   return (
     <div className="relative h-screen w-full" dir="ltr">
-      <Puck config={puckConfig} data={initialData} onPublish={handlePublish} />
+      <StoreProvider shopSlug={shop?.slug ?? shopId}>
+        <Puck
+          config={puckConfig}
+          data={initialData}
+          onPublish={handlePublish}
+          overrides={{
+            iframe: ({ children, document }) => (
+              <BrandedIframe shop={shop} document={document}>
+                {children}
+              </BrandedIframe>
+            ),
+          }}
+        />
+      </StoreProvider>
       <div
         dir="rtl"
         className="fixed bottom-4 left-4 z-[99999] flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm shadow-lg backdrop-blur"

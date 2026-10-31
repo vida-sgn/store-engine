@@ -13,7 +13,7 @@ export const Features = ({ heading, items }: FeaturesProps) => {
   if (!items.length) return <></>;
 
   return (
-    <section className="my-6 px-2 py-10" dir="rtl">
+    <section className="my-6 rounded-3xl bg-white px-4 py-8 md:px-8" dir="rtl">
       {heading ? (
         <h2 className="mb-8 text-center text-2xl font-bold text-slate-800">
           {heading}
@@ -23,7 +23,7 @@ export const Features = ({ heading, items }: FeaturesProps) => {
         {items.map((item, index) => (
           <div
             key={index}
-            className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm transition hover:shadow-md"
+            className="rounded-2xl bg-zinc-50 p-6 text-center transition hover:bg-brand/5"
           >
             <div className="mb-3 text-4xl">{item.emoji}</div>
             <h3 className="mb-2 font-bold text-slate-800">{item.title}</h3>
