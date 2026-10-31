@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { RenderPuck } from "@/components/puck/render-puck";
 import type { PageData } from "@/components/storefront/page-data";
 import { getCategory } from "@/lib/catalog";
-import { loadListingPage, loadProductPage } from "@/lib/page-context";
+import { loadComparePage, loadListingPage, loadProductPage } from "@/lib/page-context";
 import { getPageData, getPageTitle } from "@/lib/page-store";
 import { resolveShop } from "@/lib/shops";
 import { getDefaultPage } from "@/lib/templates";
@@ -21,22 +21,27 @@ type StorefrontPageProps = {
  * هر آدرس ویتترین به یک صفحه Puck نگاشت می‌شود:
  * - /product/:id  → قالب «product» با داده همان محصول
  * - /category/:slug و /search → قالب «category» با پارامترهای فهرست
+ * - /compare?ids= → قالب «compare» با مشخصات کالاهای انتخاب‌شده
  * - بقیه (home، about، contact، …) → صفحه هم‌نام
  * پس هر صفحه‌ای در صفحه‌ساز قابل طراحی است.
  */
-function resolveRoute(
+async function resolveRoute(
+  shopSlug: string,
   slug: string[] | undefined,
   query: Record<string, string | string[] | undefined>
-): { pageId: string; pageData: PageData | null } | null {
+): Promise<{ pageId: string; pageData: PageData | null } | null> {
   const [segment = "home", param] = slug ?? [];
 
   if (segment === "product") {
-    const pageData = loadProductPage(Number(param));
+    const pageData = await loadProductPage(shopSlug, Number(param));
     return pageData ? { pageId: "product", pageData } : null;
   }
   if (segment === "category" || segment === "search") {
     const pageData = loadListingPage(segment, param, query);
     return pageData ? { pageId: "category", pageData } : null;
+  }
+  if (segment === "compare") {
+    return { pageId: "compare", pageData: loadComparePage(query) };
   }
   return { pageId: segment, pageData: null };
 }
@@ -48,7 +53,7 @@ async function loadPuckPage(shopSlug: string, pageId: string) {
 export async function generateMetadata({ params, searchParams }: StorefrontPageProps): Promise<Metadata> {
   const { shopSlug, slug } = await params;
   const shopTitle = resolveShop(shopSlug)?.title ?? "فروشگاه";
-  const route = resolveRoute(slug, await searchParams);
+  const route = await resolveRoute(shopSlug, slug, await searchParams);
   const pageData = route?.pageData;
 
   if (pageData?.kind === "product") {
@@ -81,7 +86,7 @@ export default async function StorefrontPage({ params, searchParams }: Storefron
     notFound();
   }
 
-  const route = resolveRoute(slug, await searchParams);
+  const route = await resolveRoute(shop.slug, slug, await searchParams);
   if (!route) notFound();
 
   const data = await loadPuckPage(shopSlug, route.pageId);

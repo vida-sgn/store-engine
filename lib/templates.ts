@@ -1,7 +1,40 @@
 import type { Data } from "@measured/puck";
+import { getProductDetails } from "./product-details";
 import { resolveShop } from "./shops";
 
 const IMG = "https://mosalasmarket.com/upload/image/";
+
+/** حداکثر زمان پخش ویدئو در استوری؛ ویدئوی کامل در صفحه محصول است */
+const STORY_VIDEO_SECONDS = 30;
+
+/**
+ * استوری از روی یک کالای واقعی: اول ویدئوی آپارات خودش (اگر دارد)، بعد چند تصویر گالری،
+ * و روی اسلاید آخر دکمه رفتن به صفحه کالا.
+ */
+function productStory(productId: number, title: string, caption: string) {
+  const details = getProductDetails(productId);
+  const images = details?.images ?? [];
+  const link = `product/${productId}`;
+  const slides = [
+    ...(details?.videos ?? []).slice(0, 1).map((video) => ({
+      image: video.poster,
+      videoHash: video.hash,
+      duration: Math.min(video.duration || STORY_VIDEO_SECONDS, STORY_VIDEO_SECONDS),
+      caption: video.title,
+      link,
+      linkText: "مشاهده و خرید",
+    })),
+    ...images.slice(0, 3).map((image, i, list) => ({
+      image,
+      videoHash: "",
+      duration: 5,
+      caption: i === list.length - 1 ? caption : "",
+      link: i === list.length - 1 ? link : "",
+      linkText: "مشاهده و خرید",
+    })),
+  ];
+  return { title, cover: images[0] ?? "", slides };
+}
 
 /**
  * چیدمان پیش‌فرض صفحه اصلی مثلث مارکت.
@@ -10,6 +43,22 @@ const IMG = "https://mosalasmarket.com/upload/image/";
 const mosalasHome: Data = {
   root: { props: { title: "فروشگاه اینترنتی مثلث مارکت" } },
   content: [
+    {
+      type: "Stories",
+      props: {
+        id: "Stories-top",
+        stories: [
+          productStory(177, "ماساژور تفنگی", "ماساژور تفنگی بلوآیدیا BLD326؛ ۸ سطح سرعت و ۴ سری ماساژ"),
+          productStory(173, "بخور سرد ماتسو", "هوای مرطوب برای خواب راحت در فصل سرما"),
+          productStory(160, "جت فن شارژی", "خشک‌کردن، گردگیری و باد کردن با یک دستگاه"),
+          productStory(102, "پنل LED هوشمند", "نورپردازی RGB با کنترل موبایل"),
+          productStory(154, "مخلوط‌کن جیپاس", "مخلوط‌کن و آسیاب ۲ در ۱ برای آشپزخانه"),
+          productStory(151, "کلاه میگرن", "کلاه تسکین سردرد و میگرن RELIFE HAT"),
+          productStory(144, "مسواک برقی", "مسواک برقی سونیک Ex9 با سری اضافه"),
+          productStory(165, "غذاساز سیلورکرست", "خردکن و غذاساز ۶ کاره با موتور ۳۰۰۰ وات"),
+        ],
+      },
+    },
     {
       type: "HeroSlider",
       props: {
@@ -163,6 +212,10 @@ const productTemplate: Data = {
         id: "ProductMain-main",
         showThumbnails: true,
         showHighlights: true,
+        showVideos: true,
+        showPriceChart: true,
+        showConsult: true,
+        showPriceRequest: true,
         installments: 4,
         guaranteeText: "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی",
         deliveryText: "ارسال سریع؛ سفارش امروز، تحویل فردا",
@@ -215,16 +268,39 @@ const listingTemplate: Data = {
   ],
 };
 
+const favoritesTemplate: Data = {
+  root: { props: { title: "علاقه‌مندی‌ها" } },
+  content: [
+    {
+      type: "FavoritesList",
+      props: {
+        id: "FavoritesList-main",
+        heading: "علاقه‌مندی‌ها",
+        emptyText: "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.",
+      },
+    },
+  ],
+};
+
+const compareTemplate: Data = {
+  root: { props: { title: "مقایسه کالاها" } },
+  content: [{ type: "CompareTable", props: { id: "CompareTable-main", heading: "مقایسه کالاها" } }],
+};
+
 /** صفحه‌های قالبی: آدرس‌های داینامیک که چیدمانشان از یک صفحه مشترک در صفحه‌ساز می‌آید */
 export const templatePages = [
   { id: "home", label: "صفحه اصلی" },
   { id: "product", label: "صفحه محصول" },
   { id: "category", label: "دسته‌بندی و جستجو" },
+  { id: "favorites", label: "علاقه‌مندی‌ها" },
+  { id: "compare", label: "مقایسه کالاها" },
 ] as const;
 
 const sharedTemplates: Record<string, Data> = {
   product: productTemplate,
   category: listingTemplate,
+  favorites: favoritesTemplate,
+  compare: compareTemplate,
 };
 
 const shopTemplates: Record<string, Record<string, Data>> = {

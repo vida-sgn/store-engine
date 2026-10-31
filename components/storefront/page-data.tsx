@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type { Product, SortKey } from "@/lib/catalog";
+import type { PricePoint } from "@/lib/price-history";
 import type { ProductDetails } from "@/lib/product-details";
 
 export type ProductPageData = {
@@ -9,6 +10,14 @@ export type ProductPageData = {
   product: Product;
   details: ProductDetails | null;
   related: Product[];
+  priceHistory: PricePoint[];
+};
+
+export type CompareItem = { product: Product; specs: [string, string][] };
+
+export type ComparePageData = {
+  kind: "compare";
+  items: CompareItem[];
 };
 
 export type ListingPageData = {
@@ -20,7 +29,7 @@ export type ListingPageData = {
   availableOnly: boolean;
 };
 
-export type PageData = ProductPageData | ListingPageData;
+export type PageData = ProductPageData | ListingPageData | ComparePageData;
 
 const PageDataContext = createContext<PageData | null>(null);
 
@@ -36,6 +45,11 @@ export function PageDataProvider({ value, children }: { value: PageData | null; 
 export function useProductPage(): ProductPageData | null {
   const data = useContext(PageDataContext);
   return data?.kind === "product" ? data : null;
+}
+
+export function useComparePage(): ComparePageData | null {
+  const data = useContext(PageDataContext);
+  return data?.kind === "compare" ? data : null;
 }
 
 export function useListingPage(): ListingPageData | null {

@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { ChatWidget } from "@/components/storefront/chat-widget";
+import { CompareTray } from "@/components/storefront/compare-tray";
 import { StoreFooter } from "@/components/storefront/store-footer";
 import { StoreHeader } from "@/components/storefront/store-header";
 import { StoreProvider } from "@/components/storefront/store-context";
@@ -34,6 +36,8 @@ export default async function StorefrontLayout({
         />
         <div className="flex-1">{children}</div>
         <StoreFooter title={shop.title} basePath={`/store/${shop.slug}`} />
+        <CompareTray />
+        <ChatWidget />
       </div>
     </StoreProvider>
   );

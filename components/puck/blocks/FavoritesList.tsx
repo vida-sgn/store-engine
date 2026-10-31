@@ -1,0 +1,55 @@
+"use client";
+
+import Link from "next/link";
+import { Heart, X } from "lucide-react";
+import { ProductCard } from "@/components/storefront/product-card";
+import { useStore } from "@/components/storefront/store-context";
+import { formatNumber, getProduct } from "@/lib/catalog";
+import { useProductList } from "@/lib/list-store";
+
+export interface FavoritesListProps {
+  heading: string;
+  emptyText: string;
+}
+
+/** کالاهایی که مشتری با دکمه قلب ذخیره کرده (در مرورگر خودش) */
+export const FavoritesList = ({ heading, emptyText }: FavoritesListProps) => {
+  const { shopSlug, basePath } = useStore();
+  const favorites = useProductList(shopSlug, "favorites");
+  const products = favorites.ids.flatMap((id) => getProduct(id) ?? []);
+
+  return (
+    <section dir="rtl" className="my-4 rounded-3xl bg-white p-4 md:p-6">
+      <h1 className="mb-4 flex items-center gap-2 text-lg font-black text-zinc-900">
+        <Heart className="size-5 fill-brand text-brand" />
+        {heading}
+        {products.length ? <span className="text-sm font-normal text-zinc-500">{formatNumber(products.length)} کالا</span> : null}
+      </h1>
+      {products.length ? (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+          {products.map((product) => (
+            <div key={product.id} className="relative">
+              <ProductCard product={product} className="ring-1 ring-zinc-100" />
+              <button
+                type="button"
+                onClick={() => favorites.remove(product.id)}
+                aria-label="حذف از علاقه‌مندی‌ها"
+                className="absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-zinc-500 shadow hover:text-brand"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center gap-3 py-14 text-center">
+          <Heart className="size-14 text-zinc-200" />
+          <p className="text-sm text-zinc-500">{emptyText}</p>
+          <Link href={basePath} className="mt-1 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">
+            رفتن به فروشگاه
+          </Link>
+        </div>
+      )}
+    </section>
+  );
+};

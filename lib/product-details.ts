@@ -1,4 +1,5 @@
 import raw from "./product-details.json";
+import type { ProductVideo } from "./video";
 
 export type ContentBlock =
   | { type: "heading"; text: string }
@@ -14,6 +15,7 @@ export interface ProductDetails {
   highlights: string[];
   specs: [string, string][];
   content: ContentBlock[];
+  videos: ProductVideo[];
 }
 
 /**

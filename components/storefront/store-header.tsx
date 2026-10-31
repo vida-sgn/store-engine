@@ -6,6 +6,7 @@ import Link from "next/link";
 import {
   ChevronDown,
   Flame,
+  Heart,
   Home,
   LayoutGrid,
   Menu,
@@ -256,6 +257,14 @@ export function StoreHeader({ shop }: { shop: HeaderShop }) {
             >
               <User className="size-5" />
               ورود | ثبت‌نام
+            </Link>
+            <Link
+              href={`${basePath}/favorites`}
+              aria-label="علاقه‌مندی‌ها"
+              title="علاقه‌مندی‌ها"
+              className="hidden size-11 place-items-center rounded-xl text-zinc-700 transition hover:bg-zinc-100 md:grid"
+            >
+              <Heart className="size-6" />
             </Link>
             <span className="hidden h-6 w-px bg-zinc-200 md:block" />
             <button

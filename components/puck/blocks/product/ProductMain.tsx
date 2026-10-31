@@ -1,19 +1,26 @@
 /* eslint-disable @next/next/no-img-element -- لوگوی اسنپ‌پی از CDN فروشگاه می‌آید و داخل iframe ادیتور Puck هم رندر می‌شود */
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, ChevronLeft, CreditCard, PackageCheck, ShieldCheck, Store, Truck } from "lucide-react";
+import { BadgeCheck, ChevronLeft, CreditCard, Headset, PackageCheck, ShieldCheck, Store, Tag, Truck } from "lucide-react";
 import { AddToCart, StockHint } from "@/components/storefront/product-card";
 import { DiscountBadge, Price } from "@/components/storefront/price";
 import { useProductPage } from "@/components/storefront/page-data";
+import { RequestDialog } from "@/components/storefront/request-dialog";
 import { useStore } from "@/components/storefront/store-context";
 import { categories, formatNumber } from "@/lib/catalog";
-import { ProductGallery } from "./ProductGallery";
+import { ProductActions } from "./ProductActions";
+import { buildGallery, ProductGallery } from "./ProductGallery";
 import { NeedsContext } from "./shared";
 
 export interface ProductMainProps {
   showThumbnails: boolean;
   showHighlights: boolean;
+  showVideos: boolean;
+  showPriceChart: boolean;
+  showConsult: boolean;
+  showPriceRequest: boolean;
   installments: number;
   guaranteeText: string;
   deliveryText: string;
@@ -37,18 +44,37 @@ function SnappPayOffer({ price, installments, logo }: { price: number; installme
   );
 }
 
+/** برای کالای ناموجود جای «افزودن به سبد» را می‌گیرد */
+function PriceRequestButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white shadow-sm shadow-brand/30 transition hover:brightness-110"
+    >
+      <Tag className="size-5" /> درخواست قیمت و موجودی
+    </button>
+  );
+}
+
 export const ProductMain = ({
   showThumbnails,
   showHighlights,
+  // چیدمان‌هایی که پیش از این گزینه‌ها منتشر شده‌اند این props را ندارند؛ پیش‌فرض روشن است
+  showVideos = true,
+  showPriceChart = true,
+  showConsult = true,
+  showPriceRequest = true,
   installments,
   guaranteeText,
   deliveryText,
 }: ProductMainProps) => {
   const page = useProductPage();
   const { basePath, shopTitle, snappPay } = useStore();
+  const [request, setRequest] = useState<"consult" | "price" | null>(null);
   if (!page) return <NeedsContext label="معرفی و خرید محصول" />;
 
-  const { product, details } = page;
+  const { product, details, priceHistory } = page;
   const category = categories.find((c) => product.categories.includes(c.slug));
   const images = details?.images.length ? details.images : [product.image];
   const inStock = product.stock > 0;
@@ -74,10 +100,11 @@ export const ProductMain = ({
 
       <div className="grid gap-5 rounded-3xl bg-white p-4 md:grid-cols-2 md:p-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,5fr)_minmax(0,4fr)]">
         <ProductGallery
-          images={images}
+          items={buildGallery(images, showVideos ? details?.videos ?? [] : [])}
           title={product.title}
           showThumbnails={showThumbnails}
           badge={<DiscountBadge product={product} className="h-6 px-2.5 text-xs" />}
+          toolbar={<ProductActions product={product} priceHistory={priceHistory} showPriceChart={showPriceChart} />}
         />
 
         <div className="flex min-w-0 flex-col gap-4 py-1">
@@ -153,8 +180,34 @@ export const ProductMain = ({
           </div>
           <StockHint product={product} />
           <div className="hidden md:block">
-            <AddToCart product={product} variant="full" />
+            {inStock || !showPriceRequest ? (
+              <AddToCart product={product} variant="full" />
+            ) : (
+              <PriceRequestButton onClick={() => setRequest("price")} />
+            )}
           </div>
+          {showConsult || (showPriceRequest && inStock) ? (
+            <div className="grid grid-cols-2 gap-2">
+              {showConsult ? (
+                <button
+                  type="button"
+                  onClick={() => setRequest("consult")}
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white text-xs font-bold text-zinc-700 transition hover:border-brand hover:text-brand"
+                >
+                  <Headset className="size-4" /> مشاوره فوری
+                </button>
+              ) : null}
+              {showPriceRequest && inStock ? (
+                <button
+                  type="button"
+                  onClick={() => setRequest("price")}
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-xl border border-zinc-200 bg-white text-xs font-bold text-zinc-700 transition hover:border-brand hover:text-brand"
+                >
+                  <Tag className="size-4" /> درخواست قیمت
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {inStock && installments > 1 && snappPay ? (
             <SnappPayOffer price={product.price} installments={installments} logo={snappPay.productLogo} />
           ) : inStock && installments > 1 ? (
@@ -173,10 +226,18 @@ export const ProductMain = ({
       {/* نوار خرید چسبان موبایل، بالای ناوبری پایین صفحه */}
       <div className="fixed inset-x-0 bottom-16 z-30 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white px-4 py-3 shadow-[0_-4px_16px_-8px_rgb(0_0_0/0.15)] md:hidden">
         <div className="w-44">
-          <AddToCart product={product} variant="full" />
+          {inStock || !showPriceRequest ? (
+            <AddToCart product={product} variant="full" />
+          ) : (
+            <PriceRequestButton onClick={() => setRequest("price")} />
+          )}
         </div>
         <Price product={product} />
       </div>
+
+      {request ? (
+        <RequestDialog type={request} product={product} open onClose={() => setRequest(null)} />
+      ) : null}
     </section>
   );
 };

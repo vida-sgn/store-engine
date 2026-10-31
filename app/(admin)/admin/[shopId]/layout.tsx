@@ -41,6 +41,12 @@ export default async function AdminLayout({
         <nav className="flex items-center gap-4 text-sm">
           <PageSwitcher shopId={shopId} pages={pages} />
           <Link
+            href={`/admin/${shopId}/inbox`}
+            className="text-slate-600 transition hover:text-indigo-600"
+          >
+            صندوق پیام
+          </Link>
+          <Link
             href={`/admin/${shopId}/products`}
             className="text-slate-600 transition hover:text-indigo-600"
           >

@@ -10,6 +10,12 @@ import { ProductCarousel } from "./blocks/ProductCarousel";
 import { RankedProducts } from "./blocks/RankedProducts";
 import { PromoBanners } from "./blocks/PromoBanners";
 import { ServiceBar, serviceIconOptions } from "./blocks/ServiceBar";
+import { Stories } from "./blocks/Stories";
+import { FavoritesList } from "./blocks/FavoritesList";
+import { CompareTable } from "./blocks/CompareTable";
+import type { StoriesProps } from "./blocks/Stories";
+import type { FavoritesListProps } from "./blocks/FavoritesList";
+import type { CompareTableProps } from "./blocks/CompareTable";
 import { ProductListing } from "./blocks/ProductListing";
 import { RichText } from "./blocks/RichText";
 import { ProductMain } from "./blocks/product/ProductMain";
@@ -44,6 +50,9 @@ type Props = {
   RankedProducts: RankedProductsProps;
   PromoBanners: PromoBannersProps;
   ServiceBar: ServiceBarProps;
+  Stories: StoriesProps;
+  FavoritesList: FavoritesListProps;
+  CompareTable: CompareTableProps;
   ProductListing: ProductListingProps;
   RichText: RichTextProps;
   ProductMain: ProductMainProps;
@@ -86,7 +95,7 @@ export const puckConfig: Config<Props> = {
   categories: {
     storefront: {
       title: "ویترین فروشگاهی",
-      components: ["HeroSlider", "CategoryStrip", "FlashDeals", "ProductCarousel", "RankedProducts", "PromoBanners", "ServiceBar"],
+      components: ["Stories", "HeroSlider", "CategoryStrip", "FlashDeals", "ProductCarousel", "RankedProducts", "PromoBanners", "ServiceBar"],
     },
     product: {
       title: "صفحه محصول",
@@ -96,17 +105,71 @@ export const puckConfig: Config<Props> = {
       title: "صفحه دسته‌بندی و جستجو",
       components: ["ProductListing", "ProductGrid"],
     },
+    customer: {
+      title: "علاقه‌مندی‌ها و مقایسه",
+      components: ["FavoritesList", "CompareTable"],
+    },
     general: {
       title: "محتوا و عمومی",
       components: ["RichText", "Hero", "Features"],
     },
   },
   components: {
+    Stories: {
+      label: "استوری‌ها",
+      fields: {
+        stories: {
+          type: "array",
+          label: "استوری‌ها",
+          arrayFields: {
+            title: { type: "text", label: "عنوان" },
+            cover: { type: "text", label: "تصویر دایره (آدرس)" },
+            slides: {
+              type: "array",
+              label: "اسلایدها",
+              arrayFields: {
+                image: { type: "text", label: "آدرس تصویر" },
+                videoHash: { type: "text", label: "شناسه ویدئوی آپارات (اختیاری)" },
+                duration: { type: "number", label: "مدت نمایش (ثانیه)", min: 2, max: 120 },
+                caption: { type: "textarea", label: "متن" },
+                link: { type: "text", label: linkHint },
+                linkText: { type: "text", label: "متن دکمه" },
+              },
+              defaultItemProps: { image: "", videoHash: "", duration: 5, caption: "", link: "", linkText: "مشاهده محصول" },
+              getItemSummary: (slide, i) => slide.caption || `اسلاید ${(i ?? 0) + 1}`,
+            },
+          },
+          defaultItemProps: { title: "استوری جدید", cover: "", slides: [] },
+          getItemSummary: (story) => story.title || "استوری",
+        },
+      },
+      defaultProps: { stories: [] },
+      render: Stories,
+    },
+    FavoritesList: {
+      label: "علاقه‌مندی‌های مشتری",
+      fields: {
+        heading: { type: "text", label: "عنوان" },
+        emptyText: { type: "text", label: "متن فهرست خالی" },
+      },
+      defaultProps: { heading: "علاقه‌مندی‌ها", emptyText: "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید." },
+      render: FavoritesList,
+    },
+    CompareTable: {
+      label: "جدول مقایسه کالاها",
+      fields: { heading: { type: "text", label: "عنوان" } },
+      defaultProps: { heading: "مقایسه کالاها" },
+      render: CompareTable,
+    },
     ProductMain: {
       label: "معرفی و خرید محصول (گالری + سبد)",
       fields: {
         showThumbnails: booleanField("تصاویر کوچک گالری"),
         showHighlights: booleanField("فهرست ویژگی‌ها"),
+        showVideos: booleanField("ویدئوی محصول در گالری"),
+        showPriceChart: booleanField("نمودار قیمت"),
+        showConsult: booleanField("دکمه مشاوره فوری"),
+        showPriceRequest: booleanField("درخواست قیمت"),
         installments: { type: "number", label: "تعداد اقساط اسنپ‌پی (۰ = مخفی)", min: 0, max: 12 },
         guaranteeText: { type: "text", label: "متن ضمانت" },
         deliveryText: { type: "text", label: "متن ارسال" },
@@ -114,6 +177,10 @@ export const puckConfig: Config<Props> = {
       defaultProps: {
         showThumbnails: true,
         showHighlights: true,
+        showVideos: true,
+        showPriceChart: true,
+        showConsult: true,
+        showPriceRequest: true,
         installments: 4,
         guaranteeText: "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی",
         deliveryText: "ارسال سریع؛ سفارش امروز، تحویل فردا",

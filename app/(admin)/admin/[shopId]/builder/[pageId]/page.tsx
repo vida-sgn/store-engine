@@ -68,10 +68,11 @@ export default function BuilderPage() {
   const [previewProduct, setPreviewProduct] = useState<number | null>(null);
   const [preview, setPreview] = useState<{ key: string; data: PageData | null } | null>(null);
   const previewKey = `${pageId}/${previewProduct ?? ""}`;
+  const shopKey = shop?.slug ?? shopId;
 
   useEffect(() => {
     let cancelled = false;
-    const query = previewProduct ? `?product=${previewProduct}` : "";
+    const query = `?shop=${shopKey}${previewProduct ? `&product=${previewProduct}` : ""}`;
     fetch(`/api/preview/${pageId}${query}`)
       .then(async (res) => (res.ok ? ((await res.json()) as PageData | null) : null))
       .catch(() => null)
@@ -81,7 +82,7 @@ export default function BuilderPage() {
     return () => {
       cancelled = true;
     };
-  }, [pageId, previewProduct, previewKey]);
+  }, [pageId, previewProduct, previewKey, shopKey]);
 
   const pageData = preview?.key === previewKey ? preview.data : null;
 
