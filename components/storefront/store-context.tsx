@@ -4,12 +4,14 @@ import { createContext, useContext } from "react";
 
 type StoreContextValue = {
   shopSlug: string;
+  shopTitle: string;
   /** پیشوند مسیرهای ویتترین؛ لینک‌های داخل بلاک‌ها از این ساخته می‌شوند */
   basePath: string;
 };
 
 const StoreContext = createContext<StoreContextValue>({
   shopSlug: "demo",
+  shopTitle: "فروشگاه",
   basePath: "/store/demo",
 });
 
@@ -19,13 +21,15 @@ const StoreContext = createContext<StoreContextValue>({
  */
 export function StoreProvider({
   shopSlug,
+  shopTitle,
   children,
 }: {
   shopSlug: string;
+  shopTitle: string;
   children: React.ReactNode;
 }) {
   return (
-    <StoreContext.Provider value={{ shopSlug, basePath: `/store/${shopSlug}` }}>
+    <StoreContext.Provider value={{ shopSlug, shopTitle, basePath: `/store/${shopSlug}` }}>
       {children}
     </StoreContext.Provider>
   );

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RenderPuck } from "@/components/puck/render-puck";
-import { ListingPage } from "@/components/storefront/listing-page";
-import { ProductPage } from "@/components/storefront/product-page";
-import { getCategory, getProduct, sortOptions, type SortKey } from "@/lib/catalog";
+import type { PageData } from "@/components/storefront/page-data";
+import { getCategory } from "@/lib/catalog";
+import { loadListingPage, loadProductPage } from "@/lib/page-context";
 import { getPageData, getPageTitle } from "@/lib/page-store";
 import { resolveShop } from "@/lib/shops";
 import { getDefaultPage } from "@/lib/templates";
@@ -17,34 +17,56 @@ type StorefrontPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
+/**
+ * هر آدرس ویتترین به یک صفحه Puck نگاشت می‌شود:
+ * - /product/:id  → قالب «product» با داده همان محصول
+ * - /category/:slug و /search → قالب «category» با پارامترهای فهرست
+ * - بقیه (home، about، contact، …) → صفحه هم‌نام
+ * پس هر صفحه‌ای در صفحه‌ساز قابل طراحی است.
+ */
+function resolveRoute(
+  slug: string[] | undefined,
+  query: Record<string, string | string[] | undefined>
+): { pageId: string; pageData: PageData | null } | null {
+  const [segment = "home", param] = slug ?? [];
 
-function parseSort(value: string, fallback: SortKey): SortKey {
-  return sortOptions.some((o) => o.value === value) ? (value as SortKey) : fallback;
+  if (segment === "product") {
+    const pageData = loadProductPage(Number(param));
+    return pageData ? { pageId: "product", pageData } : null;
+  }
+  if (segment === "category" || segment === "search") {
+    const pageData = loadListingPage(segment, param, query);
+    return pageData ? { pageId: "category", pageData } : null;
+  }
+  return { pageId: segment, pageData: null };
 }
 
-/** صفحات کاتالوگ (دسته، جستجو، محصول) کدمحورند؛ بقیه مسیرها از چیدمان Puck می‌آیند */
 async function loadPuckPage(shopSlug: string, pageId: string) {
   return (await getPageData(shopSlug, pageId)) ?? getDefaultPage(shopSlug, pageId);
 }
 
 export async function generateMetadata({ params, searchParams }: StorefrontPageProps): Promise<Metadata> {
   const { shopSlug, slug } = await params;
-  const [pageId = "home", param] = slug ?? [];
   const shopTitle = resolveShop(shopSlug)?.title ?? "فروشگاه";
+  const route = resolveRoute(slug, await searchParams);
+  const pageData = route?.pageData;
 
-  if (pageId === "product") {
-    const product = getProduct(Number(param));
-    return { title: product ? `خرید ${product.title}` : shopTitle };
+  if (pageData?.kind === "product") {
+    return {
+      title: `خرید ${pageData.product.title}`,
+      description: pageData.details?.summary.slice(0, 160),
+    };
   }
-  if (pageId === "category") {
-    return { title: getCategory(param)?.title ?? "همه کالاها" };
-  }
-  if (pageId === "search") {
-    return { title: `جستجوی «${first((await searchParams).q)}»` };
+  if (pageData?.kind === "listing") {
+    return {
+      title:
+        pageData.categorySlug === null
+          ? `جستجوی «${pageData.query}»`
+          : getCategory(pageData.categorySlug)?.title ?? "همه کالاها",
+    };
   }
 
-  const data = await loadPuckPage(shopSlug, pageId);
+  const data = route ? await loadPuckPage(shopSlug, route.pageId) : null;
   return {
     title: (data ? getPageTitle(data) : undefined) ?? shopTitle,
     description: `${shopTitle} — رندر شده با موتور Server-Driven UI`,
@@ -53,38 +75,16 @@ export async function generateMetadata({ params, searchParams }: StorefrontPageP
 
 export default async function StorefrontPage({ params, searchParams }: StorefrontPageProps) {
   const { shopSlug, slug } = await params;
-  const [pageId = "home", param] = slug ?? [];
   const shop = resolveShop(shopSlug);
 
   if (!shop) {
     notFound();
   }
 
-  const basePath = `/store/${shop.slug}`;
-  const query = await searchParams;
+  const route = resolveRoute(slug, await searchParams);
+  if (!route) notFound();
 
-  if (pageId === "product") {
-    const product = getProduct(Number(param));
-    if (!product) notFound();
-    return <ProductPage product={product} basePath={basePath} />;
-  }
-
-  if (pageId === "category" || pageId === "search") {
-    const isSearch = pageId === "search";
-    const categorySlug = isSearch ? null : param || "all";
-    if (categorySlug && categorySlug !== "all" && !getCategory(categorySlug)) notFound();
-    return (
-      <ListingPage
-        basePath={basePath}
-        categorySlug={categorySlug}
-        query={first(query.q)}
-        sort={parseSort(first(query.sort), isSearch ? "bestsellers" : "newest")}
-        availableOnly={first(query.available) === "1"}
-      />
-    );
-  }
-
-  const data = await loadPuckPage(shopSlug, pageId);
+  const data = await loadPuckPage(shopSlug, route.pageId);
 
   if (!data) {
     return (
@@ -101,7 +101,7 @@ export default async function StorefrontPage({ params, searchParams }: Storefron
           همین‌جا به‌صورت Server-Driven رندر شود.
         </p>
         <Link
-          href={`/admin/${shop.id}/builder/${pageId}`}
+          href={`/admin/${shop.id}/builder/${route.pageId}`}
           className="rounded-xl bg-brand px-6 py-2.5 font-medium text-white transition hover:brightness-110"
         >
           رفتن به صفحه‌ساز
@@ -111,8 +111,8 @@ export default async function StorefrontPage({ params, searchParams }: Storefron
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 pb-4">
-      <RenderPuck data={data} />
+    <main className="mx-auto w-full max-w-7xl px-4 pb-28 md:pb-4">
+      <RenderPuck data={data} pageData={route.pageData} />
     </main>
   );
 }

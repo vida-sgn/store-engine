@@ -9,7 +9,20 @@ import { FlashDeals } from "./blocks/FlashDeals";
 import { ProductCarousel } from "./blocks/ProductCarousel";
 import { RankedProducts } from "./blocks/RankedProducts";
 import { PromoBanners } from "./blocks/PromoBanners";
+import { ServiceBar, serviceIconOptions } from "./blocks/ServiceBar";
+import { ProductListing } from "./blocks/ProductListing";
+import { RichText } from "./blocks/RichText";
+import { ProductMain } from "./blocks/product/ProductMain";
+import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
+import { RelatedProducts } from "./blocks/product/RelatedProducts";
+import { booleanField } from "./blocks/product/shared";
 import { toneOptions } from "./blocks/shared";
+import type { ServiceBarProps } from "./blocks/ServiceBar";
+import type { ProductListingProps } from "./blocks/ProductListing";
+import type { RichTextProps } from "./blocks/RichText";
+import type { ProductMainProps } from "./blocks/product/ProductMain";
+import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
+import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
 import type { HeroProps } from "./blocks/Hero";
 import type { ProductGridProps } from "./blocks/ProductGrid";
 import type { FeaturesProps } from "./blocks/Features";
@@ -30,7 +43,22 @@ type Props = {
   ProductCarousel: ProductCarouselProps;
   RankedProducts: RankedProductsProps;
   PromoBanners: PromoBannersProps;
+  ServiceBar: ServiceBarProps;
+  ProductListing: ProductListingProps;
+  RichText: RichTextProps;
+  ProductMain: ProductMainProps;
+  ProductDetailsTabs: ProductDetailsTabsProps;
+  RelatedProducts: RelatedProductsProps;
 };
+
+/** تعهدهای واقعی مثلث مارکت؛ در صفحه‌ساز قابل ویرایش‌اند */
+export const defaultServices: ServiceBarProps["items"] = [
+  { icon: "truck", title: "ارسال سریع برای فردا" },
+  { icon: "card", title: "خرید اقساطی با اسنپ‌پی" },
+  { icon: "return", title: "۷ روز ضمانت بازگشت کالا" },
+  { icon: "badge", title: "ضمانت اصل بودن کالا" },
+  { icon: "support", title: "پشتیبانی سریع" },
+];
 
 const IMG = "https://mosalasmarket.com/upload/image/";
 
@@ -58,14 +86,126 @@ export const puckConfig: Config<Props> = {
   categories: {
     storefront: {
       title: "ویترین فروشگاهی",
-      components: ["HeroSlider", "CategoryStrip", "FlashDeals", "ProductCarousel", "RankedProducts", "PromoBanners"],
+      components: ["HeroSlider", "CategoryStrip", "FlashDeals", "ProductCarousel", "RankedProducts", "PromoBanners", "ServiceBar"],
+    },
+    product: {
+      title: "صفحه محصول",
+      components: ["ProductMain", "ProductDetailsTabs", "RelatedProducts"],
+    },
+    listing: {
+      title: "صفحه دسته‌بندی و جستجو",
+      components: ["ProductListing", "ProductGrid"],
     },
     general: {
-      title: "عمومی",
-      components: ["Hero", "Features", "ProductGrid"],
+      title: "محتوا و عمومی",
+      components: ["RichText", "Hero", "Features"],
     },
   },
   components: {
+    ProductMain: {
+      label: "معرفی و خرید محصول (گالری + سبد)",
+      fields: {
+        showThumbnails: booleanField("تصاویر کوچک گالری"),
+        showHighlights: booleanField("فهرست ویژگی‌ها"),
+        installments: { type: "number", label: "تعداد اقساط اسنپ‌پی (۰ = مخفی)", min: 0, max: 12 },
+        guaranteeText: { type: "text", label: "متن ضمانت" },
+        deliveryText: { type: "text", label: "متن ارسال" },
+      },
+      defaultProps: {
+        showThumbnails: true,
+        showHighlights: true,
+        installments: 4,
+        guaranteeText: "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی",
+        deliveryText: "ارسال سریع؛ سفارش امروز، تحویل فردا",
+      },
+      render: ProductMain,
+    },
+    ProductDetailsTabs: {
+      label: "توضیحات، مشخصات و دیدگاه‌ها",
+      fields: {
+        descriptionTitle: { type: "text", label: "عنوان بخش توضیحات" },
+        specsTitle: { type: "text", label: "عنوان بخش مشخصات" },
+        reviewsTitle: { type: "text", label: "عنوان بخش دیدگاه‌ها" },
+        showReviews: booleanField("بخش دیدگاه‌ها"),
+        collapseDescription: {
+          type: "radio",
+          label: "توضیحات بلند",
+          options: [
+            { label: "جمع‌شده با «مشاهده بیشتر»", value: true },
+            { label: "کامل", value: false },
+          ],
+        },
+      },
+      defaultProps: {
+        descriptionTitle: "معرفی محصول",
+        specsTitle: "مشخصات فنی",
+        reviewsTitle: "دیدگاه‌ها",
+        showReviews: true,
+        collapseDescription: true,
+      },
+      render: ProductDetailsTabs,
+    },
+    RelatedProducts: {
+      label: "کالاهای مشابه",
+      fields: {
+        heading: { type: "text", label: "عنوان بخش" },
+        limit: limitField(),
+      },
+      defaultProps: { heading: "کالاهای مشابه", limit: 12 },
+      render: RelatedProducts,
+    },
+    ServiceBar: {
+      label: "نوار خدمات فروشگاه",
+      fields: {
+        items: {
+          type: "array",
+          label: "خدمات",
+          arrayFields: {
+            icon: { type: "select", label: "آیکون", options: serviceIconOptions },
+            title: { type: "text", label: "عنوان" },
+          },
+          defaultItemProps: { icon: "badge", title: "خدمت جدید" },
+          getItemSummary: (item) => item.title || "خدمت",
+        },
+      },
+      defaultProps: { items: defaultServices },
+      render: ServiceBar,
+    },
+    ProductListing: {
+      label: "فهرست کالاها (مرتب‌سازی و فیلتر)",
+      fields: {
+        showCategoryChips: booleanField("دکمه‌های دسته‌بندی"),
+        columns: {
+          type: "select",
+          label: "ستون‌ها در دسکتاپ",
+          options: [
+            { label: "۴ ستونه", value: 4 },
+            { label: "۵ ستونه", value: 5 },
+          ],
+        },
+        emptyTitle: { type: "text", label: "پیام نبود کالا" },
+      },
+      defaultProps: { showCategoryChips: true, columns: 5, emptyTitle: "کالایی با این مشخصات پیدا نشد" },
+      render: ProductListing,
+    },
+    RichText: {
+      label: "متن آزاد",
+      fields: {
+        heading: { type: "text", label: "عنوان" },
+        body: { type: "textarea", label: "متن (خط خالی = پاراگراف جدید، «-» = فهرست)" },
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست‌چین", value: "start" },
+            { label: "وسط‌چین", value: "center" },
+          ],
+        },
+        boxed: booleanField("کادر سفید"),
+      },
+      defaultProps: { heading: "عنوان", body: "متن خود را اینجا بنویسید.", align: "start", boxed: true },
+      render: RichText,
+    },
     HeroSlider: {
       label: "اسلایدر اصلی",
       fields: {

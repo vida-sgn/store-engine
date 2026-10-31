@@ -153,11 +153,86 @@ const mosalasHome: Data = {
   ],
 };
 
-const templates: Record<string, Record<string, Data>> = {
+/** قالب صفحه محصول؛ یک بار طراحی می‌شود و برای همه محصولات با داده خودشان رندر می‌شود */
+const productTemplate: Data = {
+  root: { props: { title: "صفحه محصول" } },
+  content: [
+    {
+      type: "ProductMain",
+      props: {
+        id: "ProductMain-main",
+        showThumbnails: true,
+        showHighlights: true,
+        installments: 4,
+        guaranteeText: "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی",
+        deliveryText: "ارسال سریع؛ سفارش امروز، تحویل فردا",
+      },
+    },
+    {
+      type: "ServiceBar",
+      props: {
+        id: "ServiceBar-product",
+        items: [
+          { icon: "truck", title: "ارسال سریع برای فردا" },
+          { icon: "card", title: "خرید اقساطی با اسنپ‌پی" },
+          { icon: "return", title: "۷ روز ضمانت بازگشت کالا" },
+          { icon: "badge", title: "ضمانت اصل بودن کالا" },
+          { icon: "support", title: "پشتیبانی سریع" },
+        ],
+      },
+    },
+    {
+      type: "ProductDetailsTabs",
+      props: {
+        id: "ProductDetailsTabs-main",
+        descriptionTitle: "معرفی محصول",
+        specsTitle: "مشخصات فنی",
+        reviewsTitle: "دیدگاه‌ها",
+        showReviews: true,
+        collapseDescription: true,
+      },
+    },
+    {
+      type: "RelatedProducts",
+      props: { id: "RelatedProducts-main", heading: "کالاهای مشابه", limit: 12 },
+    },
+  ],
+};
+
+/** قالب صفحه دسته‌بندی و جستجو */
+const listingTemplate: Data = {
+  root: { props: { title: "دسته‌بندی کالاها" } },
+  content: [
+    {
+      type: "ProductListing",
+      props: {
+        id: "ProductListing-main",
+        showCategoryChips: true,
+        columns: 5,
+        emptyTitle: "کالایی با این مشخصات پیدا نشد",
+      },
+    },
+  ],
+};
+
+/** صفحه‌های قالبی: آدرس‌های داینامیک که چیدمانشان از یک صفحه مشترک در صفحه‌ساز می‌آید */
+export const templatePages = [
+  { id: "home", label: "صفحه اصلی" },
+  { id: "product", label: "صفحه محصول" },
+  { id: "category", label: "دسته‌بندی و جستجو" },
+] as const;
+
+const sharedTemplates: Record<string, Data> = {
+  product: productTemplate,
+  category: listingTemplate,
+};
+
+const shopTemplates: Record<string, Record<string, Data>> = {
   mosalas: { home: mosalasHome },
 };
 
 export function getDefaultPage(shopIdOrSlug: string, pageId: string): Data | null {
   const shop = resolveShop(shopIdOrSlug);
-  return (shop && templates[shop.slug]?.[pageId]) ?? null;
+  if (!shop) return null;
+  return shopTemplates[shop.slug]?.[pageId] ?? sharedTemplates[pageId] ?? null;
 }

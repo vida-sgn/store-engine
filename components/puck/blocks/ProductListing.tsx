@@ -1,5 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronLeft, SearchX } from "lucide-react";
+import { useListingPage } from "@/components/storefront/page-data";
+import { ProductCard } from "@/components/storefront/product-card";
+import { useStore } from "@/components/storefront/store-context";
 import {
   categories,
   formatNumber,
@@ -11,18 +16,28 @@ import {
   type SortKey,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { ProductCard } from "./product-card";
 
-type ListingProps = {
-  basePath: string;
-  /** slug دسته، "all" برای همه کالاها یا null برای جستجو */
-  categorySlug: string | null;
-  query?: string;
-  sort: SortKey;
-  availableOnly: boolean;
+export interface ProductListingProps {
+  showCategoryChips: boolean;
+  columns: 4 | 5;
+  emptyTitle: string;
+}
+
+const gridCols = {
+  4: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+  5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
 };
 
-export function ListingPage({ basePath, categorySlug, query = "", sort, availableOnly }: ListingProps) {
+export const ProductListing = ({ showCategoryChips, columns, emptyTitle }: ProductListingProps) => {
+  const { basePath } = useStore();
+  // بیرون از قالب دسته/جستجو (مثلاً در صفحه دلخواه) همه کالاها را نشان می‌دهد
+  const { categorySlug, query, sort, availableOnly } = useListingPage() ?? {
+    categorySlug: "all",
+    query: "",
+    sort: "newest" as SortKey,
+    availableOnly: false,
+  };
+
   const category = categorySlug ? categories.find((c) => c.slug === categorySlug) : undefined;
   const isSearch = categorySlug === null;
 
@@ -45,14 +60,14 @@ export function ListingPage({ basePath, categorySlug, query = "", sort, availabl
   };
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-4">
+    <section dir="rtl" className="my-4">
       <nav aria-label="مسیر" className="mb-3 flex items-center gap-1 text-xs text-zinc-500">
         <Link href={basePath} className="hover:text-brand">خانه</Link>
         <ChevronLeft className="size-3.5" />
         <span className="text-zinc-800">{title}</span>
       </nav>
 
-      {!isSearch ? (
+      {showCategoryChips && !isSearch ? (
         <ul className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[{ slug: "all", title: "همه کالاها" }, ...categories].map((c) => (
             <li key={c.slug} className="shrink-0">
@@ -108,7 +123,7 @@ export function ListingPage({ basePath, categorySlug, query = "", sort, availabl
         </div>
 
         {list.length ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+          <div className={cn("grid gap-2 md:gap-3", gridCols[columns] ?? gridCols[5])}>
             {list.map((product) => (
               <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" />
             ))}
@@ -117,7 +132,7 @@ export function ListingPage({ basePath, categorySlug, query = "", sort, availabl
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <SearchX className="size-14 text-zinc-300" />
             <p className="font-bold text-zinc-800">
-              {isSearch && !query.trim() ? "عبارتی برای جستجو وارد کنید" : "کالایی با این مشخصات پیدا نشد"}
+              {isSearch && !query.trim() ? "عبارتی برای جستجو وارد کنید" : emptyTitle}
             </p>
             <p className="text-sm text-zinc-500">املای عبارت را بررسی کنید یا از دسته‌بندی‌ها کمک بگیرید.</p>
             <Link href={`${basePath}/category/all`} className="mt-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">
@@ -126,6 +141,6 @@ export function ListingPage({ basePath, categorySlug, query = "", sort, availabl
           </div>
         )}
       </div>
-    </main>
+    </section>
   );
-}
+};

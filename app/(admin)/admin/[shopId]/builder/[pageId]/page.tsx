@@ -6,7 +6,9 @@ import { useParams } from "next/navigation";
 import { Puck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { puckConfig } from "@/components/puck/puck.config";
+import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
 import { StoreProvider } from "@/components/storefront/store-context";
+import { products } from "@/lib/catalog";
 import { resolveShop, type Shop } from "@/lib/shops";
 
 const emptyData: Data = {
@@ -35,6 +37,15 @@ function BrandedIframe({
   return <>{children}</>;
 }
 
+/** آدرس ویتترینِ صفحه در حال ویرایش؛ صفحه‌های قالبی به یک نمونه واقعی می‌روند */
+function storefrontHref(shopSlug: string, pageId: string, pageData: PageData | null): string {
+  const base = `/store/${shopSlug}`;
+  if (pageId === "home") return base;
+  if (pageId === "product") return `${base}/product/${pageData?.kind === "product" ? pageData.product.id : ""}`;
+  if (pageId === "category") return `${base}/category/all`;
+  return `${base}/${pageId}`;
+}
+
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 const saveStateLabels: Record<SaveState, string> = {
@@ -53,6 +64,26 @@ export default function BuilderPage() {
   // از روی خود state مشتق شود و نیازی به setState همگام در effect نباشد
   const [loaded, setLoaded] = useState<{ key: string; data: Data } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  // صفحه‌های قالبی (محصول، دسته) برای پیش‌نمایش به داده نمونه نیاز دارند
+  const [previewProduct, setPreviewProduct] = useState<number | null>(null);
+  const [preview, setPreview] = useState<{ key: string; data: PageData | null } | null>(null);
+  const previewKey = `${pageId}/${previewProduct ?? ""}`;
+
+  useEffect(() => {
+    let cancelled = false;
+    const query = previewProduct ? `?product=${previewProduct}` : "";
+    fetch(`/api/preview/${pageId}${query}`)
+      .then(async (res) => (res.ok ? ((await res.json()) as PageData | null) : null))
+      .catch(() => null)
+      .then((data) => {
+        if (!cancelled) setPreview({ key: previewKey, data });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pageId, previewProduct, previewKey]);
+
+  const pageData = preview?.key === previewKey ? preview.data : null;
 
   useEffect(() => {
     const key = `${shopId}/${pageId}`;
@@ -103,7 +134,8 @@ export default function BuilderPage() {
 
   return (
     <div className="relative h-screen w-full" dir="ltr">
-      <StoreProvider shopSlug={shop?.slug ?? shopId}>
+      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"}>
+        <PageDataProvider value={pageData}>
         <Puck
           config={puckConfig}
           data={initialData}
@@ -116,6 +148,7 @@ export default function BuilderPage() {
             ),
           }}
         />
+        </PageDataProvider>
       </StoreProvider>
       <div
         dir="rtl"
@@ -134,9 +167,25 @@ export default function BuilderPage() {
             {saveStateLabels[saveState]}
           </span>
         )}
+        {pageId === "product" && (
+          <label className="flex items-center gap-2 text-slate-600">
+            پیش‌نمایش با
+            <select
+              value={pageData?.kind === "product" ? pageData.product.id : ""}
+              onChange={(e) => setPreviewProduct(Number(e.target.value))}
+              className="max-w-56 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+            >
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {shop && (
           <Link
-            href={`/store/${shop.slug}/${pageId}`}
+            href={storefrontHref(shop.slug, pageId, pageData)}
             target="_blank"
             className="font-medium text-indigo-600 hover:underline"
           >
