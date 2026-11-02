@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
-import { categories, categoryCover } from "@/lib/catalog";
+
 import { SectionHeader } from "./shared";
 
 export interface CategoryStripProps {
@@ -12,7 +12,8 @@ export interface CategoryStripProps {
 }
 
 export const CategoryStrip = ({ heading, variant }: CategoryStripProps) => {
-  const { basePath } = useStore();
+  const { basePath, catalog } = useStore();
+  const { categories, categoryCover } = catalog;
 
   if (variant === "tiles") {
     return (

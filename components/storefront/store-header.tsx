@@ -19,7 +19,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { categories, categoryCover, formatNumber, getProduct } from "@/lib/catalog";
+import { formatNumber } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
 import { AddToCart } from "./product-card";
@@ -67,7 +67,8 @@ function SearchBox({ action, shopTitle, className }: { action: string; shopTitle
 }
 
 function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { shopSlug, basePath } = useStore();
+  const { shopSlug, basePath, catalog } = useStore();
+  const { getProduct } = catalog;
   const { lines, count } = useCart(shopSlug);
   const items = Object.entries(lines)
     .map(([id, qty]) => ({ product: getProduct(Number(id)), qty }))
@@ -142,7 +143,7 @@ function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
                 <span>{formatNumber(total)} تومان</span>
               </div>
               <Link
-                href={`${basePath}/checkout`}
+                href={`${basePath}/cart`}
                 className="flex h-12 items-center justify-center rounded-xl bg-brand font-bold text-white shadow-sm shadow-brand/30 transition hover:brightness-110"
               >
                 ثبت سفارش
@@ -157,7 +158,8 @@ function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 function MenuDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { basePath } = useStore();
+  const { basePath, catalog } = useStore();
+  const { categories, categoryCover } = catalog;
   return (
     <div className={cn("fixed inset-0 z-50 md:hidden", open ? "visible" : "invisible")} aria-hidden={!open}>
       <div onClick={onClose} className={cn("absolute inset-0 bg-zinc-950/40 transition-opacity", open ? "opacity-100" : "opacity-0")} />
@@ -206,7 +208,8 @@ function SnappPayTopBar({ text, logo }: { text: string; logo: string }) {
 }
 
 export function StoreHeader({ shop }: { shop: HeaderShop }) {
-  const { shopSlug, basePath, snappPay } = useStore();
+  const { shopSlug, basePath, snappPay, catalog } = useStore();
+  const { categories, categoryCover } = catalog;
   const { count } = useCart(shopSlug);
   const [cartOpen, setCartOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

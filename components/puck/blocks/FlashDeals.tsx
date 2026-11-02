@@ -6,7 +6,7 @@ import { ChevronLeft, Zap } from "lucide-react";
 import { ProductCard } from "@/components/storefront/product-card";
 import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
-import { formatNumber, getProducts } from "@/lib/catalog";
+import { formatNumber } from "@/lib/catalog";
 
 export interface FlashDealsProps {
   heading: string;
@@ -55,7 +55,8 @@ function Countdown() {
 }
 
 export const FlashDeals = ({ heading, subtitle, limit }: FlashDealsProps) => {
-  const { basePath } = useStore();
+  const { basePath, catalog } = useStore();
+  const { getProducts } = catalog;
   const products = getProducts("discounted", limit);
   if (!products.length) return <></>;
 

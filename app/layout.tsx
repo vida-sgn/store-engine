@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Vazirmatn, Geist_Mono } from "next/font/google";
+import { displayFontClasses } from "@/lib/fonts";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -26,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="fa"
       dir="rtl"
-      className={`${vazirmatn.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${vazirmatn.variable} ${geistMono.variable} ${displayFontClasses} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

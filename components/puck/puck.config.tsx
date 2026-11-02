@@ -13,6 +13,20 @@ import { ServiceBar, serviceIconOptions } from "./blocks/ServiceBar";
 import { Stories } from "./blocks/Stories";
 import { FavoritesList } from "./blocks/FavoritesList";
 import { CompareTable } from "./blocks/CompareTable";
+import { CartPage } from "./blocks/CartPage";
+import { ImageTiles } from "./blocks/ImageTiles";
+import { TextColumns } from "./blocks/TextColumns";
+import { Lookbook, Marquee, SplitHero } from "./blocks/themes/terme";
+import { ArticleCards, BentoHero, DealsRail, FeatureBanner } from "./blocks/themes/pixel";
+import { ArchHero, SkinFinder } from "./blocks/themes/golbarg";
+import type { ArchHeroProps, SkinFinderProps } from "./blocks/themes/golbarg";
+import { BundleCard, PhotoHero } from "./blocks/themes/sabzineh";
+import type { BundleCardProps, PhotoHeroProps } from "./blocks/themes/sabzineh";
+import type { ArticleCardsProps, BentoHeroProps, DealsRailProps, FeatureBannerProps } from "./blocks/themes/pixel";
+import type { ImageTilesProps } from "./blocks/ImageTiles";
+import type { TextColumnsProps } from "./blocks/TextColumns";
+import type { LookbookProps, MarqueeProps, SplitHeroProps } from "./blocks/themes/terme";
+import type { CartPageProps } from "./blocks/CartPage";
 import type { StoriesProps } from "./blocks/Stories";
 import type { FavoritesListProps } from "./blocks/FavoritesList";
 import type { CompareTableProps } from "./blocks/CompareTable";
@@ -52,6 +66,20 @@ type Props = {
   ServiceBar: ServiceBarProps;
   Stories: StoriesProps;
   FavoritesList: FavoritesListProps;
+  CartPage: CartPageProps;
+  ImageTiles: ImageTilesProps;
+  TextColumns: TextColumnsProps;
+  SplitHero: SplitHeroProps;
+  Marquee: MarqueeProps;
+  Lookbook: LookbookProps;
+  BentoHero: BentoHeroProps;
+  DealsRail: DealsRailProps;
+  FeatureBanner: FeatureBannerProps;
+  ArticleCards: ArticleCardsProps;
+  ArchHero: ArchHeroProps;
+  SkinFinder: SkinFinderProps;
+  PhotoHero: PhotoHeroProps;
+  BundleCard: BundleCardProps;
   CompareTable: CompareTableProps;
   ProductListing: ProductListingProps;
   RichText: RichTextProps;
@@ -106,8 +134,28 @@ export const puckConfig: Config<Props> = {
       components: ["ProductListing", "ProductGrid"],
     },
     customer: {
-      title: "علاقه‌مندی‌ها و مقایسه",
-      components: ["FavoritesList", "CompareTable"],
+      title: "سبد، علاقه‌مندی‌ها و مقایسه",
+      components: ["CartPage", "FavoritesList", "CompareTable"],
+    },
+    tiles: {
+      title: "کاشی‌ها و ستون‌ها",
+      components: ["ImageTiles", "TextColumns"],
+    },
+    terme: {
+      title: "تم ترمه (پوشاک)",
+      components: ["SplitHero", "Marquee", "Lookbook"],
+    },
+    pixel: {
+      title: "تم پیکسل (گجت)",
+      components: ["BentoHero", "DealsRail", "FeatureBanner", "ArticleCards"],
+    },
+    golbarg: {
+      title: "تم گلبرگ (آرایشی)",
+      components: ["ArchHero", "SkinFinder"],
+    },
+    sabzineh: {
+      title: "تم سبزینه (سوپرمارکت)",
+      components: ["PhotoHero", "BundleCard"],
     },
     general: {
       title: "محتوا و عمومی",
@@ -154,6 +202,228 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: { heading: "علاقه‌مندی‌ها", emptyText: "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید." },
       render: FavoritesList,
+    },
+    ImageTiles: {
+      label: "کاشی‌های تصویری (دسته‌ها)",
+      fields: {
+        heading: { type: "text", label: "عنوان" },
+        shape: {
+          type: "radio",
+          label: "شکل",
+          options: [
+            { label: "عمودی", value: "portrait" },
+            { label: "مربع گرد", value: "square" },
+            { label: "دایره", value: "circle" },
+          ],
+        },
+        columns: {
+          type: "select",
+          label: "ستون‌ها در دسکتاپ",
+          options: [
+            { label: "۴", value: 4 },
+            { label: "۶", value: 6 },
+            { label: "۸", value: 8 },
+          ],
+        },
+        items: {
+          type: "array",
+          label: "کاشی‌ها (خالی = دسته‌های فروشگاه)",
+          arrayFields: {
+            image: { type: "text", label: "آدرس تصویر" },
+            label: { type: "text", label: "عنوان" },
+            link: { type: "text", label: linkHint },
+          },
+          defaultItemProps: { image: "", label: "عنوان", link: "category/all" },
+          getItemSummary: (item) => item.label || "کاشی",
+        },
+      },
+      defaultProps: { heading: "خرید بر اساس دسته", shape: "portrait", columns: 4, items: [] },
+      render: ImageTiles,
+    },
+    TextColumns: {
+      label: "ستون‌های متنی (تعهدها)",
+      fields: {
+        items: {
+          type: "array",
+          label: "ستون‌ها",
+          arrayFields: { title: { type: "text", label: "عنوان" }, text: { type: "text", label: "متن" } },
+          defaultItemProps: { title: "عنوان", text: "توضیح کوتاه" },
+          getItemSummary: (item) => item.title || "ستون",
+        },
+      },
+      defaultProps: { items: [] },
+      render: TextColumns,
+    },
+    SplitHero: {
+      label: "بنر دوتکه (ترمه)",
+      fields: {
+        panels: {
+          type: "array",
+          label: "پنل‌ها",
+          max: 2,
+          arrayFields: {
+            image: { type: "text", label: "آدرس تصویر" },
+            eyebrow: { type: "text", label: "متن کوچک بالا" },
+            title: { type: "text", label: "عنوان" },
+            ctaText: { type: "text", label: "متن دکمه" },
+            link: { type: "text", label: linkHint },
+            outline: booleanField("دکمه توخالی"),
+          },
+          defaultItemProps: { image: "", eyebrow: "", title: "عنوان", ctaText: "خرید", link: "category/all", outline: false },
+          getItemSummary: (item) => item.title || "پنل",
+        },
+      },
+      defaultProps: { panels: [] },
+      render: SplitHero,
+    },
+    Marquee: {
+      label: "نوار متنی (ترمه)",
+      fields: { text: { type: "text", label: "متن" } },
+      defaultProps: { text: "مجموعه پاییزه · بافت‌های دست‌دوز · پالتوهای پشمی" },
+      render: Marquee,
+    },
+    Lookbook: {
+      label: "لوک هفته (ترمه)",
+      fields: {
+        image: { type: "text", label: "آدرس تصویر" },
+        eyebrow: { type: "text", label: "متن کوچک بالا" },
+        title: { type: "text", label: "عنوان" },
+        text: { type: "textarea", label: "توضیح" },
+        productIds: { type: "text", label: "شناسه کالاها (با ویرگول)" },
+        ctaText: { type: "text", label: "متن لینک" },
+        link: { type: "text", label: linkHint },
+      },
+      defaultProps: { image: "", eyebrow: "لوک هفته", title: "عنوان استایل", text: "", productIds: "", ctaText: "خرید این استایل", link: "category/all" },
+      render: Lookbook,
+    },
+    BentoHero: {
+      label: "بنر کاشی‌ای (پیکسل)",
+      fields: {
+        tiles: {
+          type: "array",
+          label: "کاشی‌ها (اولی بزرگ)",
+          max: 5,
+          arrayFields: {
+            image: { type: "text", label: "آدرس تصویر" },
+            eyebrow: { type: "text", label: "متن کوچک بالا" },
+            title: { type: "text", label: "عنوان" },
+            text: { type: "textarea", label: "توضیح (فقط کاشی بزرگ)" },
+            ctaText: { type: "text", label: "متن دکمه" },
+            link: { type: "text", label: linkHint },
+          },
+          defaultItemProps: { image: "", eyebrow: "", title: "عنوان", text: "", ctaText: "مشاهده", link: "category/all" },
+          getItemSummary: (item) => item.title || "کاشی",
+        },
+      },
+      defaultProps: { tiles: [] },
+      render: BentoHero,
+    },
+    DealsRail: {
+      label: "پیشنهادهای امروز (پیکسل)",
+      fields: { heading: { type: "text", label: "عنوان" }, limit: limitField() },
+      defaultProps: { heading: "پیشنهادهای امروز", limit: 8 },
+      render: DealsRail,
+    },
+    FeatureBanner: {
+      label: "بنر معرفی محصول (پیکسل)",
+      fields: {
+        image: { type: "text", label: "آدرس تصویر" },
+        eyebrow: { type: "text", label: "متن کوچک بالا" },
+        title: { type: "text", label: "عنوان" },
+        points: { type: "textarea", label: "ویژگی‌ها (هر خط یکی)" },
+        ctaText: { type: "text", label: "متن دکمه" },
+        link: { type: "text", label: linkHint },
+      },
+      defaultProps: { image: "", eyebrow: "", title: "عنوان", points: "", ctaText: "مشاهده و خرید", link: "category/all" },
+      render: FeatureBanner,
+    },
+    ArticleCards: {
+      label: "راهنما و مقاله‌ها",
+      fields: {
+        heading: { type: "text", label: "عنوان" },
+        items: {
+          type: "array",
+          label: "مقاله‌ها",
+          arrayFields: {
+            image: { type: "text", label: "آدرس تصویر" },
+            tag: { type: "text", label: "برچسب" },
+            title: { type: "text", label: "عنوان" },
+            link: { type: "text", label: linkHint },
+          },
+          defaultItemProps: { image: "", tag: "راهنمای خرید", title: "عنوان مقاله", link: "" },
+          getItemSummary: (item) => item.title || "مقاله",
+        },
+      },
+      defaultProps: { heading: "راهنمای خرید", items: [] },
+      render: ArticleCards,
+    },
+    ArchHero: {
+      label: "بنر طاقی (گلبرگ)",
+      fields: {
+        image: { type: "text", label: "آدرس تصویر" },
+        eyebrow: { type: "text", label: "برچسب بالا" },
+        title: { type: "text", label: "عنوان" },
+        text: { type: "textarea", label: "توضیح" },
+        ctaText: { type: "text", label: "متن دکمه اصلی" },
+        link: { type: "text", label: linkHint },
+        secondaryText: { type: "text", label: "متن دکمه دوم" },
+        secondaryLink: { type: "text", label: "لینک دکمه دوم" },
+      },
+      defaultProps: { image: "", eyebrow: "", title: "عنوان", text: "", ctaText: "خرید", link: "category/all", secondaryText: "", secondaryLink: "" },
+      render: ArchHero,
+    },
+    SkinFinder: {
+      label: "انتخاب نوع پوست (گلبرگ)",
+      fields: {
+        heading: { type: "text", label: "عنوان" },
+        text: { type: "textarea", label: "توضیح" },
+        options: {
+          type: "array",
+          label: "گزینه‌ها",
+          arrayFields: {
+            label: { type: "text", label: "عنوان" },
+            hint: { type: "text", label: "توضیح کوتاه" },
+            query: { type: "text", label: "عبارت جستجو" },
+          },
+          defaultItemProps: { label: "پوست خشک", hint: "", query: "پوست خشک" },
+          getItemSummary: (item) => item.label || "گزینه",
+        },
+      },
+      defaultProps: { heading: "پوستت چه نوعی است؟", text: "", options: [] },
+      render: SkinFinder,
+    },
+    PhotoHero: {
+      label: "بنر عکس با جستجو (سبزینه)",
+      fields: {
+        image: { type: "text", label: "آدرس تصویر" },
+        badge: { type: "text", label: "برچسب بالا (زمان ارسال)" },
+        title: { type: "text", label: "عنوان" },
+        text: { type: "textarea", label: "توضیح" },
+        searchPlaceholder: { type: "text", label: "متن راهنمای جستجو" },
+      },
+      defaultProps: { image: "", badge: "", title: "عنوان", text: "", searchPlaceholder: "دنبال چه می‌گردید؟" },
+      render: PhotoHero,
+    },
+    BundleCard: {
+      label: "بسته آماده (سبزینه)",
+      fields: {
+        image: { type: "text", label: "آدرس تصویر" },
+        title: { type: "text", label: "عنوان" },
+        text: { type: "textarea", label: "توضیح" },
+        productIds: { type: "text", label: "شناسه کالاها (با ویرگول)" },
+        ctaText: { type: "text", label: "متن دکمه" },
+      },
+      defaultProps: { image: "", title: "بسته آماده", text: "", productIds: "", ctaText: "افزودن همه به سبد" },
+      render: BundleCard,
+    },
+    CartPage: {
+      label: "صفحه سبد خرید",
+      fields: {
+        heading: { type: "text", label: "عنوان" },
+        emptyText: { type: "text", label: "متن سبد خالی" },
+      },
+      defaultProps: { heading: "سبد خرید", emptyText: "سبد خرید شما خالی است" },
+      render: CartPage,
     },
     CompareTable: {
       label: "جدول مقایسه کالاها",

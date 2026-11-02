@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Heart, X } from "lucide-react";
 import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
-import { formatNumber, getProduct } from "@/lib/catalog";
+import { formatNumber } from "@/lib/catalog";
 import { useProductList } from "@/lib/list-store";
 
 export interface FavoritesListProps {
@@ -14,7 +14,8 @@ export interface FavoritesListProps {
 
 /** کالاهایی که مشتری با دکمه قلب ذخیره کرده (در مرورگر خودش) */
 export const FavoritesList = ({ heading, emptyText }: FavoritesListProps) => {
-  const { shopSlug, basePath } = useStore();
+  const { shopSlug, basePath, catalog } = useStore();
+  const { getProduct } = catalog;
   const favorites = useProductList(shopSlug, "favorites");
   const products = favorites.ids.flatMap((id) => getProduct(id) ?? []);
 

@@ -1,32 +1,31 @@
 import { notFound } from "next/navigation";
 import { ChatWidget } from "@/components/storefront/chat-widget";
 import { CompareTray } from "@/components/storefront/compare-tray";
-import { StoreFooter } from "@/components/storefront/store-footer";
-import { StoreHeader } from "@/components/storefront/store-header";
+import { ThemeFooter, ThemeHeader } from "@/components/themes";
 import { StoreProvider } from "@/components/storefront/store-context";
-import { resolveShop } from "@/lib/shops";
+import { shopTheme, shopThemeVars } from "@/lib/shops";
+import { resolveShopWithTheme } from "@/lib/theme-store";
+import { cn } from "@/lib/utils";
 
 export default async function StorefrontLayout({
   children,
   params,
 }: LayoutProps<"/store/[shopSlug]">) {
   const { shopSlug } = await params;
-  const shop = resolveShop(shopSlug);
+  const shop = await resolveShopWithTheme(shopSlug);
 
   if (!shop) {
     notFound();
   }
 
-  // رنگ برند هر فروشگاه به‌صورت متغیر CSS تزریق می‌شود و کلاس‌های bg-brand/text-brand از آن می‌خوانند
-  const themeVars = {
-    "--brand": shop.theme.brand,
-    "--brand-ink": shop.theme.brandInk,
-  } as React.CSSProperties;
+  // رنگ‌ها و فونت تیتر تم فروشگاه به‌صورت متغیر CSS تزریق می‌شوند (bg-brand، bg-page، font-display)
+  const themeVars = shopThemeVars(shop) as React.CSSProperties;
 
   return (
-    <StoreProvider shopSlug={shop.slug} shopTitle={shop.title} snappPay={shop.snappPay}>
-      <div dir="rtl" style={themeVars} className="flex min-h-screen flex-col bg-zinc-100/70">
-        <StoreHeader
+    <StoreProvider shopSlug={shop.slug} shopTitle={shop.title} snappPay={shop.snappPay} themeId={shop.themeId}>
+      <div dir="rtl" style={themeVars} className={cn("flex min-h-screen flex-col bg-page text-ink", shopTheme(shop).dark && "theme-dark")}>
+        <ThemeHeader
+          themeId={shop.themeId}
           shop={{
             title: shop.title,
             logo: shop.logo,
@@ -35,7 +34,7 @@ export default async function StorefrontLayout({
           }}
         />
         <div className="flex-1">{children}</div>
-        <StoreFooter title={shop.title} basePath={`/store/${shop.slug}`} />
+        <ThemeFooter themeId={shop.themeId} title={shop.title} basePath={`/store/${shop.slug}`} shopSlug={shop.slug} />
         <CompareTray />
         <ChatWidget />
       </div>

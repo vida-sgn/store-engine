@@ -4,14 +4,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { GitCompareArrows, X } from "lucide-react";
-import { formatNumber, getProduct } from "@/lib/catalog";
+import { formatNumber } from "@/lib/catalog";
 import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 import { useStore } from "./store-context";
 
 /** نوار شناور کالاهای انتخاب‌شده برای مقایسه؛ در همه صفحه‌ها جز خود صفحه مقایسه */
 export function CompareTray() {
-  const { shopSlug, basePath } = useStore();
+  const { shopSlug, basePath, catalog } = useStore();
+  const { getProduct } = catalog;
   const pathname = usePathname();
   const compare = useProductList(shopSlug, "compare");
   const products = compare.ids.flatMap((id) => getProduct(id) ?? []);

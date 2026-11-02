@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Puck, type Data } from "@measured/puck";
@@ -8,8 +8,10 @@ import "@measured/puck/puck.css";
 import { puckConfig } from "@/components/puck/puck.config";
 import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
 import { StoreProvider } from "@/components/storefront/store-context";
-import { products } from "@/lib/catalog";
-import { resolveShop, type Shop } from "@/lib/shops";
+import { getCatalog } from "@/lib/catalog";
+import { displayFontClasses } from "@/lib/fonts";
+import { resolveShop, shopTheme, shopThemeVars, type Shop } from "@/lib/shops";
+import type { ThemeId } from "@/lib/themes";
 
 const emptyData: Data = {
   content: [],
@@ -29,10 +31,13 @@ function BrandedIframe({
   useEffect(() => {
     if (!doc || !shop) return;
     const root = doc.documentElement;
-    root.style.setProperty("--brand", shop.theme.brand);
-    root.style.setProperty("--brand-ink", shop.theme.brandInk);
+    for (const [name, value] of Object.entries(shopThemeVars(shop))) root.style.setProperty(name, value);
+    // متغیرهای فونت تیتر تم‌ها روی html ویتترین تعریف می‌شوند؛ iframe باید همان کلاس‌ها را داشته باشد
+    root.classList.add(...displayFontClasses.split(" "));
     root.setAttribute("dir", "rtl");
-    doc.body.style.setProperty("background", "#f6f6f7");
+    root.classList.toggle("theme-dark", Boolean(shopTheme(shop).dark));
+    doc.body.style.setProperty("background", "var(--page)");
+    doc.body.style.setProperty("color", "var(--ink)");
   }, [doc, shop]);
   return <>{children}</>;
 }
@@ -58,7 +63,10 @@ const saveStateLabels: Record<SaveState, string> = {
 export default function BuilderPage() {
   const params = useParams<{ shopId: string; pageId: string }>();
   const { shopId, pageId } = params;
-  const shop = resolveShop(shopId);
+  const baseShop = resolveShop(shopId);
+  // تمی که ادمین انتخاب کرده؛ تا رسیدن پاسخ، تم پیش‌فرض فروشگاه
+  const [savedTheme, setSavedTheme] = useState<ThemeId | null>(null);
+  const shop = useMemo(() => (baseShop && savedTheme ? { ...baseShop, themeId: savedTheme } : baseShop), [baseShop, savedTheme]);
 
   // کلیدِ داده بارگذاری‌شده را نگه می‌داریم تا وضعیت «در حال بارگذاری»
   // از روی خود state مشتق شود و نیازی به setState همگام در effect نباشد
@@ -69,6 +77,19 @@ export default function BuilderPage() {
   const [preview, setPreview] = useState<{ key: string; data: PageData | null } | null>(null);
   const previewKey = `${pageId}/${previewProduct ?? ""}`;
   const shopKey = shop?.slug ?? shopId;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/theme/${shopId}`)
+      .then(async (res) => (res.ok ? ((await res.json()) as { themeId: ThemeId }) : null))
+      .catch(() => null)
+      .then((res) => {
+        if (!cancelled && res) setSavedTheme(res.themeId);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shopId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -135,7 +156,7 @@ export default function BuilderPage() {
 
   return (
     <div className="relative h-screen w-full" dir="ltr">
-      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay}>
+      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay} themeId={shop?.themeId}>
         <PageDataProvider value={pageData}>
         <Puck
           config={puckConfig}
@@ -176,7 +197,7 @@ export default function BuilderPage() {
               onChange={(e) => setPreviewProduct(Number(e.target.value))}
               className="max-w-56 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
             >
-              {products.map((p) => (
+              {getCatalog(shop?.slug ?? shopId).products.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title}
                 </option>

@@ -6,16 +6,14 @@ import { useListingPage } from "@/components/storefront/page-data";
 import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import {
-  categories,
   formatNumber,
-  products as allProducts,
-  searchProducts,
   sortOptions,
   sortProducts,
   type Product,
   type SortKey,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { themeListings } from "@/components/themes/listings";
 
 export interface ProductListingProps {
   showCategoryChips: boolean;
@@ -28,8 +26,10 @@ const gridCols = {
   5: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
 };
 
-export const ProductListing = ({ showCategoryChips, columns, emptyTitle }: ProductListingProps) => {
-  const { basePath } = useStore();
+/** فهرست کالاهای تم مارکت: دکمه‌های دسته، مرتب‌سازی و شبکه کارت‌ها */
+const MarketListing = ({ showCategoryChips, columns, emptyTitle }: ProductListingProps) => {
+  const { basePath, catalog } = useStore();
+  const { categories, products: allProducts, searchProducts } = catalog;
   // بیرون از قالب دسته/جستجو (مثلاً در صفحه دلخواه) همه کالاها را نشان می‌دهد
   const { categorySlug, query, sort, availableOnly } = useListingPage() ?? {
     categorySlug: "all",
@@ -143,4 +143,11 @@ export const ProductListing = ({ showCategoryChips, columns, emptyTitle }: Produ
       </div>
     </section>
   );
+};
+
+/** صفحه دسته/جستجو؛ هر تم چیدمان خودش را دارد (فیلتر کناری، نمای فهرستی، درخت دسته و …) */
+export const ProductListing = (props: ProductListingProps) => {
+  const { themeId } = useStore();
+  const Variant = themeListings[themeId] ?? MarketListing;
+  return <Variant {...props} />;
 };

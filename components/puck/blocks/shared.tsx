@@ -55,7 +55,7 @@ export function SectionHeader({
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        <h2 className="relative ps-3 text-lg font-black text-zinc-900 before:absolute before:inset-y-1 before:right-0 before:w-1 before:rounded-full before:bg-brand md:text-xl">
+        <h2 className="relative ps-3 font-display text-lg font-black before:absolute before:inset-y-1 before:right-0 before:w-1 before:rounded-full before:bg-brand md:text-xl">
           {title}
         </h2>
         {subtitle ? <p className="mt-1 ps-3 text-xs text-zinc-500 md:text-sm">{subtitle}</p> : null}

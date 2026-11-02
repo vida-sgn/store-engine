@@ -2,7 +2,7 @@
 
 import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
-import { getProducts, type ProductSource } from "@/lib/catalog";
+import { type ProductSource } from "@/lib/catalog";
 import { SectionHeader, sourceHref } from "./shared";
 
 export interface ProductGridProps {
@@ -19,7 +19,8 @@ const gridCols: Record<ProductGridProps["columns"], string> = {
 };
 
 export const ProductGrid = ({ heading, columns, source, limit }: ProductGridProps) => {
-  const { basePath } = useStore();
+  const { basePath, catalog } = useStore();
+  const { getProducts } = catalog;
   // چیدمان‌های قدیمی source نداشتند؛ پیش‌فرض جدیدترین‌هاست
   const products = getProducts(source ?? "newest", limit ?? 8);
 

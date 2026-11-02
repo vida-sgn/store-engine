@@ -3,7 +3,7 @@
 import { ProductCard } from "@/components/storefront/product-card";
 import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
-import { getProducts, type ProductSource } from "@/lib/catalog";
+import { type ProductSource } from "@/lib/catalog";
 import { SectionHeader, sourceHref } from "./shared";
 
 export interface ProductCarouselProps {
@@ -14,7 +14,8 @@ export interface ProductCarouselProps {
 }
 
 export const ProductCarousel = ({ heading, subtitle, source, limit }: ProductCarouselProps) => {
-  const { basePath } = useStore();
+  const { basePath, catalog } = useStore();
+  const { getProducts } = catalog;
   const products = getProducts(source, limit);
   if (!products.length) return <></>;
 

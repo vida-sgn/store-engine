@@ -47,6 +47,12 @@ export default async function AdminLayout({
             صندوق پیام
           </Link>
           <Link
+            href={`/admin/${shopId}/theme`}
+            className="text-slate-600 transition hover:text-indigo-600"
+          >
+            تم فروشگاه
+          </Link>
+          <Link
             href={`/admin/${shopId}/products`}
             className="text-slate-600 transition hover:text-indigo-600"
           >

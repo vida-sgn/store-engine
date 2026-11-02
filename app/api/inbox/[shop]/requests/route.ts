@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { getProduct } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import { addRequest, cleanText, normalizePhone, type RequestType } from "@/lib/inbox-store";
 import { resolveShop } from "@/lib/shops";
 
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   if (!name) return Response.json({ error: "نام را وارد کنید" }, { status: 400 });
   if (!phone) return Response.json({ error: "شماره موبایل معتبر نیست" }, { status: 400 });
 
-  const product = typeof body?.productId === "number" ? getProduct(body.productId) : undefined;
+  const product = typeof body?.productId === "number" ? getCatalog(resolveShop(shop)?.slug ?? shop).getProduct(body.productId) : undefined;
   await addRequest(shop, {
     type,
     name,

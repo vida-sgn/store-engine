@@ -1,3 +1,5 @@
+import { themes, themeVars, type ThemeDef, type ThemeId } from "./themes";
+
 export interface ShopTheme {
   /** رنگ اصلی برند (دکمه‌ها، برچسب‌ها، لینک‌ها) */
   brand: string;
@@ -21,10 +23,13 @@ export interface Shop {
   phone?: string;
   announcement?: string;
   snappPay?: SnappPayBranding;
-  theme: ShopTheme;
+  /** تم آماده فروشگاه (lib/themes)؛ ساختار هدر، کارت‌ها و صفحه‌ها از آن می‌آید */
+  themeId: ThemeId;
+  /** بازنویسی رنگ‌های تم برای برند فروشگاه */
+  theme?: Partial<ShopTheme>;
+  /** فروشگاه نمونه برای نمایش تم‌ها؛ قیمت و کالاهایش واقعی نیستند */
+  demo?: boolean;
 }
-
-const defaultTheme: ShopTheme = { brand: "#4f46e5", brandInk: "#1e1b4b" };
 
 /**
  * رجیستری فروشگاه‌های نمونه.
@@ -32,7 +37,7 @@ const defaultTheme: ShopTheme = { brand: "#4f46e5", brandInk: "#1e1b4b" };
  * اینجا نقش مرجع مشترک بین پنل ادمین (shopId) و ویتترین (shopSlug) را بازی می‌کند.
  */
 export const shops: Shop[] = [
-  { id: "1", slug: "demo", title: "فروشگاه نمونه", theme: defaultTheme },
+  { id: "1", slug: "demo", title: "فروشگاه نمونه", themeId: "market", theme: { brand: "#4f46e5", brandInk: "#1e1b4b" }, demo: true },
   {
     id: "2",
     slug: "mosalas",
@@ -44,11 +49,24 @@ export const shops: Shop[] = [
       headerLogo: "https://mosalasmarket.com/img/snappay-header.webp",
       productLogo: "https://mosalasmarket.com/img/snapppay-product.png",
     },
-    theme: { brand: "#d7263d", brandInk: "#5b0f1b" },
+    themeId: "market",
   },
+  { id: "3", slug: "terme", title: "ترمه", tagline: "پوشاک، کیف و کفش", themeId: "terme", demo: true },
+  { id: "4", slug: "pixel", title: "پیکسل", tagline: "موبایل، گجت و لوازم جانبی", themeId: "pixel", demo: true },
+  { id: "5", slug: "golbarg", title: "گلبرگ", tagline: "آرایشی، بهداشتی و مراقبت پوست", themeId: "golbarg", demo: true },
+  { id: "6", slug: "sabzineh", title: "سبزینه", tagline: "سوپرمارکت آنلاین", themeId: "sabzineh", demo: true },
 ];
 
 /** فروشگاه را هم با id و هم با slug پیدا می‌کند تا پنل ادمین و ویتترین به یک منبع برسند. */
 export function resolveShop(idOrSlug: string): Shop | undefined {
   return shops.find((shop) => shop.id === idOrSlug || shop.slug === idOrSlug);
+}
+
+export function shopTheme(shop: Shop): ThemeDef {
+  return themes[shop.themeId];
+}
+
+/** متغیرهای CSS رنگ و فونت فروشگاه: تم انتخابی به‌علاوه رنگ‌های اختصاصی برند */
+export function shopThemeVars(shop: Shop): Record<string, string> {
+  return themeVars(themes[shop.themeId], shop.theme);
 }

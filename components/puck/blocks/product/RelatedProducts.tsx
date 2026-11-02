@@ -22,11 +22,11 @@ export const RelatedProducts = ({ heading, limit }: RelatedProductsProps) => {
   const category = page.product.categories[0];
 
   return (
-    <section dir="rtl" className="my-4 rounded-3xl bg-white p-4 md:p-6">
+    <section dir="rtl" className="my-4 rounded-3xl bg-surface p-4 md:p-6">
       <SectionHeader title={heading} href={category ? `${basePath}/category/${category}` : undefined} />
       <ScrollRow>
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" />
+          <ProductCard key={product.id} product={product} className="ring-1 ring-black/5" />
         ))}
       </ScrollRow>
     </section>

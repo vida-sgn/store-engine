@@ -5,30 +5,11 @@
  * این ماژول با درخواست API جایگزین می‌شود و امضای توابع ثابت می‌ماند.
  */
 
-export interface Category {
-  slug: string;
-  title: string;
-  /** شناسه محصولی که تصویرش نماینده دسته است */
-  coverProductId: number;
-}
-
-export interface Product {
-  id: number;
-  title: string;
-  image: string;
-  /** قیمت نهایی (تومان) */
-  price: number;
-  /** قیمت قبل از تخفیف؛ فقط وقتی بیشتر از price باشد */
-  compareAt?: number;
-  stock: number;
-  categories: string[];
-  /** رتبه فروش؛ عدد کمتر یعنی پرفروش‌تر */
-  salesRank?: number;
-}
+import { createCatalog, type Category, type Product } from "./core";
 
 const IMAGE_BASE = "https://mosalasmarket.com/upload/image/";
 
-export const categories: Category[] = [
+const categories: Category[] = [
   { slug: "health", title: "ابزار سلامت", coverProductId: 173 },
   { slug: "massager", title: "ماساژور", coverProductId: 177 },
   { slug: "kitchen", title: "خانه و آشپزخانه", coverProductId: 154 },
@@ -97,7 +78,7 @@ const rows: Row[] = [
   [121, "برس مو مدل DPS1006", "2025/1761601151.webp", 3087000, 3087000, 0, ["personal"]],
 ];
 
-export const products: Product[] = rows.map(
+const products: Product[] = rows.map(
   ([id, title, image, price, compareAt, stock, cats, salesRank]) => ({
     id,
     title,
@@ -110,87 +91,4 @@ export const products: Product[] = rows.map(
   })
 );
 
-export type ProductSource = "bestsellers" | "discounted" | "newest" | `category:${string}`;
-
-export const productSourceOptions: { label: string; value: ProductSource }[] = [
-  { label: "پرفروش‌ترین‌ها", value: "bestsellers" },
-  { label: "تخفیف‌دارها", value: "discounted" },
-  { label: "جدیدترین‌ها", value: "newest" },
-  ...categories.map((c) => ({ label: `دسته: ${c.title}`, value: `category:${c.slug}` as const })),
-];
-
-export type SortKey = "newest" | "bestsellers" | "cheapest" | "expensive" | "discount";
-
-export const sortOptions: { label: string; value: SortKey }[] = [
-  { label: "جدیدترین", value: "newest" },
-  { label: "پرفروش‌ترین", value: "bestsellers" },
-  { label: "ارزان‌ترین", value: "cheapest" },
-  { label: "گران‌ترین", value: "expensive" },
-  { label: "بیشترین تخفیف", value: "discount" },
-];
-
-export function discountPercent(p: Product): number {
-  return p.compareAt ? Math.round(((p.compareAt - p.price) / p.compareAt) * 100) : 0;
-}
-
-const byStockFirst = (a: Product, b: Product) => Number(b.stock > 0) - Number(a.stock > 0);
-
-export function sortProducts(list: Product[], sort: SortKey): Product[] {
-  const sorted = [...list];
-  switch (sort) {
-    case "bestsellers":
-      sorted.sort((a, b) => (a.salesRank ?? 999) - (b.salesRank ?? 999));
-      break;
-    case "cheapest":
-      sorted.sort((a, b) => a.price - b.price);
-      break;
-    case "expensive":
-      sorted.sort((a, b) => b.price - a.price);
-      break;
-    case "discount":
-      sorted.sort((a, b) => discountPercent(b) - discountPercent(a));
-      break;
-    default:
-      sorted.sort((a, b) => b.id - a.id);
-  }
-  // کالای ناموجود همیشه ته لیست می‌رود تا کاربر اول چیزی ببیند که می‌تواند بخرد
-  return sorted.sort(byStockFirst);
-}
-
-export function getProducts(source: ProductSource, limit = 12): Product[] {
-  if (source === "bestsellers") {
-    return sortProducts(products.filter((p) => p.salesRank), "bestsellers").slice(0, limit);
-  }
-  if (source === "discounted") {
-    return sortProducts(products.filter((p) => p.compareAt && p.stock > 0), "discount").slice(0, limit);
-  }
-  if (source.startsWith("category:")) {
-    const slug = source.slice("category:".length);
-    return sortProducts(products.filter((p) => p.categories.includes(slug)), "newest").slice(0, limit);
-  }
-  return sortProducts(products, "newest").slice(0, limit);
-}
-
-export function getProduct(id: number): Product | undefined {
-  return products.find((p) => p.id === id);
-}
-
-export function getCategory(slug: string): Category | undefined {
-  return categories.find((c) => c.slug === slug);
-}
-
-export function categoryCover(category: Category): string {
-  return getProduct(category.coverProductId)?.image ?? "";
-}
-
-export function searchProducts(query: string): Product[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  return products.filter((p) => p.title.toLowerCase().includes(q));
-}
-
-const numberFormat = new Intl.NumberFormat("fa-IR");
-
-export function formatNumber(value: number): string {
-  return numberFormat.format(value);
-}
+export const mosalasCatalog = createCatalog(categories, products);

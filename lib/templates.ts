@@ -1,6 +1,8 @@
 import type { Data } from "@measured/puck";
 import { getProductDetails } from "./product-details";
 import { resolveShop } from "./shops";
+import { themeTemplates } from "./theme-templates";
+import type { ThemeId } from "./themes";
 
 const IMG = "https://mosalasmarket.com/upload/image/";
 
@@ -287,6 +289,11 @@ const compareTemplate: Data = {
   content: [{ type: "CompareTable", props: { id: "CompareTable-main", heading: "مقایسه کالاها" } }],
 };
 
+const cartTemplate: Data = {
+  root: { props: { title: "سبد خرید" } },
+  content: [{ type: "CartPage", props: { id: "CartPage-main", heading: "سبد خرید", emptyText: "سبد خرید شما خالی است" } }],
+};
+
 /** صفحه‌های قالبی: آدرس‌های داینامیک که چیدمانشان از یک صفحه مشترک در صفحه‌ساز می‌آید */
 export const templatePages = [
   { id: "home", label: "صفحه اصلی" },
@@ -294,6 +301,7 @@ export const templatePages = [
   { id: "category", label: "دسته‌بندی و جستجو" },
   { id: "favorites", label: "علاقه‌مندی‌ها" },
   { id: "compare", label: "مقایسه کالاها" },
+  { id: "cart", label: "سبد خرید" },
 ] as const;
 
 const sharedTemplates: Record<string, Data> = {
@@ -301,14 +309,17 @@ const sharedTemplates: Record<string, Data> = {
   category: listingTemplate,
   favorites: favoritesTemplate,
   compare: compareTemplate,
+  cart: cartTemplate,
 };
 
 const shopTemplates: Record<string, Record<string, Data>> = {
   mosalas: { home: mosalasHome },
 };
 
-export function getDefaultPage(shopIdOrSlug: string, pageId: string): Data | null {
+/** themeId: تمی که ادمین انتخاب کرده؛ بدون آن تم پیش‌فرض فروشگاه */
+export function getDefaultPage(shopIdOrSlug: string, pageId: string, themeId?: ThemeId): Data | null {
   const shop = resolveShop(shopIdOrSlug);
   if (!shop) return null;
-  return shopTemplates[shop.slug]?.[pageId] ?? sharedTemplates[pageId] ?? null;
+  // ترتیب: چیدمان اختصاصی فروشگاه، بعد چیدمان تم، بعد قالب مشترک
+  return shopTemplates[shop.slug]?.[pageId] ?? themeTemplates[themeId ?? shop.themeId]?.[pageId] ?? sharedTemplates[pageId] ?? null;
 }

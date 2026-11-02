@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck, CreditCard, Headset, Truck } from "lucide-react";
-import { categories } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 
 const promises = [
   { icon: Truck, title: "ارسال برای فردا", text: "سفارش امروز، فردا دم در" },
@@ -9,7 +9,8 @@ const promises = [
   { icon: Headset, title: "پشتیبانی سریع", text: "پاسخ‌گویی در کوتاه‌ترین زمان" },
 ];
 
-export function StoreFooter({ title, basePath }: { title: string; basePath: string }) {
+export function StoreFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
+  const { categories } = getCatalog(shopSlug);
   return (
     <footer className="mt-10 border-t border-zinc-200 bg-white pb-20 md:pb-0">
       <div className="mx-auto max-w-7xl px-4">

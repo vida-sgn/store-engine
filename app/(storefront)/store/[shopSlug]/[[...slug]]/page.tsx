@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RenderPuck } from "@/components/puck/render-puck";
 import type { PageData } from "@/components/storefront/page-data";
-import { getCategory } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import { loadComparePage, loadListingPage, loadProductPage } from "@/lib/page-context";
 import { getPageData, getPageTitle } from "@/lib/page-store";
 import { resolveShop } from "@/lib/shops";
 import { getDefaultPage } from "@/lib/templates";
+import { getShopThemeId } from "@/lib/theme-store";
 
 // چیدمان هر لحظه ممکن است از پنل ادمین منتشر شود؛ رندر باید همیشه تازه باشد
 export const dynamic = "force-dynamic";
@@ -37,17 +38,17 @@ async function resolveRoute(
     return pageData ? { pageId: "product", pageData } : null;
   }
   if (segment === "category" || segment === "search") {
-    const pageData = loadListingPage(segment, param, query);
+    const pageData = loadListingPage(shopSlug, segment, param, query);
     return pageData ? { pageId: "category", pageData } : null;
   }
   if (segment === "compare") {
-    return { pageId: "compare", pageData: loadComparePage(query) };
+    return { pageId: "compare", pageData: loadComparePage(shopSlug, query) };
   }
   return { pageId: segment, pageData: null };
 }
 
 async function loadPuckPage(shopSlug: string, pageId: string) {
-  return (await getPageData(shopSlug, pageId)) ?? getDefaultPage(shopSlug, pageId);
+  return (await getPageData(shopSlug, pageId)) ?? getDefaultPage(shopSlug, pageId, (await getShopThemeId(shopSlug)) ?? undefined);
 }
 
 export async function generateMetadata({ params, searchParams }: StorefrontPageProps): Promise<Metadata> {
@@ -67,7 +68,7 @@ export async function generateMetadata({ params, searchParams }: StorefrontPageP
       title:
         pageData.categorySlug === null
           ? `جستجوی «${pageData.query}»`
-          : getCategory(pageData.categorySlug)?.title ?? "همه کالاها",
+          : getCatalog(shopSlug).getCategory(pageData.categorySlug)?.title ?? "همه کالاها",
     };
   }
 

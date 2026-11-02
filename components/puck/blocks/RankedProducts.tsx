@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
-import { formatNumber, getProducts } from "@/lib/catalog";
+import { formatNumber } from "@/lib/catalog";
 import { SectionHeader } from "./shared";
 
 export interface RankedProductsProps {
@@ -14,7 +14,8 @@ export interface RankedProductsProps {
 const ROWS = 3;
 
 export const RankedProducts = ({ heading, limit }: RankedProductsProps) => {
-  const { basePath } = useStore();
+  const { basePath, catalog } = useStore();
+  const { getProducts } = catalog;
   const products = getProducts("bestsellers", limit);
   if (!products.length) return <></>;
 

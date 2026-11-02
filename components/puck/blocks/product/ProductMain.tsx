@@ -9,10 +9,11 @@ import { DiscountBadge, Price } from "@/components/storefront/price";
 import { useProductPage } from "@/components/storefront/page-data";
 import { RequestDialog } from "@/components/storefront/request-dialog";
 import { useStore } from "@/components/storefront/store-context";
-import { categories, formatNumber } from "@/lib/catalog";
+import { formatNumber } from "@/lib/catalog";
 import { ProductActions } from "./ProductActions";
 import { buildGallery, ProductGallery } from "./ProductGallery";
 import { NeedsContext } from "./shared";
+import { themeProductMains } from "@/components/themes/product-mains";
 
 export interface ProductMainProps {
   showThumbnails: boolean;
@@ -57,7 +58,8 @@ function PriceRequestButton({ onClick }: { onClick: () => void }) {
   );
 }
 
-export const ProductMain = ({
+/** معرفی و خرید محصول در تم مارکت (سبک دیجی‌کالا) */
+const MarketProductMain = ({
   showThumbnails,
   showHighlights,
   // چیدمان‌هایی که پیش از این گزینه‌ها منتشر شده‌اند این props را ندارند؛ پیش‌فرض روشن است
@@ -70,7 +72,8 @@ export const ProductMain = ({
   deliveryText,
 }: ProductMainProps) => {
   const page = useProductPage();
-  const { basePath, shopTitle, snappPay } = useStore();
+  const { basePath, shopTitle, snappPay, catalog } = useStore();
+  const { categories } = catalog;
   const [request, setRequest] = useState<"consult" | "price" | null>(null);
   if (!page) return <NeedsContext label="معرفی و خرید محصول" />;
 
@@ -240,4 +243,11 @@ export const ProductMain = ({
       ) : null}
     </section>
   );
+};
+
+/** بخش اصلی صفحه محصول؛ هر تم چیدمان خودش را دارد */
+export const ProductMain = (props: ProductMainProps) => {
+  const { themeId } = useStore();
+  const Variant = themeProductMains[themeId] ?? MarketProductMain;
+  return <Variant {...props} />;
 };
