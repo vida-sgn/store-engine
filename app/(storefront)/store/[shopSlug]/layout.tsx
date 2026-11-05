@@ -1,16 +1,43 @@
-import React from "react";
+import { notFound } from "next/navigation";
+import { ChatWidget } from "@/components/storefront/chat-widget";
+import { CompareTray } from "@/components/storefront/compare-tray";
+import { ThemeFooter, ThemeHeader } from "@/components/themes";
+import { StoreProvider } from "@/components/storefront/store-context";
+import { shopTheme, shopThemeVars } from "@/lib/shops";
+import { resolveShopWithTheme } from "@/lib/theme-store";
+import { cn } from "@/lib/utils";
 
-export default function StorefrontLayout({ children }: { children: React.ReactNode }) {
+export default async function StorefrontLayout({
+  children,
+  params,
+}: LayoutProps<"/store/[shopSlug]">) {
+  const { shopSlug } = await params;
+  const shop = await resolveShopWithTheme(shopSlug);
+
+  if (!shop) {
+    notFound();
+  }
+
+  // رنگ‌ها و فونت تیتر تم فروشگاه به‌صورت متغیر CSS تزریق می‌شوند (bg-brand، bg-page، font-display)
+  const themeVars = shopThemeVars(shop) as React.CSSProperties;
+
   return (
-    <div className="min-h-screen flex flex-col bg-white">
-      <header className="border-b py-4 px-6 flex justify-between items-center max-w-7xl w-full mx-auto" dir="rtl">
-        <div className="font-bold text-xl">ویترین فروشگاه</div>
-        <nav className="text-sm text-slate-600">سبد خرید | ورود</nav>
-      </header>
-      <div className="flex-1">{children}</div>
-      <footer className="border-t py-6 text-center text-sm text-slate-500" dir="rtl">
-        قدرت گرفته از موتور فروشگاه‌ساز Server-Driven UI
-      </footer>
-    </div>
+    <StoreProvider shopSlug={shop.slug} shopTitle={shop.title} snappPay={shop.snappPay} themeId={shop.themeId}>
+      <div dir="rtl" style={themeVars} className={cn("flex min-h-screen flex-col bg-page text-ink", shopTheme(shop).dark && "theme-dark")}>
+        <ThemeHeader
+          themeId={shop.themeId}
+          shop={{
+            title: shop.title,
+            logo: shop.logo,
+            tagline: shop.tagline,
+            announcement: shop.announcement,
+          }}
+        />
+        <div className="flex-1">{children}</div>
+        <ThemeFooter themeId={shop.themeId} title={shop.title} basePath={`/store/${shop.slug}`} shopSlug={shop.slug} />
+        <CompareTray />
+        <ChatWidget />
+      </div>
+    </StoreProvider>
   );
 }

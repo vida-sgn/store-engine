@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Data } from "@measured/puck";
+import { resolveShop } from "./shops";
 
 /**
  * ذخیره‌گاه فایل‌محور برای JSON صفحات منتشرشده (`.data/pages`).
@@ -11,6 +12,8 @@ import type { Data } from "@measured/puck";
 const DATA_DIR = path.join(process.cwd(), ".data", "pages");
 
 function pageFilePath(shop: string, pageId: string): string {
+  // ادمین با id و ویتترین با slug صدا می‌زند؛ هر دو باید به یک فایل برسند
+  shop = resolveShop(shop)?.slug ?? shop;
   // کلیدها فقط حروف، عدد و خط تیره؛ تا هر ورودی دیگری مسیر فایل را دستکاری نکند
   const key = `${shop}-${pageId}`.replace(/[^a-zA-Z0-9_-]/g, "");
   return path.join(DATA_DIR, `${key}.json`);
@@ -43,4 +46,17 @@ export function getPageTitle(data: Data): string | undefined {
   return typeof rootProps?.title === "string" && rootProps.title.trim() !== ""
     ? rootProps.title
     : undefined;
+}
+
+/** شناسه صفحه‌هایی که برای این فروشگاه منتشر شده‌اند (برای فهرست صفحه‌ها در پنل ادمین) */
+export async function listPublishedPages(shop: string): Promise<string[]> {
+  const slug = resolveShop(shop)?.slug ?? shop;
+  try {
+    const files = await readdir(DATA_DIR);
+    return files
+      .filter((f) => f.startsWith(`${slug}-`) && f.endsWith(".json"))
+      .map((f) => f.slice(slug.length + 1, -".json".length));
+  } catch {
+    return [];
+  }
 }

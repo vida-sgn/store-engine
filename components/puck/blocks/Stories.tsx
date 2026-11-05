@@ -1,0 +1,293 @@
+/* eslint-disable @next/next/no-img-element -- بلاک‌ها داخل iframe ادیتور Puck رندر می‌شوند و تگ img ساده‌تر و مطمئن‌تر از next/image است */
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
+import { useStore } from "@/components/storefront/store-context";
+import { aparatEmbedUrl } from "@/lib/video";
+import { cn } from "@/lib/utils";
+import { resolveHref } from "./shared";
+
+export interface StorySlide {
+  /** آدرس تصویر؛ اگر videoHash پر باشد پوستر ویدئو است */
+  image: string;
+  /** شناسه ویدئوی آپارات (اختیاری) */
+  videoHash: string;
+  /** مدت نمایش به ثانیه */
+  duration: number;
+  caption: string;
+  link: string;
+  linkText: string;
+}
+
+export interface Story {
+  title: string;
+  cover: string;
+  slides: StorySlide[];
+}
+
+export interface StoriesProps {
+  stories: Story[];
+}
+
+const IMAGE_SECONDS = 5;
+const TICK_MS = 50;
+
+function seenKey(shop: string) {
+  return `store-engine:stories-seen:${shop}`;
+}
+
+function readSeen(shop: string): string[] {
+  try {
+    return JSON.parse(window.localStorage.getItem(seenKey(shop)) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+
+/** شناسه پایدار هر استوری برای علامت «دیده‌شده» */
+const storyId = (story: Story) => `${story.title}|${story.cover}`;
+
+function Viewer({
+  stories,
+  start,
+  onSeen,
+  onClose,
+}: {
+  stories: Story[];
+  start: number;
+  onSeen: (story: Story) => void;
+  onClose: () => void;
+}) {
+  const { basePath } = useStore();
+  const [storyIndex, setStoryIndex] = useState(start);
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  const story = stories[storyIndex];
+  const slides = story.slides.length ? story.slides : [{ image: story.cover, videoHash: "", duration: IMAGE_SECONDS, caption: "", link: "", linkText: "" }];
+  const slide = slides[Math.min(slideIndex, slides.length - 1)];
+  const seconds = slide.duration > 0 ? slide.duration : IMAGE_SECONDS;
+
+  const goTo = useCallback(
+    (nextStory: number, nextSlide: number) => {
+      setProgress(0);
+      setPaused(false);
+      if (nextStory < 0) return;
+      if (nextStory >= stories.length) {
+        onClose();
+        return;
+      }
+      setStoryIndex(nextStory);
+      setSlideIndex(nextSlide);
+    },
+    [stories.length, onClose]
+  );
+
+  const next = useCallback(() => {
+    if (slideIndex < slides.length - 1) goTo(storyIndex, slideIndex + 1);
+    else goTo(storyIndex + 1, 0);
+  }, [goTo, slideIndex, slides.length, storyIndex]);
+
+  const prev = useCallback(() => {
+    if (slideIndex > 0) goTo(storyIndex, slideIndex - 1);
+    else if (storyIndex > 0) goTo(storyIndex - 1, 0);
+    else setProgress(0);
+  }, [goTo, slideIndex, storyIndex]);
+
+  useEffect(() => {
+    onSeen(story);
+  }, [story, onSeen]);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setProgress((p) => p + TICK_MS / (seconds * 1000)), TICK_MS);
+    return () => clearInterval(id);
+  }, [paused, seconds, storyIndex, slideIndex]);
+
+  useEffect(() => {
+    if (progress >= 1) {
+      const id = setTimeout(next, 0);
+      return () => clearTimeout(id);
+    }
+  }, [progress, next]);
+
+  // وقتی مشتری روی پخش‌کننده ویدئو کلیک می‌کند فوکوس به iframe می‌رود؛ استوری صبر می‌کند
+  useEffect(() => {
+    if (!slide.videoHash) return;
+    const onBlur = () => setPaused(true);
+    window.addEventListener("blur", onBlur);
+    return () => window.removeEventListener("blur", onBlur);
+  }, [slide.videoHash]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft") next();
+      if (e.key === "ArrowRight") prev();
+    };
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [next, prev, onClose]);
+
+  return (
+    <div dir="rtl" role="dialog" aria-label={`استوری ${story.title}`} className="fixed inset-0 z-[80] flex items-center justify-center bg-zinc-950/95">
+      <button type="button" onClick={prev} aria-label="استوری قبلی" className="absolute left-[calc(50%+min(25.3vh,230px)+16px)] hidden size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 md:grid">
+        <ChevronRight className="size-6" />
+      </button>
+      <button type="button" onClick={next} aria-label="استوری بعدی" className="absolute right-[calc(50%+min(25.3vh,230px)+16px)] hidden size-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 md:grid">
+        <ChevronLeft className="size-6" />
+      </button>
+
+      <div className="relative flex h-full w-full flex-col overflow-hidden bg-white md:h-[min(90vh,820px)] md:w-auto md:aspect-[9/16] md:rounded-3xl">
+        <div className="absolute inset-x-0 top-0 z-20 bg-gradient-to-b from-zinc-950/50 to-transparent p-3 pb-8">
+          <div className="flex gap-1" dir="ltr">
+            {/* نوارهای پیشرفت از راست به چپ پر می‌شوند تا با جهت خواندن یکی باشند */}
+            {slides.map((_, i) => (
+              <span key={i} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/40" style={{ order: slides.length - i }}>
+                <span
+                  className="ms-auto block h-full rounded-full bg-white"
+                  style={{ width: `${i < slideIndex ? 100 : i === slideIndex ? Math.min(progress, 1) * 100 : 0}%` }}
+                />
+              </span>
+            ))}
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-white">
+            <img src={story.cover} alt="" className="size-9 rounded-full bg-white object-contain p-0.5" />
+            <span className="flex-1 text-sm font-bold">{story.title}</span>
+            <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "ادامه" : "توقف"} className="rounded-full p-1.5 hover:bg-white/15">
+              {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
+            </button>
+            <button type="button" onClick={onClose} aria-label="بستن" className="rounded-full p-1.5 hover:bg-white/15">
+              <X className="size-6" />
+            </button>
+          </div>
+        </div>
+
+        <div className="relative flex min-h-0 flex-1 items-center justify-center bg-zinc-50">
+          {slide.videoHash ? (
+            <div className="flex size-full flex-col justify-center bg-zinc-950">
+              <iframe
+                key={slide.videoHash}
+                src={aparatEmbedUrl(slide.videoHash)}
+                title={slide.caption || story.title}
+                allow="autoplay; fullscreen"
+                allowFullScreen
+                className="relative z-10 aspect-video w-full"
+              />
+            </div>
+          ) : (
+            <img src={slide.image} alt={slide.caption} className="size-full object-contain p-8 mix-blend-multiply" />
+          )}
+          {/* نیمه چپ = بعدی، نیمه راست = قبلی (راست‌به‌چپ)؛ نگه‌داشتن انگشت استوری را نگه می‌دارد */}
+          {!slide.videoHash ? (
+            <div className="absolute inset-0 flex">
+              <button
+                type="button"
+                aria-label="قبلی"
+                className="h-full w-1/2"
+                onClick={prev}
+                onPointerDown={() => setPaused(true)}
+                onPointerUp={() => setPaused(false)}
+              />
+              <button
+                type="button"
+                aria-label="بعدی"
+                className="h-full w-1/2"
+                onClick={next}
+                onPointerDown={() => setPaused(true)}
+                onPointerUp={() => setPaused(false)}
+              />
+            </div>
+          ) : null}
+        </div>
+
+        {slide.caption || slide.link ? (
+          <div className={cn("z-20 flex flex-col items-center gap-3 p-5 text-center", slide.videoHash ? "bg-zinc-950 text-white" : "bg-white text-zinc-800")}>
+            {slide.caption ? <p className="text-sm leading-7 font-medium">{slide.caption}</p> : null}
+            {slide.link ? (
+              <Link
+                href={resolveHref(basePath, slide.link)}
+                onClick={onClose}
+                className="rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30"
+              >
+                {slide.linkText || "مشاهده"}
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** استوری‌های صفحه اصلی به سبک دیجی‌کالا: دایره‌ها با حلقه رنگی، دیده‌شده‌ها خاکستری */
+export const Stories = ({ stories }: StoriesProps) => {
+  const { shopSlug } = useStore();
+  const [open, setOpen] = useState<number | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
+
+  useEffect(() => {
+    const id = setTimeout(() => setSeen(readSeen(shopSlug)), 0);
+    return () => clearTimeout(id);
+  }, [shopSlug]);
+
+  const markSeen = useCallback(
+    (story: Story) => {
+      setSeen((current) => {
+        const sid = storyId(story);
+        if (current.includes(sid)) return current;
+        const next = [...current, sid];
+        try {
+          window.localStorage.setItem(seenKey(shopSlug), JSON.stringify(next));
+        } catch {
+          // ذخیره نشد؛ فقط تا پایان همین نشست دیده‌شده می‌ماند
+        }
+        return next;
+      });
+    },
+    [shopSlug]
+  );
+
+  const close = useCallback(() => setOpen(null), []);
+
+  if (!stories.length) return <></>;
+
+  return (
+    <section dir="rtl" className="my-4">
+      <h2 className="sr-only">استوری‌ها</h2>
+      <ul className="flex gap-4 overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {stories.map((story, i) => {
+          const isSeen = seen.includes(storyId(story));
+          return (
+            <li key={i} className="shrink-0">
+              <button type="button" onClick={() => setOpen(i)} className="group flex w-[76px] flex-col items-center gap-1.5 md:w-[88px]">
+                <span
+                  className={cn(
+                    "rounded-full p-[3px] transition group-hover:scale-105",
+                    isSeen ? "bg-zinc-300" : "bg-[conic-gradient(from_200deg,var(--brand),#f59e0b,#ec4899,var(--brand))]"
+                  )}
+                >
+                  <span className="block rounded-full bg-white p-[3px]">
+                    <img src={story.cover} alt="" className="size-[62px] rounded-full bg-zinc-50 object-contain p-1.5 mix-blend-multiply md:size-[72px]" />
+                  </span>
+                </span>
+                <span className={cn("line-clamp-2 text-center text-[11px] leading-4", isSeen ? "text-zinc-500" : "font-medium text-zinc-800")}>
+                  {story.title}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {open !== null ? <Viewer stories={stories} start={open} onSeen={markSeen} onClose={close} /> : null}
+    </section>
+  );
+};

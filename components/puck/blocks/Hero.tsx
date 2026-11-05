@@ -25,7 +25,7 @@ export const Hero = ({
   return (
     <section
       dir="rtl"
-      className={`relative my-6 overflow-hidden rounded-3xl bg-gradient-to-bl from-slate-900 via-slate-800 to-indigo-950 text-white shadow-lg`}
+      className={`relative my-6 overflow-hidden rounded-3xl bg-brand-ink text-white`}
     >
       {imageUrl ? (
         <>
@@ -51,7 +51,7 @@ export const Hero = ({
         {buttonText ? (
           <Link
             href={buttonLink || "#"}
-            className="mt-2 rounded-xl bg-indigo-500 px-8 py-3 font-semibold transition hover:bg-indigo-400"
+            className="mt-2 rounded-xl bg-brand px-8 py-3 font-semibold transition hover:brightness-110"
           >
             {buttonText}
           </Link>

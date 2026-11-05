@@ -1,17 +1,55 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Puck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { puckConfig } from "@/components/puck/puck.config";
-import { resolveShop } from "@/lib/shops";
+import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
+import { StoreProvider } from "@/components/storefront/store-context";
+import { getCatalog } from "@/lib/catalog";
+import { displayFontClasses } from "@/lib/fonts";
+import { resolveShop, shopTheme, shopThemeVars, type Shop } from "@/lib/shops";
+import type { ThemeId } from "@/lib/themes";
 
 const emptyData: Data = {
   content: [],
   root: { props: { title: "صفحه اصلی" } },
 };
+
+/** متغیرهای رنگ برند را داخل iframe پیش‌نمایش Puck هم می‌گذارد تا بلاک‌ها همان رنگ ویتترین را بگیرند */
+function BrandedIframe({
+  shop,
+  document: doc,
+  children,
+}: {
+  shop: Shop | undefined;
+  document?: Document;
+  children: ReactNode;
+}) {
+  useEffect(() => {
+    if (!doc || !shop) return;
+    const root = doc.documentElement;
+    for (const [name, value] of Object.entries(shopThemeVars(shop))) root.style.setProperty(name, value);
+    // متغیرهای فونت تیتر تم‌ها روی html ویتترین تعریف می‌شوند؛ iframe باید همان کلاس‌ها را داشته باشد
+    root.classList.add(...displayFontClasses.split(" "));
+    root.setAttribute("dir", "rtl");
+    root.classList.toggle("theme-dark", Boolean(shopTheme(shop).dark));
+    doc.body.style.setProperty("background", "var(--page)");
+    doc.body.style.setProperty("color", "var(--ink)");
+  }, [doc, shop]);
+  return <>{children}</>;
+}
+
+/** آدرس ویتترینِ صفحه در حال ویرایش؛ صفحه‌های قالبی به یک نمونه واقعی می‌روند */
+function storefrontHref(shopSlug: string, pageId: string, pageData: PageData | null): string {
+  const base = `/store/${shopSlug}`;
+  if (pageId === "home") return base;
+  if (pageId === "product") return `${base}/product/${pageData?.kind === "product" ? pageData.product.id : ""}`;
+  if (pageId === "category") return `${base}/category/all`;
+  return `${base}/${pageId}`;
+}
 
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -25,12 +63,49 @@ const saveStateLabels: Record<SaveState, string> = {
 export default function BuilderPage() {
   const params = useParams<{ shopId: string; pageId: string }>();
   const { shopId, pageId } = params;
-  const shop = resolveShop(shopId);
+  const baseShop = resolveShop(shopId);
+  // تمی که ادمین انتخاب کرده؛ تا رسیدن پاسخ، تم پیش‌فرض فروشگاه
+  const [savedTheme, setSavedTheme] = useState<ThemeId | null>(null);
+  const shop = useMemo(() => (baseShop && savedTheme ? { ...baseShop, themeId: savedTheme } : baseShop), [baseShop, savedTheme]);
 
   // کلیدِ داده بارگذاری‌شده را نگه می‌داریم تا وضعیت «در حال بارگذاری»
   // از روی خود state مشتق شود و نیازی به setState همگام در effect نباشد
   const [loaded, setLoaded] = useState<{ key: string; data: Data } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  // صفحه‌های قالبی (محصول، دسته) برای پیش‌نمایش به داده نمونه نیاز دارند
+  const [previewProduct, setPreviewProduct] = useState<number | null>(null);
+  const [preview, setPreview] = useState<{ key: string; data: PageData | null } | null>(null);
+  const previewKey = `${pageId}/${previewProduct ?? ""}`;
+  const shopKey = shop?.slug ?? shopId;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/theme/${shopId}`)
+      .then(async (res) => (res.ok ? ((await res.json()) as { themeId: ThemeId }) : null))
+      .catch(() => null)
+      .then((res) => {
+        if (!cancelled && res) setSavedTheme(res.themeId);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shopId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const query = `?shop=${shopKey}${previewProduct ? `&product=${previewProduct}` : ""}`;
+    fetch(`/api/preview/${pageId}${query}`)
+      .then(async (res) => (res.ok ? ((await res.json()) as PageData | null) : null))
+      .catch(() => null)
+      .then((data) => {
+        if (!cancelled) setPreview({ key: previewKey, data });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pageId, previewProduct, previewKey, shopKey]);
+
+  const pageData = preview?.key === previewKey ? preview.data : null;
 
   useEffect(() => {
     const key = `${shopId}/${pageId}`;
@@ -81,7 +156,22 @@ export default function BuilderPage() {
 
   return (
     <div className="relative h-screen w-full" dir="ltr">
-      <Puck config={puckConfig} data={initialData} onPublish={handlePublish} />
+      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay} themeId={shop?.themeId}>
+        <PageDataProvider value={pageData}>
+        <Puck
+          config={puckConfig}
+          data={initialData}
+          onPublish={handlePublish}
+          overrides={{
+            iframe: ({ children, document }) => (
+              <BrandedIframe shop={shop} document={document}>
+                {children}
+              </BrandedIframe>
+            ),
+          }}
+        />
+        </PageDataProvider>
+      </StoreProvider>
       <div
         dir="rtl"
         className="fixed bottom-4 left-4 z-[99999] flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm shadow-lg backdrop-blur"
@@ -99,9 +189,25 @@ export default function BuilderPage() {
             {saveStateLabels[saveState]}
           </span>
         )}
+        {pageId === "product" && (
+          <label className="flex items-center gap-2 text-slate-600">
+            پیش‌نمایش با
+            <select
+              value={pageData?.kind === "product" ? pageData.product.id : ""}
+              onChange={(e) => setPreviewProduct(Number(e.target.value))}
+              className="max-w-56 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
+            >
+              {getCatalog(shop?.slug ?? shopId).products.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         {shop && (
           <Link
-            href={`/store/${shop.slug}/${pageId}`}
+            href={storefrontHref(shop.slug, pageId, pageData)}
             target="_blank"
             className="font-medium text-indigo-600 hover:underline"
           >
