@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 // مسیریابی مالتی‌تننت: هر ساب‌دامین به ویتترین همان فروشگاه rewrite می‌شود
-// (در Next.js 16 نام این فایل از middleware به proxy تغییر کرده است)
-export function proxy(req: NextRequest) {
+export function middleware(req: NextRequest) {
   const url = req.nextUrl;
 
   // اگر کاربر مستقیم به مسیرهای /admin یا /store رفته، بدون تغییر عبور بده

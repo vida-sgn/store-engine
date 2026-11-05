@@ -52,6 +52,7 @@ import type { FlashDealsProps } from "./blocks/FlashDeals";
 import type { ProductCarouselProps } from "./blocks/ProductCarousel";
 import type { RankedProductsProps } from "./blocks/RankedProducts";
 import type { PromoBannersProps } from "./blocks/PromoBanners";
+import type { ThemeId } from "@/lib/themes";
 
 type Props = {
   Hero: HeroProps;
@@ -764,3 +765,30 @@ export const puckConfig: Config<Props> = {
     },
   },
 };
+
+
+/**
+ * فیلتر هوشمند دسته‌بندی بلوک‌ها بر اساس تم فعال فروشگاه:
+ * بلوک‌های اختصاصی تم فعال را در بالاترین بخش پنل قرار می‌دهد و بلوک‌های اختصاصی سایر تم‌ها را مخفی می‌کند.
+ */
+export function getPuckConfigForTheme(themeId: ThemeId = "market"): Config<Props> {
+  const themeSpecificCategories: ThemeId[] = ["terme", "pixel", "golbarg", "sabzineh"];
+  const baseCategories = puckConfig.categories ?? {};
+  const filteredCategories: NonNullable<Config<Props>["categories"]> = {};
+
+  // ۱. اگر تم فعال بلوک اختصاصی دارد، دسته‌بندی خودش را اول از همه بگذار
+  if (themeId !== "market" && baseCategories[themeId]) {
+    filteredCategories[themeId] = baseCategories[themeId];
+  }
+
+  // ۲. دسته‌بندی‌های عمومی را اضافه کن و دسته‌بندی سایر تم‌ها را مخفی کن
+  for (const [key, value] of Object.entries(baseCategories)) {
+    if (themeSpecificCategories.includes(key as ThemeId)) continue;
+    filteredCategories[key] = value;
+  }
+
+  return {
+    ...puckConfig,
+    categories: filteredCategories,
+  };
+}

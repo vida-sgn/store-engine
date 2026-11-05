@@ -2,23 +2,28 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Palette, RotateCcw, Sparkles } from "lucide-react";
 import type { ThemeId } from "@/lib/themes";
 
-export function ActivateTheme({ shopId, themeId, active }: { shopId: string; themeId: ThemeId; active: boolean }) {
+export function ActivateTheme({
+  shopId,
+  themeId,
+  active,
+}: {
+  shopId: string;
+  themeId: ThemeId;
+  active: boolean;
+}) {
   const router = useRouter();
   const [state, setState] = useState<"idle" | "saving" | "error">("idle");
 
-  if (active) {
-    return <span className="flex-1 rounded-xl bg-indigo-50 px-4 py-2.5 text-center text-sm font-medium text-indigo-700">تم فعال</span>;
-  }
-
-  const activate = async () => {
+  const activate = async (applyTemplates: boolean) => {
     setState("saving");
     try {
       const res = await fetch(`/api/theme/${shopId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ themeId }),
+        body: JSON.stringify({ themeId, applyTemplates }),
       });
       if (!res.ok) throw new Error(await res.text());
       setState("idle");
@@ -28,14 +33,152 @@ export function ActivateTheme({ shopId, themeId, active }: { shopId: string; the
     }
   };
 
+  if (active) {
+    return (
+      <div className="flex flex-1 items-center gap-1.5">
+        <span className="flex-1 rounded-xl bg-indigo-50 px-3 py-2.5 text-center text-xs font-bold text-indigo-700">
+          تم فعال ✓
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            if (confirm("چیدمان صفحات به حالت پیش‌فرض این تم بازگردد؟")) {
+              activate(true);
+            }
+          }}
+          disabled={state === "saving"}
+          title="بازنشانی صفحات به چیدمان پیش‌فرض این تم"
+          className="flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600 disabled:opacity-50"
+        >
+          <RotateCcw className="size-3.5" />
+          چیدمان پیش‌فرض
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <button
-      type="button"
-      onClick={activate}
-      disabled={state === "saving"}
-      className="flex-1 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:opacity-60"
-    >
-      {state === "saving" ? "در حال ذخیره…" : state === "error" ? "خطا؛ دوباره امتحان کنید" : "فعال‌سازی"}
-    </button>
+    <div className="flex flex-1 gap-1.5">
+      <button
+        type="button"
+        onClick={() => activate(false)}
+        disabled={state === "saving"}
+        className="flex-1 rounded-xl bg-indigo-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-indigo-500 disabled:opacity-60"
+      >
+        {state === "saving" ? "در حال ذخیره…" : state === "error" ? "خطا" : "فعال‌سازی تم"}
+      </button>
+      <button
+        type="button"
+        onClick={() => activate(true)}
+        disabled={state === "saving"}
+        title="فعال‌سازی تم به همراه چیدمان پیش‌فرض صفحات آن"
+        className="flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-medium text-white transition hover:bg-slate-800 disabled:opacity-60"
+      >
+        <Sparkles className="size-3.5" />
+        + قالب آماده
+      </button>
+    </div>
+  );
+}
+
+export function ThemeColorCustomizer({
+  shopId,
+  activeThemeId,
+  defaultBrand,
+  defaultBrandInk,
+  customBrand,
+  customBrandInk,
+}: {
+  shopId: string;
+  activeThemeId: ThemeId;
+  defaultBrand: string;
+  defaultBrandInk: string;
+  customBrand?: string;
+  customBrandInk?: string;
+}) {
+  const router = useRouter();
+  const [brand, setBrand] = useState(customBrand ?? defaultBrand);
+  const [brandInk, setBrandInk] = useState(customBrandInk ?? defaultBrandInk);
+  const [saving, setSaving] = useState(false);
+
+  const saveColors = async (reset = false) => {
+    setSaving(true);
+    try {
+      await fetch(`/api/theme/${shopId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          themeId: activeThemeId,
+          customColors: reset ? null : { brand, brandInk },
+        }),
+      });
+      if (reset) {
+        setBrand(defaultBrand);
+        setBrandInk(defaultBrandInk);
+      }
+      router.refresh();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+          <Palette className="size-6" />
+        </span>
+        <div>
+          <h2 className="font-bold text-slate-800">شخصی‌سازی رنگ برند فروشگاه</h2>
+          <p className="text-xs text-slate-500">
+            رنگ دکمه‌ها، لینک‌ها و نوار بالای تمِ فعال را متناسب با هویت بصری برند خودتان تنظیم کنید.
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-4">
+        <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+          رنگ اصلی (Brand):
+          <input
+            type="color"
+            value={brand}
+            onChange={(e) => setBrand(e.target.value)}
+            className="size-9 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5"
+          />
+          <span dir="ltr" className="font-mono text-[11px] text-slate-500">{brand}</span>
+        </label>
+
+        <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+          رنگ مکمل تیره (Ink):
+          <input
+            type="color"
+            value={brandInk}
+            onChange={(e) => setBrandInk(e.target.value)}
+            className="size-9 cursor-pointer rounded-lg border border-slate-200 bg-white p-0.5"
+          />
+          <span dir="ltr" className="font-mono text-[11px] text-slate-500">{brandInk}</span>
+        </label>
+
+        <button
+          type="button"
+          onClick={() => saveColors(false)}
+          disabled={saving}
+          className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+        >
+          {saving ? "در حال اعمال…" : "ذخیره رنگ‌ها"}
+        </button>
+
+        {(customBrand || customBrandInk) && (
+          <button
+            type="button"
+            onClick={() => saveColors(true)}
+            disabled={saving}
+            className="rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50"
+          >
+            رنگ پیش‌فرض تم
+          </button>
+        )}
+      </div>
+    </section>
   );
 }

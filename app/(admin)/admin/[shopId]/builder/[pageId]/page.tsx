@@ -5,20 +5,19 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Puck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
-import { puckConfig } from "@/components/puck/puck.config";
+import { getPuckConfigForTheme } from "@/components/puck/puck.config";
 import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
 import { StoreProvider } from "@/components/storefront/store-context";
 import { getCatalog } from "@/lib/catalog";
 import { displayFontClasses } from "@/lib/fonts";
-import { resolveShop, shopTheme, shopThemeVars, type Shop } from "@/lib/shops";
-import type { ThemeId } from "@/lib/themes";
+import { resolveShop, shopTheme, shopThemeVars, type Shop, type ShopTheme } from "@/lib/shops";
+import { themes, type ThemeId } from "@/lib/themes";
 
 const emptyData: Data = {
   content: [],
   root: { props: { title: "صفحه اصلی" } },
 };
 
-/** متغیرهای رنگ برند را داخل iframe پیش‌نمایش Puck هم می‌گذارد تا بلاک‌ها همان رنگ ویتترین را بگیرند */
 function BrandedIframe({
   shop,
   document: doc,
@@ -32,7 +31,6 @@ function BrandedIframe({
     if (!doc || !shop) return;
     const root = doc.documentElement;
     for (const [name, value] of Object.entries(shopThemeVars(shop))) root.style.setProperty(name, value);
-    // متغیرهای فونت تیتر تم‌ها روی html ویتترین تعریف می‌شوند؛ iframe باید همان کلاس‌ها را داشته باشد
     root.classList.add(...displayFontClasses.split(" "));
     root.setAttribute("dir", "rtl");
     root.classList.toggle("theme-dark", Boolean(shopTheme(shop).dark));
@@ -42,7 +40,6 @@ function BrandedIframe({
   return <>{children}</>;
 }
 
-/** آدرس ویتترینِ صفحه در حال ویرایش؛ صفحه‌های قالبی به یک نمونه واقعی می‌روند */
 function storefrontHref(shopSlug: string, pageId: string, pageData: PageData | null): string {
   const base = `/store/${shopSlug}`;
   if (pageId === "home") return base;
@@ -64,15 +61,21 @@ export default function BuilderPage() {
   const params = useParams<{ shopId: string; pageId: string }>();
   const { shopId, pageId } = params;
   const baseShop = resolveShop(shopId);
-  // تمی که ادمین انتخاب کرده؛ تا رسیدن پاسخ، تم پیش‌فرض فروشگاه
-  const [savedTheme, setSavedTheme] = useState<ThemeId | null>(null);
-  const shop = useMemo(() => (baseShop && savedTheme ? { ...baseShop, themeId: savedTheme } : baseShop), [baseShop, savedTheme]);
 
-  // کلیدِ داده بارگذاری‌شده را نگه می‌داریم تا وضعیت «در حال بارگذاری»
-  // از روی خود state مشتق شود و نیازی به setState همگام در effect نباشد
+  const [savedTheme, setSavedTheme] = useState<{ themeId: ThemeId; customColors?: Partial<ShopTheme> } | null>(null);
+  const shop = useMemo(
+    () =>
+      baseShop && savedTheme
+        ? { ...baseShop, themeId: savedTheme.themeId, theme: savedTheme.customColors ?? baseShop.theme }
+        : baseShop,
+    [baseShop, savedTheme]
+  );
+
+  // کانفیگ Puck متناسب با تمِ فعال فیلتر می‌شود تا بلوک‌های اختصاصی همان تم در صدر باشند
+  const activeConfig = useMemo(() => getPuckConfigForTheme(shop?.themeId ?? "market"), [shop?.themeId]);
+
   const [loaded, setLoaded] = useState<{ key: string; data: Data } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
-  // صفحه‌های قالبی (محصول، دسته) برای پیش‌نمایش به داده نمونه نیاز دارند
   const [previewProduct, setPreviewProduct] = useState<number | null>(null);
   const [preview, setPreview] = useState<{ key: string; data: PageData | null } | null>(null);
   const previewKey = `${pageId}/${previewProduct ?? ""}`;
@@ -81,10 +84,10 @@ export default function BuilderPage() {
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/theme/${shopId}`)
-      .then(async (res) => (res.ok ? ((await res.json()) as { themeId: ThemeId }) : null))
+      .then(async (res) => (res.ok ? ((await res.json()) as { themeId: ThemeId; customColors?: Partial<ShopTheme> }) : null))
       .catch(() => null)
       .then((res) => {
-        if (!cancelled && res) setSavedTheme(res.themeId);
+        if (!cancelled && res) setSavedTheme(res);
       });
     return () => {
       cancelled = true;
@@ -116,7 +119,6 @@ export default function BuilderPage() {
         if (!cancelled) setLoaded({ key, data });
       })
       .catch(() => {
-        // سرویس صفحه در دسترس نیست؛ با صفحه خالی ادامه بده تا ادیتور بلاک نشود
         if (!cancelled) setLoaded({ key, data: emptyData });
       });
     return () => {
@@ -154,28 +156,41 @@ export default function BuilderPage() {
     );
   }
 
+  const currentThemeName = themes[shop?.themeId ?? "market"]?.name ?? "مارکت";
+
   return (
     <div className="relative h-screen w-full" dir="ltr">
       <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay} themeId={shop?.themeId}>
         <PageDataProvider value={pageData}>
-        <Puck
-          config={puckConfig}
-          data={initialData}
-          onPublish={handlePublish}
-          overrides={{
-            iframe: ({ children, document }) => (
-              <BrandedIframe shop={shop} document={document}>
-                {children}
-              </BrandedIframe>
-            ),
-          }}
-        />
+          <Puck
+            config={activeConfig}
+            data={initialData}
+            onPublish={handlePublish}
+            overrides={{
+              iframe: ({ children, document }) => (
+                <BrandedIframe shop={shop} document={document}>
+                  {children}
+                </BrandedIframe>
+              ),
+            }}
+          />
         </PageDataProvider>
       </StoreProvider>
       <div
         dir="rtl"
-        className="fixed bottom-4 left-4 z-[99999] flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm shadow-lg backdrop-blur"
+        className="fixed bottom-4 left-4 z-[99999] flex items-center gap-3 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm shadow-lg backdrop-blur"
       >
+        <Link
+          href={`/admin/${shopId}/theme`}
+          className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-600"
+        >
+          <span
+            className="size-2.5 rounded-full"
+            style={{ background: shop?.theme?.brand ?? themes[shop?.themeId ?? "market"].brand }}
+          />
+          تم: {currentThemeName}
+        </Link>
+
         {saveState !== "idle" && (
           <span
             className={

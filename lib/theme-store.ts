@@ -1,38 +1,69 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveShop, type Shop } from "./shops";
+import { resolveShop, type Shop, type ShopTheme } from "./shops";
 import { isThemeId, type ThemeId } from "./themes";
 
-/**
- * تم انتخاب‌شده هر فروشگاه در پنل ادمین (`.data/themes`).
- * تا وقتی ادمین تمی انتخاب نکرده، تم پیش‌فرض رجیستری فروشگاه‌ها استفاده می‌شود؛
- * در نسخه نهایی این مقدار از بک‌اند Go می‌آید.
- */
+export interface StoredThemeConfig {
+  themeId: ThemeId;
+  customColors?: Partial<ShopTheme>;
+}
+
 const DATA_DIR = path.join(process.cwd(), ".data", "themes");
 
 function themeFilePath(shop: Shop): string {
   return path.join(DATA_DIR, `${shop.slug.replace(/[^a-zA-Z0-9_-]/g, "")}.json`);
 }
 
-export async function getShopThemeId(shopIdOrSlug: string): Promise<ThemeId | null> {
+function sanitizeHex(val: unknown): string | undefined {
+  return typeof val === "string" && /^#[0-9a-fA-F]{6}$/.test(val.trim()) ? val.trim() : undefined;
+}
+
+export async function getShopThemeConfig(shopIdOrSlug: string): Promise<StoredThemeConfig | null> {
   const shop = resolveShop(shopIdOrSlug);
   if (!shop) return null;
   try {
-    const saved = JSON.parse(await readFile(themeFilePath(shop), "utf8")) as { themeId?: unknown };
-    return isThemeId(saved.themeId) ? saved.themeId : shop.themeId;
+    const raw = JSON.parse(await readFile(themeFilePath(shop), "utf8")) as Record<string, unknown>;
+    const themeId = isThemeId(raw.themeId) ? raw.themeId : shop.themeId;
+    const rawColors = (raw.customColors as Record<string, unknown> | undefined) ?? {};
+    const brand = sanitizeHex(rawColors.brand);
+    const brandInk = sanitizeHex(rawColors.brandInk);
+    return {
+      themeId,
+      customColors: brand || brandInk ? { ...(brand ? { brand } : {}), ...(brandInk ? { brandInk } : {}) } : shop.theme,
+    };
   } catch {
-    return shop.themeId;
+    return { themeId: shop.themeId, customColors: shop.theme };
   }
 }
 
-/** فروشگاه با تمی که ادمین انتخاب کرده؛ ویتترین و API همه از این می‌خوانند */
+export async function getShopThemeId(shopIdOrSlug: string): Promise<ThemeId | null> {
+  const cfg = await getShopThemeConfig(shopIdOrSlug);
+  return cfg?.themeId ?? null;
+}
+
+/** فروشگاه به همراه تم و رنگ‌های سفارشی که ادمین انتخاب کرده */
 export async function resolveShopWithTheme(shopIdOrSlug: string): Promise<Shop | undefined> {
   const shop = resolveShop(shopIdOrSlug);
   if (!shop) return undefined;
-  return { ...shop, themeId: (await getShopThemeId(shop.slug)) ?? shop.themeId };
+  const cfg = await getShopThemeConfig(shop.slug);
+  return {
+    ...shop,
+    themeId: cfg?.themeId ?? shop.themeId,
+    theme: cfg?.customColors ?? shop.theme,
+  };
 }
 
-export async function saveShopThemeId(shop: Shop, themeId: ThemeId): Promise<void> {
+export async function saveShopThemeId(
+  shop: Shop,
+  themeId: ThemeId,
+  customColors?: Partial<ShopTheme> | null
+): Promise<void> {
   await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(themeFilePath(shop), JSON.stringify({ themeId }, null, 2), "utf8");
+  const current = await getShopThemeConfig(shop.slug);
+  const nextColors = customColors === null ? undefined : (customColors ?? current?.customColors);
+  await writeFile(
+    themeFilePath(shop),
+    JSON.stringify({ themeId, ...(nextColors ? { customColors: nextColors } : {}) }, null, 2),
+    "utf8"
+  );
 }

@@ -3,11 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/catalog";
 import { resolveShop, shops } from "@/lib/shops";
-import { getShopThemeId } from "@/lib/theme-store";
-import { themeList } from "@/lib/themes";
-import { ActivateTheme } from "./activate-theme";
+import { getShopThemeConfig } from "@/lib/theme-store";
+import { themeList, themes } from "@/lib/themes";
+import { ActivateTheme, ThemeColorCustomizer } from "./activate-theme";
 
-/** فروشگاه نمونه هر تم برای پیش‌نمایش؛ تم مارکت با مثلث مارکت نمایش داده می‌شود */
 function demoShopFor(themeId: string) {
   return shops.find((s) => s.demo && s.themeId === themeId && s.slug !== "demo") ?? resolveShop("mosalas");
 }
@@ -16,17 +15,37 @@ export default async function AdminThemePage({ params }: PageProps<"/admin/[shop
   const { shopId } = await params;
   const shop = resolveShop(shopId);
   if (!shop) notFound();
-  const active = await getShopThemeId(shopId);
+  const config = await getShopThemeConfig(shopId);
+  const active = config?.themeId ?? shop.themeId;
+  const activeThemeDef = themes[active];
 
   return (
     <div dir="rtl" className="mx-auto max-w-6xl p-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800">تم فروشگاه</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          هر تم ساختار خودش را دارد: هدر، کارت محصول، صفحه دسته، صفحه محصول و سبد خرید. بعد از فعال‌سازی، صفحه‌هایی که
-          هنوز در صفحه‌ساز منتشر نکرده‌اید با چیدمان پیش‌فرض همان تم نمایش داده می‌شوند.
-        </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-800">تم و هویت بصری فروشگاه</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            هر تم ساختار اختصاصی خودش را برای هدر، کارت محصول، صفحه دسته، صفحه محصول و سبد خرید دارد و بلوک‌های مخصوص به خود را به صفحه‌ساز اضافه می‌کند.
+          </p>
+        </div>
+        <Link
+          href={`/admin/${shopId}/builder/home`}
+          className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
+        >
+          ورود به صفحه‌ساز تم فعال ←
+        </Link>
       </div>
+
+      <ThemeColorCustomizer
+        key={`${active}-${config?.customColors?.brand ?? ""}-${config?.customColors?.brandInk ?? ""}`}
+        shopId={shopId}
+        activeThemeId={active}
+        defaultBrand={activeThemeDef.brand}
+        defaultBrandInk={activeThemeDef.brandInk}
+        customBrand={config?.customColors?.brand}
+        customBrandInk={config?.customColors?.brandInk}
+      />
+
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {themeList.map((theme) => {
           const demo = demoShopFor(theme.id);
@@ -58,8 +77,8 @@ export default async function AdminThemePage({ params }: PageProps<"/admin/[shop
                 <div className="flex items-center gap-2">
                   <ActivateTheme shopId={shopId} themeId={theme.id} active={isActive} />
                   {demo ? (
-                    <Link href={`/store/${demo.slug}`} target="_blank" className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slate-600 hover:border-indigo-300">
-                      پیش‌نمایش ↗
+                    <Link href={`/store/${demo.slug}`} target="_blank" className="rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-slate-600 hover:border-indigo-300">
+                      دمو ↗
                     </Link>
                   ) : null}
                 </div>
