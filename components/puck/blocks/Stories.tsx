@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { aparatEmbedUrl } from "@/lib/video";
 import { cn } from "@/lib/utils";
-import { resolveHref } from "./shared";
+import { resolveHref, type Tone } from "./shared";
 
 export interface StorySlide {
   /** آدرس تصویر؛ اگر videoHash پر باشد پوستر ویدئو است */
@@ -28,8 +28,106 @@ export interface Story {
 }
 
 export interface StoriesProps {
-  stories: Story[];
+  size?: "small" | "medium" | "large";
+  ringTone?: Tone;
+  shape?: "circle" | "rounded";
+  gap?: "tight" | "normal" | "wide";
+  showTitle?: boolean;
 }
+
+const sizeMap = {
+  small: {
+    btn: "w-16 md:w-20",
+    avatar: "size-12 md:size-14",
+    title: "text-[10px]",
+  },
+  medium: {
+    btn: "w-[76px] md:w-[88px]",
+    avatar: "size-[62px] md:size-[72px]",
+    title: "text-[11px]",
+  },
+  large: {
+    btn: "w-24 md:w-28",
+    avatar: "size-20 md:size-24",
+    title: "text-xs md:text-sm",
+  },
+} as const;
+
+const gapMap = {
+  tight: "gap-2",
+  normal: "gap-4",
+  wide: "gap-6",
+} as const;
+
+const ringGradients: Record<Tone, string> = {
+  rose: "bg-gradient-to-tr from-rose-500 to-pink-500",
+  sky: "bg-gradient-to-tr from-sky-500 to-blue-500",
+  amber: "bg-gradient-to-tr from-amber-500 to-yellow-500",
+  emerald: "bg-gradient-to-tr from-emerald-500 to-teal-500",
+  violet: "bg-gradient-to-tr from-violet-500 to-purple-500",
+  zinc: "bg-gradient-to-tr from-zinc-500 to-zinc-400",
+};
+
+// TODO: In production, real stories data will come from the backend page_builder API / catalog,
+// not from visual builder template props.
+const SAMPLE_STORIES: Story[] = [
+  {
+    title: "تخفیف ویژه",
+    cover: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+    slides: [
+      {
+        image: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+        videoHash: "",
+        duration: 5,
+        caption: "تخفیف‌های شگفت‌انگیز این هفته را از دست ندهید!",
+        link: "category/all",
+        linkText: "مشاهده محصولات",
+      },
+    ],
+  },
+  {
+    title: "محصولات جدید",
+    cover: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+    slides: [
+      {
+        image: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+        videoHash: "",
+        duration: 5,
+        caption: "کالکشن جدید محصولات رسید",
+        link: "category/newest",
+        linkText: "مشاهده جدیدترین‌ها",
+      },
+    ],
+  },
+  {
+    title: "ارسال رایگان",
+    cover: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+    slides: [
+      {
+        image: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+        videoHash: "",
+        duration: 5,
+        caption: "ارسال رایگان برای تمام سفارش‌های بالای ۵۰۰ هزار تومان",
+        link: "category/all",
+        linkText: "خرید کنید",
+      },
+    ],
+  },
+  {
+    title: "پیشنهاد روز",
+    cover: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+    slides: [
+      {
+        image: "https://mosalasmarket.com/upload/image/2025/1756164175.webp",
+        videoHash: "",
+        duration: 5,
+        caption: "پیشنهاد ویژه امروز",
+        link: "category/all",
+        linkText: "مشاهده پیشنهاد",
+      },
+    ],
+  },
+];
 
 const IMAGE_SECONDS = 5;
 const TICK_MS = 50;
@@ -160,7 +258,11 @@ function Viewer({
             ))}
           </div>
           <div className="mt-3 flex items-center gap-2 text-white">
-            <img src={story.cover} alt="" className="size-9 rounded-full bg-white object-contain p-0.5" />
+            {story.cover ? (
+              <img src={story.cover} alt="" className="size-9 rounded-full bg-white object-contain p-0.5" />
+            ) : (
+              <span className="size-9 rounded-full bg-zinc-200" />
+            )}
             <span className="flex-1 text-sm font-bold">{story.title}</span>
             <button type="button" onClick={() => setPaused((p) => !p)} aria-label={paused ? "ادامه" : "توقف"} className="rounded-full p-1.5 hover:bg-white/15">
               {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
@@ -183,8 +285,10 @@ function Viewer({
                 className="relative z-10 aspect-video w-full"
               />
             </div>
-          ) : (
+          ) : slide.image ? (
             <img src={slide.image} alt={slide.caption} className="size-full object-contain p-8 mix-blend-multiply" />
+          ) : (
+            <div className="size-full bg-zinc-200" />
           )}
           {/* نیمه چپ = بعدی، نیمه راست = قبلی (راست‌به‌چپ)؛ نگه‌داشتن انگشت استوری را نگه می‌دارد */}
           {!slide.videoHash ? (
@@ -229,7 +333,14 @@ function Viewer({
 }
 
 /** استوری‌های صفحه اصلی به سبک دیجی‌کالا: دایره‌ها با حلقه رنگی، دیده‌شده‌ها خاکستری */
-export const Stories = ({ stories }: StoriesProps) => {
+export const Stories = ({
+  size = "medium",
+  ringTone = "rose",
+  shape = "circle",
+  gap = "normal",
+  showTitle = true,
+}: StoriesProps) => {
+  const stories = SAMPLE_STORIES;
   const { shopSlug } = useStore();
   const [open, setOpen] = useState<number | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
@@ -260,28 +371,54 @@ export const Stories = ({ stories }: StoriesProps) => {
 
   if (!stories.length) return <></>;
 
+  const sz = sizeMap[size] ?? sizeMap.medium;
+  const gp = gapMap[gap] ?? gapMap.normal;
+  const isCircle = shape === "circle";
+  const ringGradient = ringGradients[ringTone] ?? ringGradients.rose;
+
   return (
     <section dir="rtl" className="my-4">
       <h2 className="sr-only">استوری‌ها</h2>
-      <ul className="flex gap-4 overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ul className={cn("flex overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", gp)}>
         {stories.map((story, i) => {
           const isSeen = seen.includes(storyId(story));
           return (
             <li key={i} className="shrink-0">
-              <button type="button" onClick={() => setOpen(i)} className="group flex w-[76px] flex-col items-center gap-1.5 md:w-[88px]">
+              <button type="button" onClick={() => setOpen(i)} className={cn("group flex flex-col items-center gap-1.5", sz.btn)}>
                 <span
                   className={cn(
-                    "rounded-full p-[3px] transition group-hover:scale-105",
-                    isSeen ? "bg-zinc-300" : "bg-[conic-gradient(from_200deg,var(--brand),#f59e0b,#ec4899,var(--brand))]"
+                    "p-[3px] transition group-hover:scale-105",
+                    isCircle ? "rounded-full" : "rounded-2xl",
+                    isSeen ? "bg-zinc-300" : ringGradient
                   )}
                 >
-                  <span className="block rounded-full bg-white p-[3px]">
-                    <img src={story.cover} alt="" className="size-[62px] rounded-full bg-zinc-50 object-contain p-1.5 mix-blend-multiply md:size-[72px]" />
+                  <span className={cn("block p-[3px] bg-white", isCircle ? "rounded-full" : "rounded-xl")}>
+                    {story.cover ? (
+                      <img
+                        src={story.cover}
+                        alt=""
+                        className={cn(
+                          "bg-zinc-50 object-contain p-1.5 mix-blend-multiply",
+                          sz.avatar,
+                          isCircle ? "rounded-full" : "rounded-lg"
+                        )}
+                      />
+                    ) : (
+                      <span
+                        className={cn(
+                          "block bg-zinc-200",
+                          sz.avatar,
+                          isCircle ? "rounded-full" : "rounded-lg"
+                        )}
+                      />
+                    )}
                   </span>
                 </span>
-                <span className={cn("line-clamp-2 text-center text-[11px] leading-4", isSeen ? "text-zinc-500" : "font-medium text-zinc-800")}>
-                  {story.title}
-                </span>
+                {showTitle ? (
+                  <span className={cn("line-clamp-2 text-center leading-4", sz.title, isSeen ? "text-zinc-500" : "font-medium text-zinc-800")}>
+                    {story.title}
+                  </span>
+                ) : null}
               </button>
             </li>
           );

@@ -167,32 +167,46 @@ export const puckConfig: Config<Props> = {
     Stories: {
       label: "استوری‌ها",
       fields: {
-        stories: {
-          type: "array",
-          label: "استوری‌ها",
-          arrayFields: {
-            title: { type: "text", label: "عنوان" },
-            cover: { type: "text", label: "تصویر دایره (آدرس)" },
-            slides: {
-              type: "array",
-              label: "اسلایدها",
-              arrayFields: {
-                image: { type: "text", label: "آدرس تصویر" },
-                videoHash: { type: "text", label: "شناسه ویدئوی آپارات (اختیاری)" },
-                duration: { type: "number", label: "مدت نمایش (ثانیه)", min: 2, max: 120 },
-                caption: { type: "textarea", label: "متن" },
-                link: { type: "text", label: linkHint },
-                linkText: { type: "text", label: "متن دکمه" },
-              },
-              defaultItemProps: { image: "", videoHash: "", duration: 5, caption: "", link: "", linkText: "مشاهده محصول" },
-              getItemSummary: (slide, i) => slide.caption || `اسلاید ${(i ?? 0) + 1}`,
-            },
-          },
-          defaultItemProps: { title: "استوری جدید", cover: "", slides: [] },
-          getItemSummary: (story) => story.title || "استوری",
+        size: {
+          type: "radio",
+          label: "اندازه",
+          options: [
+            { label: "کوچک", value: "small" },
+            { label: "متوسط", value: "medium" },
+            { label: "بزرگ", value: "large" },
+          ],
         },
+        ringTone: {
+          type: "select",
+          label: "رنگ حلقه",
+          options: toneOptions,
+        },
+        shape: {
+          type: "radio",
+          label: "شکل",
+          options: [
+            { label: "دایره", value: "circle" },
+            { label: "گوشه‌گرد", value: "rounded" },
+          ],
+        },
+        gap: {
+          type: "radio",
+          label: "فاصله",
+          options: [
+            { label: "فشرده", value: "tight" },
+            { label: "معمولی", value: "normal" },
+            { label: "باز", value: "wide" },
+          ],
+        },
+        showTitle: booleanField("نمایش عنوان"),
       },
-      defaultProps: { stories: [] },
+      defaultProps: {
+        size: "medium",
+        ringTone: "rose",
+        shape: "circle",
+        gap: "normal",
+        showTitle: true,
+      },
       render: Stories,
     },
     FavoritesList: {
