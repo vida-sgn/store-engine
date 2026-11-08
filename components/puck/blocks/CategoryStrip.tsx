@@ -3,23 +3,77 @@
 
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
+import { cn } from "@/lib/utils";
 
 import { SectionHeader } from "./shared";
 
 export interface CategoryStripProps {
-  heading: string;
-  variant: "circles" | "tiles";
+  variant?: "circles" | "tiles";
+  size?: "small" | "medium" | "large";
+  gap?: "tight" | "normal" | "wide";
+  showTitle?: boolean;
+  radius?: "md" | "lg";
 }
 
-export const CategoryStrip = ({ heading, variant }: CategoryStripProps) => {
+// TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
+// این بلاک عمداً visual-only است و متن فعلاً داخل خودش نگه داشته می‌شود.
+const HEADING = "دسته‌بندی کالاها";
+
+/** اندازه فقط روی حالت دایره‌ای اثر دارد؛ کاشی‌ها همیشه عرض سلول شبکه را پر می‌کنند */
+const sizeMap = {
+  small: {
+    item: "w-[64px] md:w-[80px]",
+    circle: "size-[56px] md:size-[68px]",
+    title: "text-[10px] leading-4 md:text-[11px]",
+  },
+  medium: {
+    item: "w-[76px] md:w-[96px]",
+    circle: "size-[68px] md:size-[84px]",
+    title: "text-[11px] leading-4 md:text-xs",
+  },
+  large: {
+    item: "w-[96px] md:w-[112px]",
+    circle: "size-[84px] md:size-[100px]",
+    title: "text-xs leading-5 md:text-sm",
+  },
+} as const;
+
+const circleGapMap = {
+  tight: "gap-2",
+  normal: "gap-4",
+  wide: "gap-6",
+} as const;
+
+const tileGapMap = {
+  tight: "gap-1",
+  normal: "gap-2",
+  wide: "gap-3",
+} as const;
+
+const radiusMap = {
+  md: "rounded-2xl",
+  lg: "rounded-3xl",
+} as const;
+
+export const CategoryStrip = ({
+  variant = "circles",
+  size = "medium",
+  gap = "normal",
+  showTitle = true,
+  radius = "lg",
+}: CategoryStripProps) => {
   const { basePath, catalog } = useStore();
   const { categories, categoryCover } = catalog;
+  // گوشه‌ها فقط روی حالت کاشی معنا دارد؛ حالت دایره‌ای جعبه‌ای ندارد و radius را نادیده می‌گیرد
+  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
 
   if (variant === "tiles") {
+    const tileGapClass = tileGapMap[gap] ?? tileGapMap.normal;
+
     return (
-      <section dir="rtl" className="my-4 rounded-3xl bg-white p-4 md:p-6">
-        {heading ? <SectionHeader title={heading} /> : null}
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
+      <section dir="rtl" className={cn("my-4 bg-white p-4 md:p-6", radiusClass)}>
+        <SectionHeader title={HEADING} />
+        <div className={cn("grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9", tileGapClass)}>
           {categories.map((category) => (
             <Link
               key={category.slug}
@@ -32,7 +86,9 @@ export const CategoryStrip = ({ heading, variant }: CategoryStripProps) => {
                 loading="lazy"
                 className="aspect-square w-full object-contain mix-blend-multiply transition duration-300 group-hover:scale-105"
               />
-              <span className="text-xs font-medium text-zinc-700 group-hover:text-brand">{category.title}</span>
+              {showTitle ? (
+                <span className="text-xs font-medium text-zinc-700 group-hover:text-brand">{category.title}</span>
+              ) : null}
             </Link>
           ))}
         </div>
@@ -40,17 +96,31 @@ export const CategoryStrip = ({ heading, variant }: CategoryStripProps) => {
     );
   }
 
+  const sz = sizeMap[size] ?? sizeMap.medium;
+  const circleGapClass = circleGapMap[gap] ?? circleGapMap.normal;
+
   return (
     <section dir="rtl" className="my-4">
-      {heading ? <h2 className="sr-only">{heading}</h2> : null}
-      <ul className="flex gap-4 overflow-x-auto px-1 py-2 [scrollbar-width:none] md:justify-between [&::-webkit-scrollbar]:hidden">
+      {/* متن دسترس‌پذیری؛ عنوان بصری این حالت مخفی است */}
+      <h2 className="sr-only">{HEADING}</h2>
+      <ul
+        className={cn(
+          "flex overflow-x-auto px-1 py-2 [scrollbar-width:none] md:justify-between [&::-webkit-scrollbar]:hidden",
+          circleGapClass
+        )}
+      >
         {categories.map((category) => (
           <li key={category.slug} className="shrink-0">
             <Link
               href={`${basePath}/category/${category.slug}`}
-              className="group flex w-[76px] flex-col items-center gap-2 text-center md:w-[96px]"
+              className={cn("group flex flex-col items-center gap-2 text-center", sz.item)}
             >
-              <span className="grid size-[68px] place-items-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 transition group-hover:ring-2 group-hover:ring-brand md:size-[84px]">
+              <span
+                className={cn(
+                  "grid place-items-center overflow-hidden rounded-full bg-white ring-1 ring-zinc-200 transition group-hover:ring-2 group-hover:ring-brand",
+                  sz.circle
+                )}
+              >
                 <img
                   src={categoryCover(category)}
                   alt=""
@@ -58,9 +128,11 @@ export const CategoryStrip = ({ heading, variant }: CategoryStripProps) => {
                   className="size-[78%] object-contain mix-blend-multiply transition duration-300 group-hover:scale-110"
                 />
               </span>
-              <span className="text-[11px] leading-4 font-medium text-zinc-700 group-hover:text-brand md:text-xs">
-                {category.title}
-              </span>
+              {showTitle ? (
+                <span className={cn("font-medium text-zinc-700 group-hover:text-brand", sz.title)}>
+                  {category.title}
+                </span>
+              ) : null}
             </Link>
           </li>
         ))}

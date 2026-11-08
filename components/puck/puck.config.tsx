@@ -583,7 +583,6 @@ export const puckConfig: Config<Props> = {
     CategoryStrip: {
       label: "دسته‌بندی‌ها",
       fields: {
-        heading: { type: "text", label: "عنوان بخش" },
         variant: {
           type: "radio",
           label: "نمایش",
@@ -592,8 +591,35 @@ export const puckConfig: Config<Props> = {
             { label: "کاشی (شبکه‌ای)", value: "tiles" },
           ],
         },
+        size: {
+          type: "radio",
+          label: "اندازه",
+          options: [
+            { label: "کوچک", value: "small" },
+            { label: "متوسط", value: "medium" },
+            { label: "بزرگ", value: "large" },
+          ],
+        },
+        gap: {
+          type: "radio",
+          label: "فاصله",
+          options: [
+            { label: "فشرده", value: "tight" },
+            { label: "معمولی", value: "normal" },
+            { label: "باز", value: "wide" },
+          ],
+        },
+        showTitle: booleanField("نمایش عنوان دسته"),
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
       },
-      defaultProps: { heading: "خرید بر اساس دسته‌بندی", variant: "circles" },
+      defaultProps: { variant: "circles", size: "medium", gap: "normal", showTitle: true, radius: "lg" },
       render: CategoryStrip,
     },
     FlashDeals: {

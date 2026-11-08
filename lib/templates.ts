@@ -34,7 +34,14 @@ const mosalasHome: Data = {
     },
     {
       type: "CategoryStrip",
-      props: { id: "CategoryStrip-top", heading: "دسته‌بندی کالاها", variant: "circles" },
+      props: {
+        id: "CategoryStrip-top",
+        variant: "circles",
+        size: "medium",
+        gap: "normal",
+        showTitle: true,
+        radius: "lg",
+      },
     },
     {
       type: "FlashDeals",
