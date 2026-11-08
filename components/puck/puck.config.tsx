@@ -98,12 +98,6 @@ export const defaultServices: ServiceBarProps["items"] = [
   { icon: "support", title: "پشتیبانی سریع" },
 ];
 
-const sourceField = {
-  type: "select" as const,
-  label: "منبع محصولات",
-  options: productSourceOptions,
-};
-
 const limitField = (label = "تعداد محصول") => ({ type: "number" as const, label, min: 3, max: 24 });
 
 const toneField = { type: "select" as const, label: "رنگ زمینه", options: toneOptions };
@@ -787,8 +781,7 @@ export const puckConfig: Config<Props> = {
     ProductGrid: {
       label: "شبکه محصولات (Product Grid)",
       fields: {
-        heading: { type: "text", label: "عنوان بخش" },
-        source: sourceField,
+        productGroup: { type: "select", label: "گروه محصولات", options: productSourceOptions },
         limit: limitField(),
         columns: {
           type: "select",
@@ -799,12 +792,44 @@ export const puckConfig: Config<Props> = {
             { label: "۴ ستونه", value: 4 },
           ],
         },
+        gap: {
+          type: "radio",
+          label: "فاصله",
+          options: [
+            { label: "فشرده", value: "tight" },
+            { label: "معمولی", value: "normal" },
+            { label: "باز", value: "wide" },
+          ],
+        },
+        bgTone: {
+          type: "select",
+          label: "رنگ زمینه",
+          options: [
+            { label: "شفاف", value: "transparent" },
+            { label: "سفید", value: "white" },
+            ...toneOptions,
+          ],
+        },
+        showHeading: booleanField("نمایش عنوان"),
+        showAllLink: booleanField("نمایش لینک مشاهده همه"),
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
       },
       defaultProps: {
-        heading: "جدیدترین محصولات",
-        source: "newest",
+        productGroup: "newest",
         limit: 8,
         columns: 4,
+        gap: "normal",
+        bgTone: "transparent",
+        radius: "lg",
+        showHeading: true,
+        showAllLink: true,
       },
       render: ProductGrid,
     },
