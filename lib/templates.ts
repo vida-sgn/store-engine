@@ -72,7 +72,14 @@ const mosalasHome: Data = {
     },
     {
       type: "RankedProducts",
-      props: { id: "RankedProducts-main", heading: "پرفروش‌ترین کالاها", limit: 12 },
+      props: {
+        id: "RankedProducts-main",
+        limit: 12,
+        radius: "lg",
+        bgTone: "white",
+        showHeading: true,
+        showAllLink: true,
+      },
     },
     {
       type: "ProductCarousel",

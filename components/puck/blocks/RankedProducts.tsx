@@ -4,20 +4,53 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
-import { SectionHeader } from "./shared";
+import { cn } from "@/lib/utils";
+import { SectionHeader, type Tone } from "./shared";
 
 export interface RankedProductsProps {
-  heading: string;
-  limit: number;
+  limit?: number;
+  radius?: "md" | "lg";
+  bgTone?: "white" | Tone;
+  showHeading?: boolean;
+  showAllLink?: boolean;
 }
+
+// TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
+// این بلاک عمداً visual-only است و متن فعلاً داخل خودش نگه داشته می‌شود.
+const HEADING = "پرفروش‌ترین کالاها";
 
 const ROWS = 3;
 
-export const RankedProducts = ({ heading, limit }: RankedProductsProps) => {
+const radiusMap = {
+  md: "rounded-2xl",
+  lg: "rounded-3xl",
+} as const;
+
+/** تن‌های روشن؛ متن این بلاک تیره است و باید روی زمینه روشن خوانده شود */
+const bgMap: Record<"white" | Tone, string> = {
+  white: "bg-white",
+  rose: "bg-rose-50",
+  sky: "bg-sky-50",
+  amber: "bg-amber-50",
+  emerald: "bg-emerald-50",
+  violet: "bg-violet-50",
+  zinc: "bg-zinc-100",
+};
+
+export const RankedProducts = ({
+  limit = 12,
+  radius = "lg",
+  bgTone = "white",
+  showHeading = true,
+  showAllLink = true,
+}: RankedProductsProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
   const products = getProducts("bestsellers", limit);
   if (!products.length) return <></>;
+
+  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const bgClass = bgMap[bgTone] ?? bgMap.white;
 
   // ستون‌های سه‌تایی؛ روی موبایل افقی اسکرول می‌شوند و روی دسکتاپ کنار هم می‌نشینند
   const columns = Array.from({ length: Math.ceil(products.length / ROWS) }, (_, i) =>
@@ -25,8 +58,13 @@ export const RankedProducts = ({ heading, limit }: RankedProductsProps) => {
   );
 
   return (
-    <section dir="rtl" className="my-6 rounded-3xl bg-white p-4 md:p-6">
-      <SectionHeader title={heading} href={`${basePath}/category/all?sort=bestsellers`} />
+    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, bgClass)}>
+      {showHeading ? (
+        <SectionHeader
+          title={HEADING}
+          href={showAllLink ? `${basePath}/category/all?sort=bestsellers` : undefined}
+        />
+      ) : null}
       <div className="flex snap-x gap-4 overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
         {columns.map((column, c) => (
           <ol key={c} className="flex w-[78%] shrink-0 snap-start flex-col divide-y divide-zinc-100 sm:w-[46%] lg:w-auto">

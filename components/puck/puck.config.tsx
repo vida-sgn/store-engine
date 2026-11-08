@@ -661,10 +661,30 @@ export const puckConfig: Config<Props> = {
     RankedProducts: {
       label: "رتبه‌بندی پرفروش‌ها",
       fields: {
-        heading: { type: "text", label: "عنوان بخش" },
         limit: limitField(),
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
+        bgTone: {
+          type: "select",
+          label: "رنگ زمینه",
+          options: [{ label: "سفید", value: "white" }, ...toneOptions],
+        },
+        showHeading: booleanField("نمایش عنوان"),
+        showAllLink: booleanField("نمایش لینک مشاهده همه"),
       },
-      defaultProps: { heading: "پرفروش‌ترین کالاها", limit: 12 },
+      defaultProps: {
+        limit: 12,
+        radius: "lg",
+        bgTone: "white",
+        showHeading: true,
+        showAllLink: true,
+      },
       render: RankedProducts,
     },
     PromoBanners: {
