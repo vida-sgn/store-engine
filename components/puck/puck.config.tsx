@@ -98,8 +98,6 @@ export const defaultServices: ServiceBarProps["items"] = [
   { icon: "support", title: "پشتیبانی سریع" },
 ];
 
-const IMG = "https://mosalasmarket.com/upload/image/";
-
 const sourceField = {
   type: "select" as const,
   label: "منبع محصولات",
@@ -564,67 +562,28 @@ export const puckConfig: Config<Props> = {
     HeroSlider: {
       label: "اسلایدر اصلی",
       fields: {
-        slides: {
-          type: "array",
-          label: "اسلایدها",
-          arrayFields: {
-            layout: {
-              type: "radio",
-              label: "نوع اسلاید",
-              options: [
-                { label: "متن + تصویر محصول", value: "product" },
-                { label: "بنر تمام‌تصویر", value: "banner" },
-              ],
-            },
-            title: { type: "text", label: "عنوان" },
-            subtitle: { type: "textarea", label: "توضیح" },
-            buttonText: { type: "text", label: "متن دکمه" },
-            link: { type: "text", label: linkHint },
-            image: { type: "text", label: "آدرس تصویر" },
-            tone: toneField,
-          },
-          defaultItemProps: {
-            layout: "product",
-            title: "عنوان اسلاید",
-            subtitle: "توضیح کوتاه",
-            buttonText: "مشاهده",
-            link: "category/all",
-            image: "",
-            tone: "rose",
-          },
-          getItemSummary: (item) => item.title || "اسلاید",
-        },
-        sideCards: {
-          type: "array",
-          label: "کارت‌های کناری (حداکثر ۲)",
-          max: 2,
-          arrayFields: {
-            title: { type: "text", label: "عنوان" },
-            subtitle: { type: "text", label: "زیرعنوان" },
-            link: { type: "text", label: linkHint },
-            image: { type: "text", label: "آدرس تصویر محصول" },
-            tone: toneField,
-          },
-          defaultItemProps: { title: "عنوان", subtitle: "زیرعنوان", link: "category/all", image: "", tone: "sky" },
-          getItemSummary: (item) => item.title || "کارت",
-        },
         interval: { type: "number", label: "فاصله چرخش (ثانیه، ۰ = خاموش)", min: 0, max: 20 },
+        size: {
+          type: "radio",
+          label: "اندازه",
+          options: [
+            { label: "کوچک", value: "small" },
+            { label: "متوسط", value: "medium" },
+            { label: "بزرگ", value: "large" },
+          ],
+        },
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
+        showSideCards: booleanField("نمایش کارت‌های کناری"),
+        showDots: booleanField("نمایش نقطه‌ها"),
       },
-      defaultProps: {
-        slides: [
-          {
-            layout: "product",
-            title: "پنل‌های LED هوشمند",
-            subtitle: "نورپردازی RGB قابل کنترل با موبایل برای اتاق گیم و دکور خانه",
-            buttonText: "مشاهده پنل‌ها",
-            link: "category/lighting",
-            image: `${IMG}2025/1756164175.webp`,
-            tone: "violet",
-          },
-        ],
-        sideCards: [],
-        interval: 6,
-      },
+      defaultProps: { interval: 6, size: "medium", radius: "lg", showSideCards: true, showDots: true },
       render: HeroSlider,
     },
     CategoryStrip: {

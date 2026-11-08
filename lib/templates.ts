@@ -3,8 +3,6 @@ import { resolveShop } from "./shops";
 import { themeTemplates } from "./theme-templates";
 import type { ThemeId } from "./themes";
 
-const IMG = "https://mosalasmarket.com/upload/image/";
-
 /**
  * چیدمان پیش‌فرض صفحه اصلی مثلث مارکت.
  * تا وقتی ادمین چیزی منتشر نکرده، ویتترین و صفحه‌ساز از همین شروع می‌کنند.
@@ -28,60 +26,10 @@ const mosalasHome: Data = {
       props: {
         id: "HeroSlider-main",
         interval: 6,
-        slides: [
-          {
-            layout: "product",
-            title: "پنل‌های LED هوشمند",
-            subtitle: "نورپردازی RGB با کنترل موبایل؛ برای اتاق گیم، استودیو و دکور خانه",
-            buttonText: "مشاهده پنل‌ها",
-            link: "category/lighting",
-            image: `${IMG}2025/1756164175.webp`,
-            tone: "violet",
-          },
-          {
-            layout: "banner",
-            title: "زیبایی به سبک خودت",
-            subtitle: "",
-            buttonText: "",
-            link: "category/personal",
-            image: `${IMG}2024/1724627816.webp`,
-            tone: "zinc",
-          },
-          {
-            layout: "product",
-            title: "سرما که رسید، آماده‌اید؟",
-            subtitle: "بخاری و اجاق دوکاره، کتری برقی و هر چیزی برای زمستانی گرم",
-            buttonText: "خرید سرمایشی و گرمایشی",
-            link: "category/climate",
-            image: `${IMG}2025/1739442895.webp`,
-            tone: "amber",
-          },
-          {
-            layout: "product",
-            title: "ماساژور تفنگی بلوآیدیا",
-            subtitle: "۸ سطح سرعت، ۴ سری ماساژ و شارژ Type-C؛ ریکاوری بعد از ورزش",
-            buttonText: "مشاهده محصول",
-            link: "product/177",
-            image: `${IMG}2026/1791229070.webp`,
-            tone: "sky",
-          },
-        ],
-        sideCards: [
-          {
-            title: "بخور سرد ماتسو",
-            subtitle: "هوای مرطوب برای خواب راحت",
-            link: "category/health",
-            image: `${IMG}2026/1789245170.webp`,
-            tone: "emerald",
-          },
-          {
-            title: "بوکس موزیکال",
-            subtitle: "۱۰٪ تخفیف ویژه",
-            link: "product/178",
-            image: `${IMG}2026/1791380298.webp`,
-            tone: "rose",
-          },
-        ],
+        size: "medium",
+        radius: "lg",
+        showSideCards: true,
+        showDots: true,
       },
     },
     {
