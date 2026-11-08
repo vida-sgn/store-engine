@@ -46,6 +46,11 @@ const home: Data = {
       type: "TextColumns",
       props: {
         id: "TextColumns-promises",
+        align: "start",
+        tone: "zinc",
+        columns: 4,
+        gap: "normal",
+        showHeading: true,
         items: [
           { title: "ارسال رایگان", text: "برای سفارش‌های بالای ۳ میلیون تومان" },
           { title: "۱۴ روز تعویض", text: "بدون پرسش، با برچسب سالم" },

@@ -64,6 +64,11 @@ const home: Data = {
       type: "TextColumns",
       props: {
         id: "TextColumns-promises",
+        align: "start",
+        tone: "zinc",
+        columns: 4,
+        gap: "normal",
+        showHeading: true,
         items: [
           { title: "ضمانت اصالت", text: "مستقیم از نمایندگی رسمی" },
           { title: "۲ نمونه رایگان", text: "به انتخاب خودت در هر سفارش" },

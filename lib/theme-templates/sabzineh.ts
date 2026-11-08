@@ -45,6 +45,11 @@ const home: Data = {
       type: "TextColumns",
       props: {
         id: "TextColumns-promises",
+        align: "start",
+        tone: "zinc",
+        columns: 4,
+        gap: "normal",
+        showHeading: true,
         items: [
           { title: "تحویل دوساعته", text: "هر روز از ۱۰ صبح تا ۱۰ شب" },
           { title: "تضمین تازگی", text: "راضی نبودید، پول برمی‌گردد" },
