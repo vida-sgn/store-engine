@@ -150,13 +150,11 @@ const productTemplate: Data = {
       type: "ServiceBar",
       props: {
         id: "ServiceBar-product",
-        items: [
-          { icon: "truck", title: "ارسال سریع برای فردا" },
-          { icon: "card", title: "خرید اقساطی با اسنپ‌پی" },
-          { icon: "return", title: "۷ روز ضمانت بازگشت کالا" },
-          { icon: "badge", title: "ضمانت اصل بودن کالا" },
-          { icon: "support", title: "پشتیبانی سریع" },
-        ],
+        iconSize: "medium",
+        gap: "normal",
+        bgTone: "white",
+        radius: "lg",
+        showTitle: true,
       },
     },
     {

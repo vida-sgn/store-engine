@@ -9,7 +9,7 @@ import { FlashDeals } from "./blocks/FlashDeals";
 import { ProductCarousel } from "./blocks/ProductCarousel";
 import { RankedProducts } from "./blocks/RankedProducts";
 import { PromoBanners } from "./blocks/PromoBanners";
-import { ServiceBar, serviceIconOptions } from "./blocks/ServiceBar";
+import { ServiceBar } from "./blocks/ServiceBar";
 import { Stories } from "./blocks/Stories";
 import { FavoritesList } from "./blocks/FavoritesList";
 import { CompareTable } from "./blocks/CompareTable";
@@ -88,15 +88,6 @@ type Props = {
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
 };
-
-/** تعهدهای واقعی مثلث مارکت؛ در صفحه‌ساز قابل ویرایش‌اند */
-export const defaultServices: ServiceBarProps["items"] = [
-  { icon: "truck", title: "ارسال سریع برای فردا" },
-  { icon: "card", title: "خرید اقساطی با اسنپ‌پی" },
-  { icon: "return", title: "۷ روز ضمانت بازگشت کالا" },
-  { icon: "badge", title: "ضمانت اصل بودن کالا" },
-  { icon: "support", title: "پشتیبانی سریع" },
-];
 
 const limitField = (label = "تعداد محصول") => ({ type: "number" as const, label, min: 3, max: 24 });
 
@@ -528,18 +519,40 @@ export const puckConfig: Config<Props> = {
     ServiceBar: {
       label: "نوار خدمات فروشگاه",
       fields: {
-        items: {
-          type: "array",
-          label: "خدمات",
-          arrayFields: {
-            icon: { type: "select", label: "آیکون", options: serviceIconOptions },
-            title: { type: "text", label: "عنوان" },
-          },
-          defaultItemProps: { icon: "badge", title: "خدمت جدید" },
-          getItemSummary: (item) => item.title || "خدمت",
+        iconSize: {
+          type: "radio",
+          label: "اندازه آیکون",
+          options: [
+            { label: "کوچک", value: "small" },
+            { label: "متوسط", value: "medium" },
+            { label: "بزرگ", value: "large" },
+          ],
         },
+        gap: {
+          type: "radio",
+          label: "فاصله",
+          options: [
+            { label: "فشرده", value: "tight" },
+            { label: "معمولی", value: "normal" },
+            { label: "باز", value: "wide" },
+          ],
+        },
+        bgTone: {
+          type: "select",
+          label: "رنگ زمینه",
+          options: [{ label: "سفید", value: "white" }, ...toneOptions],
+        },
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
+        showTitle: booleanField("نمایش عنوان خدمت"),
       },
-      defaultProps: { items: defaultServices },
+      defaultProps: { iconSize: "medium", gap: "normal", bgTone: "white", radius: "lg", showTitle: true },
       render: ServiceBar,
     },
     ProductListing: {
