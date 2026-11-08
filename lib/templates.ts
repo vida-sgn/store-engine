@@ -40,9 +40,9 @@ const mosalasHome: Data = {
       type: "FlashDeals",
       props: {
         id: "FlashDeals-main",
-        heading: "پیشنهاد لحظه‌ای",
-        subtitle: "تخفیف‌های امروز را از دست ندهید",
         limit: 10,
+        radius: "lg",
+        showCountdown: true,
       },
     },
     {

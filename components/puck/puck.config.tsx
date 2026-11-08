@@ -605,11 +605,18 @@ export const puckConfig: Config<Props> = {
     FlashDeals: {
       label: "پیشنهاد لحظه‌ای (شمارش معکوس)",
       fields: {
-        heading: { type: "text", label: "عنوان" },
-        subtitle: { type: "text", label: "زیرعنوان" },
         limit: limitField(),
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
+        showCountdown: booleanField("نمایش شمارش معکوس"),
       },
-      defaultProps: { heading: "پیشنهاد لحظه‌ای", subtitle: "تخفیف‌های امروز را از دست ندهید", limit: 10 },
+      defaultProps: { limit: 10, radius: "lg", showCountdown: true },
       render: FlashDeals,
     },
     ProductCarousel: {
