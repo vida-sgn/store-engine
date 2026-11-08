@@ -17,7 +17,17 @@ const home: Data = {
         searchPlaceholder: "مثلاً سیب، شیر، نان تست…",
       },
     },
-    { type: "ImageTiles", props: { id: "ImageTiles-categories", heading: "", shape: "square", columns: 8, items: [] } },
+    {
+      type: "ImageTiles",
+      props: {
+        id: "ImageTiles-categories",
+        shape: "square",
+        columns: 8,
+        gap: "normal",
+        showHeading: false,
+        showLabel: true,
+      },
+    },
     { type: "ProductGrid", props: { id: "ProductGrid-deals", heading: "تخفیف‌های امروز", source: "discounted", limit: 4, columns: 4 } },
     {
       type: "BundleCard",

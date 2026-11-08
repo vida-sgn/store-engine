@@ -4,30 +4,57 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { resolveHref } from "./shared";
 
 export interface ImageTilesProps {
-  heading: string;
   /** portrait: عکس عمودی (پوشاک)، square: کارت گرد (سوپرمارکت/گجت)، circle: دایره (آرایشی) */
-  shape: "portrait" | "square" | "circle";
-  columns: 4 | 6 | 8;
-  /** خالی: دسته‌های همین فروشگاه با تصویرشان */
-  items: { image: string; label: string; link: string }[];
+  shape?: "portrait" | "square" | "circle";
+  columns?: 4 | 6 | 8;
+  gap?: "tight" | "normal" | "wide";
+  showHeading?: boolean;
+  showLabel?: boolean;
 }
+
+// TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین می‌آید؛
+// این بلاک عمداً visual-only است و متن فعلاً داخل خودش نگه داشته می‌شود.
+const HEADING = "خرید بر اساس دسته";
 
 const cols = { 4: "md:grid-cols-4", 6: "md:grid-cols-6", 8: "md:grid-cols-8" };
 
-/** کاشی‌های تصویری دسته‌ها؛ بدون آیتم دستی، دسته‌های کاتالوگ فروشگاه را نشان می‌دهد */
-export const ImageTiles = ({ heading, shape, columns, items }: ImageTilesProps) => {
+const gapMap = {
+  tight: "gap-2 md:gap-3",
+  normal: "gap-3 md:gap-4",
+  wide: "gap-4 md:gap-6",
+} as const;
+
+/** کاشی‌های تصویری دسته‌ها؛ داده همیشه از کاتالوگ فروشگاه می‌آید، نه از صفحه‌ساز */
+export const ImageTiles = ({
+  shape = "portrait",
+  columns = 4,
+  gap = "normal",
+  showHeading = true,
+  showLabel = true,
+}: ImageTilesProps) => {
   const { basePath, catalog } = useStore();
-  const tiles = items.length
-    ? items.map((t) => ({ ...t, href: resolveHref(basePath, t.link) }))
-    : catalog.categories.map((c) => ({ image: catalog.categoryCover(c), label: c.title, href: `${basePath}/category/${c.slug}` }));
+  const tiles = catalog.categories.map((c) => ({
+    image: catalog.categoryCover(c),
+    label: c.title,
+    href: `${basePath}/category/${c.slug}`,
+  }));
+  const gapClass = gapMap[gap] ?? gapMap.normal;
 
   return (
     <section dir="rtl" className="my-10 flex flex-col gap-6">
-      {heading ? <h2 className="text-center font-display text-3xl font-bold md:text-4xl">{heading}</h2> : null}
-      <div className={cn("grid gap-3 md:gap-4", shape === "portrait" ? "grid-cols-2" : "grid-cols-3", cols[columns] ?? cols[4])}>
+      {showHeading ? (
+        <h2 className="text-center font-display text-3xl font-bold md:text-4xl">{HEADING}</h2>
+      ) : null}
+      <div
+        className={cn(
+          "grid",
+          gapClass,
+          shape === "portrait" ? "grid-cols-2" : "grid-cols-3",
+          cols[columns] ?? cols[4]
+        )}
+      >
         {tiles.map((t, i) => (
           <Link key={i} href={t.href} className="group flex flex-col items-center gap-3 text-center">
             <span
@@ -38,9 +65,13 @@ export const ImageTiles = ({ heading, shape, columns, items }: ImageTilesProps) 
                 shape === "circle" && "aspect-square rounded-full ring-4 ring-black/5"
               )}
             >
-              <img src={t.image} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+              {t.image ? (
+                <img src={t.image} alt="" loading="lazy" className="size-full object-cover transition duration-500 group-hover:scale-105" />
+              ) : (
+                <span className="block size-full bg-zinc-200" />
+              )}
             </span>
-            <span className="text-sm font-bold md:text-[15px]">{t.label}</span>
+            {showLabel ? <span className="text-sm font-bold md:text-[15px]">{t.label}</span> : null}
           </Link>
         ))}
       </div>

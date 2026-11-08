@@ -27,7 +27,17 @@ const home: Data = {
       },
     },
     { type: "DealsRail", props: { id: "DealsRail-today", heading: "پیشنهادهای امروز", limit: 8 } },
-    { type: "ImageTiles", props: { id: "ImageTiles-categories", heading: "", shape: "square", columns: 6, items: [] } },
+    {
+      type: "ImageTiles",
+      props: {
+        id: "ImageTiles-categories",
+        shape: "square",
+        columns: 6,
+        gap: "normal",
+        showHeading: false,
+        showLabel: true,
+      },
+    },
     { type: "ProductGrid", props: { id: "ProductGrid-best", heading: "پرفروش‌های هفته", source: "bestsellers", limit: 8, columns: 4 } },
     {
       type: "FeatureBanner",

@@ -20,7 +20,17 @@ const home: Data = {
         secondaryLink: "category/all?sort=bestsellers",
       },
     },
-    { type: "ImageTiles", props: { id: "ImageTiles-categories", heading: "", shape: "circle", columns: 6, items: [] } },
+    {
+      type: "ImageTiles",
+      props: {
+        id: "ImageTiles-categories",
+        shape: "circle",
+        columns: 6,
+        gap: "normal",
+        showHeading: false,
+        showLabel: true,
+      },
+    },
     { type: "ProductGrid", props: { id: "ProductGrid-best", heading: "محبوب‌ترین‌ها", source: "bestsellers", limit: 4, columns: 4 } },
     {
       type: "SkinFinder",

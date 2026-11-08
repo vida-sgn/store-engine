@@ -17,7 +17,17 @@ const home: Data = {
       },
     },
     { type: "Marquee", props: { id: "Marquee-main", text: "مجموعه پاییزه · بافت‌های دست‌دوز · پالتوهای پشمی · ارسال رایگان بالای ۳ میلیون" } },
-    { type: "ImageTiles", props: { id: "ImageTiles-categories", heading: "خرید بر اساس دسته", shape: "portrait", columns: 4, items: [] } },
+    {
+      type: "ImageTiles",
+      props: {
+        id: "ImageTiles-categories",
+        shape: "portrait",
+        columns: 4,
+        gap: "normal",
+        showHeading: true,
+        showLabel: true,
+      },
+    },
     {
       type: "Lookbook",
       props: {

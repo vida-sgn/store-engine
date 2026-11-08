@@ -196,7 +196,6 @@ export const puckConfig: Config<Props> = {
     ImageTiles: {
       label: "کاشی‌های تصویری (دسته‌ها)",
       fields: {
-        heading: { type: "text", label: "عنوان" },
         shape: {
           type: "radio",
           label: "شکل",
@@ -215,19 +214,19 @@ export const puckConfig: Config<Props> = {
             { label: "۸", value: 8 },
           ],
         },
-        items: {
-          type: "array",
-          label: "کاشی‌ها (خالی = دسته‌های فروشگاه)",
-          arrayFields: {
-            image: { type: "text", label: "آدرس تصویر" },
-            label: { type: "text", label: "عنوان" },
-            link: { type: "text", label: linkHint },
-          },
-          defaultItemProps: { image: "", label: "عنوان", link: "category/all" },
-          getItemSummary: (item) => item.label || "کاشی",
+        gap: {
+          type: "radio",
+          label: "فاصله",
+          options: [
+            { label: "فشرده", value: "tight" },
+            { label: "معمولی", value: "normal" },
+            { label: "باز", value: "wide" },
+          ],
         },
+        showHeading: booleanField("نمایش عنوان"),
+        showLabel: booleanField("نمایش نام دسته"),
       },
-      defaultProps: { heading: "خرید بر اساس دسته", shape: "portrait", columns: 4, items: [] },
+      defaultProps: { shape: "portrait", columns: 4, gap: "normal", showHeading: true, showLabel: true },
       render: ImageTiles,
     },
     TextColumns: {
