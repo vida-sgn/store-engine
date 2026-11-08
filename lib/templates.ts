@@ -43,6 +43,9 @@ const mosalasHome: Data = {
         limit: 10,
         radius: "lg",
         showCountdown: true,
+        bgTone: "brand",
+        showSubtitle: true,
+        showAllLink: true,
       },
     },
     {

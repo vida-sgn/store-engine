@@ -615,8 +615,22 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showCountdown: booleanField("نمایش شمارش معکوس"),
+        bgTone: {
+          type: "select",
+          label: "رنگ زمینه",
+          options: [{ label: "رنگ برند", value: "brand" }, ...toneOptions],
+        },
+        showSubtitle: booleanField("نمایش زیرعنوان"),
+        showAllLink: booleanField("نمایش لینک مشاهده همه"),
       },
-      defaultProps: { limit: 10, radius: "lg", showCountdown: true },
+      defaultProps: {
+        limit: 10,
+        radius: "lg",
+        showCountdown: true,
+        bgTone: "brand",
+        showSubtitle: true,
+        showAllLink: true,
+      },
       render: FlashDeals,
     },
     ProductCarousel: {
