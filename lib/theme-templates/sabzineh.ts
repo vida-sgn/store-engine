@@ -64,7 +64,17 @@ const product: Data = {
         deliveryText: "زودترین ارسال: امروز ساعت ۱۸ تا ۲۰",
       },
     },
-    { type: "RelatedProducts", props: { id: "RelatedProducts-main", heading: "معمولاً با این می‌خرند", limit: 8 } },
+    {
+      type: "RelatedProducts",
+      props: {
+        id: "RelatedProducts-main",
+        limit: 8,
+        radius: "lg",
+        bgTone: "surface",
+        showHeading: true,
+        showAllLink: true,
+      },
+    },
   ],
 };
 

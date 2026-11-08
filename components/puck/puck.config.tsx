@@ -495,10 +495,34 @@ export const puckConfig: Config<Props> = {
     RelatedProducts: {
       label: "کالاهای مشابه",
       fields: {
-        heading: { type: "text", label: "عنوان بخش" },
         limit: limitField(),
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
+        bgTone: {
+          type: "select",
+          label: "رنگ زمینه",
+          options: [
+            { label: "سطحی", value: "surface" },
+            { label: "سفید", value: "white" },
+            ...toneOptions,
+          ],
+        },
+        showHeading: booleanField("نمایش عنوان"),
+        showAllLink: booleanField("نمایش لینک مشاهده همه"),
       },
-      defaultProps: { heading: "کالاهای مشابه", limit: 12 },
+      defaultProps: {
+        limit: 12,
+        radius: "lg",
+        bgTone: "surface",
+        showHeading: true,
+        showAllLink: true,
+      },
       render: RelatedProducts,
     },
     ServiceBar: {

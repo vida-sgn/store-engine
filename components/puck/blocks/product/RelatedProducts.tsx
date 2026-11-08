@@ -4,15 +4,46 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useProductPage } from "@/components/storefront/page-data";
 import { useStore } from "@/components/storefront/store-context";
-import { SectionHeader } from "../shared";
+import { cn } from "@/lib/utils";
+import { SectionHeader, type Tone } from "../shared";
 import { NeedsContext } from "./shared";
 
 export interface RelatedProductsProps {
-  heading: string;
-  limit: number;
+  limit?: number;
+  radius?: "md" | "lg";
+  bgTone?: "surface" | "white" | Tone;
+  showHeading?: boolean;
+  showAllLink?: boolean;
 }
 
-export const RelatedProducts = ({ heading, limit }: RelatedProductsProps) => {
+// TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
+// این بلاک عمداً visual-only است و متن فعلاً داخل خودش نگه داشته می‌شود.
+const HEADING = "کالاهای مشابه";
+
+const radiusMap = {
+  md: "rounded-2xl",
+  lg: "rounded-3xl",
+} as const;
+
+/** تن‌های روشن؛ متن این بلاک تیره است و باید روی زمینه روشن خوانده شود */
+const bgMap: Record<"surface" | "white" | Tone, string> = {
+  surface: "bg-surface",
+  white: "bg-white",
+  rose: "bg-rose-50",
+  sky: "bg-sky-50",
+  amber: "bg-amber-50",
+  emerald: "bg-emerald-50",
+  violet: "bg-violet-50",
+  zinc: "bg-zinc-100",
+};
+
+export const RelatedProducts = ({
+  limit = 12,
+  radius = "lg",
+  bgTone = "surface",
+  showHeading = true,
+  showAllLink = true,
+}: RelatedProductsProps) => {
   const page = useProductPage();
   const { basePath } = useStore();
   if (!page) return <NeedsContext label="کالاهای مشابه" />;
@@ -21,9 +52,17 @@ export const RelatedProducts = ({ heading, limit }: RelatedProductsProps) => {
   if (!products.length) return <></>;
   const category = page.product.categories[0];
 
+  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const bgClass = bgMap[bgTone] ?? bgMap.surface;
+
   return (
-    <section dir="rtl" className="my-4 rounded-3xl bg-surface p-4 md:p-6">
-      <SectionHeader title={heading} href={category ? `${basePath}/category/${category}` : undefined} />
+    <section dir="rtl" className={cn("my-4 p-4 md:p-6", radiusClass, bgClass)}>
+      {showHeading ? (
+        <SectionHeader
+          title={HEADING}
+          href={showAllLink && category ? `${basePath}/category/${category}` : undefined}
+        />
+      ) : null}
       <ScrollRow>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} className="ring-1 ring-black/5" />

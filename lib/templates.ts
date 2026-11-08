@@ -172,7 +172,14 @@ const productTemplate: Data = {
     },
     {
       type: "RelatedProducts",
-      props: { id: "RelatedProducts-main", heading: "کالاهای مشابه", limit: 12 },
+      props: {
+        id: "RelatedProducts-main",
+        limit: 12,
+        radius: "lg",
+        bgTone: "surface",
+        showHeading: true,
+        showAllLink: true,
+      },
     },
   ],
 };

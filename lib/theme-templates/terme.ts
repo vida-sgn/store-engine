@@ -65,7 +65,17 @@ const product: Data = {
         deliveryText: "ارسال رایگان بالای ۳ میلیون تومان",
       },
     },
-    { type: "RelatedProducts", props: { id: "RelatedProducts-main", heading: "کامل کردن استایل", limit: 8 } },
+    {
+      type: "RelatedProducts",
+      props: {
+        id: "RelatedProducts-main",
+        limit: 8,
+        radius: "lg",
+        bgTone: "surface",
+        showHeading: true,
+        showAllLink: true,
+      },
+    },
   ],
 };
 

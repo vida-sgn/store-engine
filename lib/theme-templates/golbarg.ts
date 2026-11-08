@@ -83,7 +83,17 @@ const product: Data = {
         deliveryText: "۲ نمونه رایگان به انتخاب شما همراه سفارش",
       },
     },
-    { type: "RelatedProducts", props: { id: "RelatedProducts-main", heading: "شاید دوست داشته باشی", limit: 8 } },
+    {
+      type: "RelatedProducts",
+      props: {
+        id: "RelatedProducts-main",
+        limit: 8,
+        radius: "lg",
+        bgTone: "surface",
+        showHeading: true,
+        showAllLink: true,
+      },
+    },
   ],
 };
 
