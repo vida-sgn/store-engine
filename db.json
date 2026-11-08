@@ -1,0 +1,18 @@
+{
+  "stories": [
+    { "id": 1, "title": "تخفیف ویژه", "cover": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "slides": [ { "image": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "videoHash": "", "duration": 5, "caption": "تخفیفهای شگفتانگیز این هفته را از دست ندهید!", "link": "category/all", "linkText": "مشاهده محصولات" } ] },
+    { "id": 2, "title": "محصولات جدید", "cover": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "slides": [ { "image": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "videoHash": "", "duration": 5, "caption": "کالکشن جدید محصولات رسید", "link": "category/newest", "linkText": "مشاهده جدیدترینها" } ] },
+    { "id": 3, "title": "ارسال رایگان", "cover": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "slides": [ { "image": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "videoHash": "", "duration": 5, "caption": "ارسال رایگان برای تمام سفارشهای بالای ۵۰۰ هزار تومان", "link": "category/all", "linkText": "خرید کنید" } ] },
+    { "id": 4, "title": "پیشنهاد روز", "cover": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "slides": [ { "image": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "videoHash": "", "duration": 5, "caption": "پیشنهاد ویژه امروز", "link": "category/all", "linkText": "مشاهده پیشنهاد" } ] }
+  ],
+  "banners": {
+    "top_pair": [
+      { "id": 1, "title": "لوازم سرمایش گرمایش", "image": "/images/ac-banner.jpg", "link": "/cat/hvac", "bg": "#0284c7" },
+      { "id": 2, "title": "لوازم سلامت و زیبایی", "image": "/images/beauty-banner.jpg", "link": "/cat/beauty", "bg": "#059669" }
+    ]
+  },
+  "product_groups": {
+    "amazing_offers": { "title": "پیشنهاد شگفتانگیز", "items": [ { "id": 101, "title": "تخت بادی خودرو مدل Car Air Bed", "image": "/images/bed.jpg", "price": 1250000 }, { "id": 102, "title": "ظرف غذا برقی گرمکن مدل YS001", "image": "/images/lunchbox.jpg", "price": 890000 } ] },
+    "beauty_health": { "title": "زیبایی و سلامت", "items": [] }
+  }
+}
