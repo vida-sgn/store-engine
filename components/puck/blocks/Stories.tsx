@@ -68,8 +68,11 @@ const ringGradients: Record<Tone, string> = {
   zinc: "bg-gradient-to-tr from-zinc-500 to-zinc-400",
 };
 
-// TODO: In production, real stories data will come from the backend page_builder API / catalog,
-// not from visual builder template props.
+/** منبع داده استوری‌ها؛ اگر در دسترس نباشد نمونه‌های زیر نمایش داده می‌شوند */
+const STORIES_URL = "http://localhost:4000/stories";
+
+// این آرایه فقط «حالت اولیه و جایگزین» است: تا وقتی پاسخ سرور نرسیده یا سرور خاموش است،
+// بلاک استوری هرگز خالی نمی‌ماند (ادیتور و فروشگاه همیشه چیزی برای نمایش دارند).
 const SAMPLE_STORIES: Story[] = [
   {
     title: "تخفیف ویژه",
@@ -131,6 +134,40 @@ const SAMPLE_STORIES: Story[] = [
 
 const IMAGE_SECONDS = 5;
 const TICK_MS = 50;
+
+/** پاسخ json-server را به شکل امن به Story تبدیل می‌کند تا داده ناقص باعث کرش نشود */
+function toSlide(raw: unknown): StorySlide | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Record<string, unknown>;
+  const image = typeof s.image === "string" ? s.image : "";
+  const videoHash = typeof s.videoHash === "string" ? s.videoHash : "";
+  if (!image && !videoHash) return null;
+  return {
+    image,
+    videoHash,
+    duration: typeof s.duration === "number" && s.duration > 0 ? s.duration : IMAGE_SECONDS,
+    caption: typeof s.caption === "string" ? s.caption : "",
+    link: typeof s.link === "string" ? s.link : "",
+    linkText: typeof s.linkText === "string" ? s.linkText : "",
+  };
+}
+
+function toStories(raw: unknown): Story[] {
+  if (!Array.isArray(raw)) return [];
+  const out: Story[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const s = item as Record<string, unknown>;
+    const title = typeof s.title === "string" ? s.title : "";
+    const cover = typeof s.cover === "string" ? s.cover : "";
+    if (!title && !cover) continue;
+    const slides = Array.isArray(s.slides)
+      ? s.slides.map(toSlide).filter((slide): slide is StorySlide => slide !== null)
+      : [];
+    out.push({ title, cover, slides });
+  }
+  return out;
+}
 
 function seenKey(shop: string) {
   return `store-engine:stories-seen:${shop}`;
@@ -340,10 +377,35 @@ export const Stories = ({
   gap = "normal",
   showTitle = true,
 }: StoriesProps) => {
-  const stories = SAMPLE_STORIES;
   const { shopSlug } = useStore();
+  const [stories, setStories] = useState<Story[]>(SAMPLE_STORIES);
   const [open, setOpen] = useState<number | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    const load = async () => {
+      try {
+        const res = await fetch(STORIES_URL, { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) return;
+        const data = toStories(await res.json());
+        // پاسخ خالی یا نامعتبر = همان نمونه‌ها بمانند
+        if (!active || !data.length) return;
+        setStories(data);
+      } catch {
+        // json-server خاموش است یا درخواست لغو شد؛ نمونه‌های پیش‌فرض سر جای خود می‌مانند
+      }
+    };
+
+    void load();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const id = setTimeout(() => setSeen(readSeen(shopSlug)), 0);
