@@ -1,4 +1,4 @@
-import type { Config, Fields } from "@measured/puck";
+import type { Config } from "@measured/puck";
 import { productSourceOptions } from "@/lib/catalog";
 import { Hero } from "./blocks/Hero";
 import { ProductGrid } from "./blocks/ProductGrid";
@@ -111,14 +111,6 @@ const limitField = (label = "تعداد محصول") => ({ type: "number" as con
 const toneField = { type: "select" as const, label: "رنگ زمینه", options: toneOptions };
 
 const linkHint = "لینک (مثلاً category/lighting)";
-
-const promoFields: Fields<PromoBannersProps["items"][number]> = {
-  title: { type: "text", label: "عنوان" },
-  subtitle: { type: "text", label: "زیرعنوان" },
-  link: { type: "text", label: linkHint },
-  image: { type: "text", label: "آدرس تصویر محصول" },
-  tone: toneField,
-};
 
 export const puckConfig: Config<Props> = {
   categories: {
@@ -684,15 +676,31 @@ export const puckConfig: Config<Props> = {
     PromoBanners: {
       label: "بنرهای تبلیغاتی",
       fields: {
-        items: {
-          type: "array",
-          label: "بنرها",
-          arrayFields: promoFields,
-          defaultItemProps: { title: "عنوان", subtitle: "زیرعنوان", link: "category/all", image: "", tone: "amber" },
-          getItemSummary: (item) => item.title || "بنر",
+        bannerGroup: {
+          type: "select",
+          label: "گروه بنر",
+          options: [{ label: "جفت بنر بالا", value: "top_pair" }],
+        },
+        columns: {
+          type: "radio",
+          label: "ستون‌ها",
+          options: [
+            { label: "۲", value: 2 },
+            { label: "۳", value: 3 },
+            { label: "۴", value: 4 },
+          ],
+        },
+        tone: toneField,
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
         },
       },
-      defaultProps: { items: [] },
+      defaultProps: { bannerGroup: "top_pair", columns: 2, tone: "amber", radius: "lg" },
       render: PromoBanners,
     },
     Hero: {

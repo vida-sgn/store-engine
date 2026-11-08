@@ -7,8 +7,8 @@
   ],
   "banners": {
     "top_pair": [
-      { "id": 1, "title": "لوازم سرمایش گرمایش", "image": "/images/ac-banner.jpg", "link": "/cat/hvac", "bg": "#0284c7" },
-      { "id": 2, "title": "لوازم سلامت و زیبایی", "image": "/images/beauty-banner.jpg", "link": "/cat/beauty", "bg": "#059669" }
+      { "id": 1, "title": "لوازم سرمایش گرمایش", "image": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "link": "/cat/hvac", "bg": "#0284c7" },
+      { "id": 2, "title": "لوازم سلامت و زیبایی", "image": "https://mosalasmarket.com/upload/image/2025/1756164175.webp", "link": "/cat/beauty", "bg": "#059669" }
     ]
   },
   "product_groups": {

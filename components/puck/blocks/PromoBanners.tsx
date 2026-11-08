@@ -1,38 +1,173 @@
 /* eslint-disable @next/next/no-img-element -- بلاک‌ها داخل iframe ادیتور Puck رندر می‌شوند و تگ img ساده‌تر و مطمئن‌تر از next/image است */
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
 import { resolveHref, tones, type Tone } from "./shared";
 
-export interface PromoBannersProps {
-  items: {
-    title: string;
-    subtitle: string;
-    link: string;
-    image: string;
-    tone: Tone;
-  }[];
+export interface BannerItem {
+  title: string;
+  subtitle: string;
+  link: string;
+  image: string;
+  tone: Tone;
 }
 
-export const PromoBanners = ({ items }: PromoBannersProps) => {
+export interface PromoBannersProps {
+  /** ارجاع به گروه بنر در بک‌اند (اسلات)، نه محتوای دستی */
+  bannerGroup?: BannerGroup;
+  columns?: 2 | 3 | 4;
+  tone?: Tone;
+  radius?: "md" | "lg";
+}
+
+/**
+ * هر گروه بنر یک مسیر مشخص در json-server دارد. فعلاً فقط «جفت بنر بالا» وجود دارد،
+ * ولی کلیدها همان‌جا اضافه می‌شوند تا پراپ bannerGroup واقعاً گروه را انتخاب کند.
+ */
+const BANNER_GROUPS = {
+  top_pair: "http://localhost:4000/banners/top_pair",
+} as const;
+
+type BannerGroup = keyof typeof BANNER_GROUPS;
+
+/**
+ * json-server نسخه ۱ کلیدهای تودرتوی یک آبجکت را مسیر نمی‌کند و /banners/top_pair را ۴۰۴ می‌دهد؛
+ * در آن حالت همان گروه از منبع والد (/banners) خوانده می‌شود. هر دو روی همان پورت ۴۰۰۰ هستند.
+ */
+const BANNERS_ROOT = "http://localhost:4000/banners";
+
+/** گروه را از آبجکت والد بیرون می‌کشد؛ ورودی نامعتبر → undefined */
+function pickGroup(raw: unknown, group: BannerGroup): unknown {
+  if (!raw || typeof raw !== "object") return undefined;
+  return (raw as Record<string, unknown>)[group];
+}
+
+const SAMPLE_IMAGE = "https://mosalasmarket.com/upload/image/2025/1756164175.webp";
+
+// این آرایه فقط «حالت اولیه و جایگزین» است: تا وقتی پاسخ سرور نرسیده یا سرور خاموش است،
+// بلاک بنر هرگز خالی نمی‌ماند (ادیتور و فروشگاه همیشه چیزی برای نمایش دارند).
+const SAMPLE_BANNERS: BannerItem[] = [
+  {
+    title: "لوازم سرمایش گرمایش",
+    subtitle: "",
+    link: "/cat/hvac",
+    image: SAMPLE_IMAGE,
+    tone: "amber",
+  },
+  {
+    title: "لوازم سلامت و زیبایی",
+    subtitle: "",
+    link: "/cat/beauty",
+    image: SAMPLE_IMAGE,
+    tone: "amber",
+  },
+];
+
+const columnsMap = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+  4: "grid-cols-2 lg:grid-cols-4",
+} as const;
+
+const radiusMap = {
+  md: "rounded-2xl",
+  lg: "rounded-3xl",
+} as const;
+
+const isTone = (value: unknown): value is Tone => typeof value === "string" && value in tones;
+
+/**
+ * پاسخ json-server را به شکل امن به BannerItem تبدیل می‌کند.
+ * فیلدهای اضافه‌ای مثل id و bg نادیده گرفته می‌شوند؛ bg فعلاً استفاده نمی‌شود و
+ * رنگ کارت از پراپ بصری tone می‌آید.
+ */
+function toBanners(raw: unknown): BannerItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: BannerItem[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const b = item as Record<string, unknown>;
+    const title = typeof b.title === "string" ? b.title : "";
+    const image = typeof b.image === "string" ? b.image.trim() : "";
+    // آیتم بدون تصویر (و طبعاً آیتم بدون عنوان و تصویر) قابل نمایش نیست
+    if (!image) continue;
+    out.push({
+      title,
+      subtitle: typeof b.subtitle === "string" ? b.subtitle : "",
+      link: typeof b.link === "string" ? b.link : "",
+      image,
+      tone: isTone(b.tone) ? b.tone : "amber",
+    });
+  }
+  return out;
+}
+
+/** بنرهای تبلیغاتی؛ داده از بک‌اند می‌آید و این بلاک فقط ظاهر را کنترل می‌کند */
+export const PromoBanners = ({
+  bannerGroup = "top_pair",
+  columns = 2,
+  tone = "amber",
+  radius = "lg",
+}: PromoBannersProps) => {
   const { basePath } = useStore();
-  if (!items.length) return <></>;
+  const [banners, setBanners] = useState<BannerItem[]>(SAMPLE_BANNERS);
+
+  const url = BANNER_GROUPS[bannerGroup] ?? BANNER_GROUPS.top_pair;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    const load = async () => {
+      try {
+        let data: BannerItem[] = [];
+
+        // مسیر اصلی گروه
+        const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (res.ok) data = toBanners(await res.json());
+
+        // اگر مسیر گروه پاسخ نداد، همان گروه را از منبع والد بخوان
+        if (!data.length) {
+          const root = await fetch(BANNERS_ROOT, { signal: controller.signal, cache: "no-store" });
+          if (root.ok) data = toBanners(pickGroup(await root.json(), bannerGroup));
+        }
+
+        // پاسخ خالی یا نامعتبر = همان نمونه‌ها بمانند
+        if (!active || !data.length) return;
+        setBanners(data);
+      } catch {
+        // json-server خاموش است یا درخواست لغو شد؛ نمونه‌های پیش‌فرض سر جای خود می‌مانند
+      }
+    };
+
+    void load();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [url, bannerGroup]);
+
+  if (!banners.length) return <></>;
+
+  const gridClass = columnsMap[columns] ?? columnsMap[2];
+  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const bgClass = tones[tone] ?? tones.amber;
 
   return (
-    <section
-      dir="rtl"
-      className={cn("my-6 grid gap-3", items.length >= 4 ? "grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-2")}
-    >
-      {items.map((item, i) => (
+    <section dir="rtl" className={cn("my-6 grid gap-3", gridClass)}>
+      {banners.map((item, i) => (
         <Link
           key={i}
           href={resolveHref(basePath, item.link)}
           className={cn(
-            "group relative flex h-36 items-center overflow-hidden rounded-3xl p-5 sm:h-44",
-            tones[item.tone]
+            "group relative flex h-36 items-center overflow-hidden p-5 sm:h-44",
+            radiusClass,
+            bgClass
           )}
         >
           <div className="relative z-10 flex max-w-[58%] flex-col items-start gap-1.5">
@@ -42,12 +177,16 @@ export const PromoBanners = ({ items }: PromoBannersProps) => {
               خرید کنید <ChevronLeft className="size-4 transition group-hover:-translate-x-1" />
             </span>
           </div>
-          <img
-            src={item.image}
-            alt=""
-            loading="lazy"
-            className="absolute bottom-2 left-2 h-[88%] w-[44%] object-contain mix-blend-multiply transition duration-300 group-hover:scale-105"
-          />
+          {item.image ? (
+            <img
+              src={item.image}
+              alt=""
+              loading="lazy"
+              className="absolute bottom-2 left-2 h-[88%] w-[44%] object-contain mix-blend-multiply transition duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="absolute bottom-2 left-2 h-[88%] w-[44%] rounded-2xl bg-zinc-200/70" />
+          )}
         </Link>
       ))}
     </section>
