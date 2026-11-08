@@ -4,24 +4,77 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
-import { SectionHeader, sourceHref } from "./shared";
+import { cn } from "@/lib/utils";
+import { SectionHeader, sourceHref, type Tone } from "./shared";
 
 export interface ProductCarouselProps {
-  heading: string;
-  subtitle: string;
-  source: ProductSource;
-  limit: number;
+  productGroup?: ProductSource;
+  limit?: number;
+  radius?: "md" | "lg";
+  bgTone?: "white" | Tone;
+  showSubtitle?: boolean;
+  showAllLink?: boolean;
+  /**
+   * منسوخ (legacy): فقط برای صفحه‌های قدیمی ذخیره‌شده در Puck که هنوز `source` دارند
+   * و `productGroup` ندارند. این پراپ در puck.config.tsx فیلد ندارد و باید حذف بماند.
+   */
+  source?: ProductSource;
 }
 
-export const ProductCarousel = ({ heading, subtitle, source, limit }: ProductCarouselProps) => {
+// TODO: عنوان و زیرعنوان واقعی هر گروه بعداً از بک‌اند ادمین / page_builder API می‌آید؛
+// این بلاک عمداً visual-only است و متن‌ها فعلاً داخل خودش نگه داشته می‌شوند.
+const GROUP_META: Record<string, { heading: string; subtitle: string }> = {
+  bestsellers: { heading: "پرفروش‌ترین محصولات", subtitle: "انتخاب بیشتر مشتری‌های مثلث مارکت" },
+  newest: { heading: "تازه‌های مثلث مارکت", subtitle: "" },
+  discounted: { heading: "تخفیف‌دارها", subtitle: "" },
+  "category:lighting": { heading: "دنیای نور و روشنایی", subtitle: "پنل‌های هوشمند، چراغ‌های شارژی و خورشیدی" },
+  "category:health": { heading: "سلامت و مراقبت پوست", subtitle: "بخور سرد، میکرودرم و تنس عضلانی" },
+};
+
+const FALLBACK_META = { heading: "محصولات", subtitle: "" };
+
+const radiusMap = {
+  md: "rounded-2xl",
+  lg: "rounded-3xl",
+} as const;
+
+/** تن‌های روشن؛ متن این بلاک تیره است و باید روی زمینه روشن خوانده شود */
+const bgMap: Record<"white" | Tone, string> = {
+  white: "bg-white",
+  rose: "bg-rose-50",
+  sky: "bg-sky-50",
+  amber: "bg-amber-50",
+  emerald: "bg-emerald-50",
+  violet: "bg-violet-50",
+  zinc: "bg-zinc-100",
+};
+
+export const ProductCarousel = ({
+  productGroup,
+  limit = 12,
+  radius = "lg",
+  bgTone = "white",
+  showSubtitle = true,
+  showAllLink = true,
+  source,
+}: ProductCarouselProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
-  const products = getProducts(source, limit);
+  const group = productGroup ?? source ?? "bestsellers";
+  const products = getProducts(group, limit);
   if (!products.length) return <></>;
 
+  const meta = GROUP_META[group] ?? FALLBACK_META;
+  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const bgClass = bgMap[bgTone] ?? bgMap.white;
+
   return (
-    <section dir="rtl" className="my-6 rounded-3xl bg-white p-4 md:p-6">
-      <SectionHeader title={heading} subtitle={subtitle} href={sourceHref(basePath, source)} />
+    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, bgClass)}>
+      <SectionHeader
+        title={meta.heading}
+        subtitle={showSubtitle ? meta.subtitle : undefined}
+        href={showAllLink ? sourceHref(basePath, group) : undefined}
+      />
       <ScrollRow>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" />

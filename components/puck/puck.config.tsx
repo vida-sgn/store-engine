@@ -636,12 +636,32 @@ export const puckConfig: Config<Props> = {
     ProductCarousel: {
       label: "اسلایدر محصولات",
       fields: {
-        heading: { type: "text", label: "عنوان بخش" },
-        subtitle: { type: "text", label: "زیرعنوان" },
-        source: sourceField,
+        productGroup: { type: "select", label: "گروه محصولات", options: productSourceOptions },
         limit: limitField(),
+        radius: {
+          type: "radio",
+          label: "گوشه‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "گرد", value: "lg" },
+          ],
+        },
+        bgTone: {
+          type: "select",
+          label: "رنگ زمینه",
+          options: [{ label: "سفید", value: "white" }, ...toneOptions],
+        },
+        showSubtitle: booleanField("نمایش زیرعنوان"),
+        showAllLink: booleanField("نمایش لینک مشاهده همه"),
       },
-      defaultProps: { heading: "پرفروش‌ترین محصولات", subtitle: "", source: "bestsellers", limit: 12 },
+      defaultProps: {
+        productGroup: "bestsellers",
+        limit: 12,
+        radius: "lg",
+        bgTone: "white",
+        showSubtitle: true,
+        showAllLink: true,
+      },
       render: ProductCarousel,
     },
     RankedProducts: {
