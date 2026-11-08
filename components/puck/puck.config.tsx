@@ -244,6 +244,17 @@ export const puckConfig: Config<Props> = {
     TextColumns: {
       label: "ستون‌های متنی (تعهدها)",
       fields: {
+        heading: { type: "text", label: "عنوان" },
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست‌چین", value: "start" },
+            { label: "وسط‌چین", value: "center" },
+            { label: "چپ‌چین", value: "end" },
+          ],
+        },
+        tone: toneField,
         items: {
           type: "array",
           label: "ستون‌ها",
@@ -252,7 +263,7 @@ export const puckConfig: Config<Props> = {
           getItemSummary: (item) => item.title || "ستون",
         },
       },
-      defaultProps: { items: [] },
+      defaultProps: { heading: "چرا ما؟", align: "start", tone: "zinc", items: [] },
       render: TextColumns,
     },
     SplitHero: {
@@ -701,6 +712,16 @@ export const puckConfig: Config<Props> = {
       label: "مزیت‌ها (Features)",
       fields: {
         heading: { type: "text", label: "عنوان بخش" },
+        tone: toneField,
+        columns: {
+          type: "radio",
+          label: "ستون‌ها",
+          options: [
+            { label: "۲", value: 2 },
+            { label: "۳", value: 3 },
+            { label: "۴", value: 4 },
+          ],
+        },
         items: {
           type: "array",
           label: "آیتم‌ها",
@@ -719,6 +740,8 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: {
         heading: "چرا ما؟",
+        tone: "zinc",
+        columns: 3,
         items: [
           {
             emoji: "🚚",

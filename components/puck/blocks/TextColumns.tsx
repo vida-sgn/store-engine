@@ -1,20 +1,41 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { tones, type Tone } from "./shared";
+
 export interface TextColumnsProps {
+  heading: string;
+  align: "start" | "center" | "end";
+  tone: Tone;
   items: { title: string; text: string }[];
 }
 
+const alignMap: Record<TextColumnsProps["align"], { text: string; items: string }> = {
+  start: { text: "text-start", items: "items-start" },
+  center: { text: "text-center", items: "items-center" },
+  end: { text: "text-end", items: "items-end" },
+};
+
 /** ردیف تعهدها یا مزیت‌ها به صورت ستون‌های متنی ساده با خط جداکننده */
-export const TextColumns = ({ items }: TextColumnsProps) => {
+export const TextColumns = ({ heading, align = "start", tone, items }: TextColumnsProps) => {
   if (!items.length) return <></>;
+  const alignment = alignMap[align] ?? alignMap.start;
+
   return (
-    <section dir="rtl" className="my-10 grid grid-cols-2 gap-6 border-y border-current/10 py-8 md:grid-cols-4">
-      {items.map((item, i) => (
-        <div key={i} className="flex flex-col gap-1">
-          <strong className="text-[15px]">{item.title}</strong>
-          <span className="text-[13px] opacity-70">{item.text}</span>
-        </div>
-      ))}
-    </section>
+    <div className={cn("my-10 rounded-3xl px-6 py-8", tones[tone])}>
+      {heading ? (
+        <h2 className={cn("mb-6 text-xl font-bold", alignment.text)}>
+          {heading}
+        </h2>
+      ) : null}
+      <section dir="rtl" className={cn("grid grid-cols-2 gap-6 md:grid-cols-4", alignment.text)}>
+        {items.map((item, i) => (
+          <div key={i} className={cn("flex flex-col gap-1", alignment.items)}>
+            <strong className="text-[15px]">{item.title}</strong>
+            <span className="text-[13px] opacity-70">{item.text}</span>
+          </div>
+        ))}
+      </section>
+    </div>
   );
 };
