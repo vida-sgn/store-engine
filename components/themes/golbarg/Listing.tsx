@@ -4,7 +4,6 @@
 import { Fragment, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 import { useListingPage } from "@/components/storefront/page-data";
 import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
@@ -12,7 +11,10 @@ import { formatNumber, sortOptions, sortProducts, type SortKey } from "@/lib/cat
 import { cn } from "@/lib/utils";
 
 /** فهرست گلبرگ: دایره‌های دسته، کپسول‌های «نگرانی پوست» و کاشی تبلیغ روتین وسط شبکه */
-export function GolbargListing({ emptyTitle }: ProductListingProps) {
+export function GolbargListing() {
+  // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
+  const EMPTY_TITLE = "محصولی با این مشخصات پیدا نشد";
+
   const { basePath, catalog } = useStore();
   const router = useRouter();
   const page = useListingPage() ?? { categorySlug: "all", query: "", sort: "bestsellers" as SortKey, availableOnly: false };
@@ -85,7 +87,7 @@ export function GolbargListing({ emptyTitle }: ProductListingProps) {
           ))}
         </div>
       ) : (
-        <p className="rounded-[2rem] bg-white py-16 text-center text-[#8a6b72]">{emptyTitle}</p>
+        <p className="rounded-[2rem] bg-white py-16 text-center text-[#8a6b72]">{EMPTY_TITLE}</p>
       )}
     </section>
   );

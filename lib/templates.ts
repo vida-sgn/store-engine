@@ -186,7 +186,6 @@ const listingTemplate: Data = {
         id: "ProductListing-main",
         showCategoryChips: true,
         columns: 5,
-        emptyTitle: "کالایی با این مشخصات پیدا نشد",
       },
     },
   ],

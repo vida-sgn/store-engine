@@ -2,7 +2,6 @@
 "use client";
 
 import Link from "next/link";
-import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 import { useCartSummary } from "@/components/storefront/cart-summary";
 import { useListingPage } from "@/components/storefront/page-data";
 import { ProductCard } from "@/components/storefront/product-card";
@@ -11,7 +10,10 @@ import { formatNumber, sortOptions, sortProducts, type SortKey } from "@/lib/cat
 import { cn } from "@/lib/utils";
 
 /** فهرست سبزینه: درخت دسته‌ها کنار صفحه، شبکه کارت‌های افزودن سریع و سبد کوچک چسبان */
-export function SabzinehListing({ emptyTitle }: ProductListingProps) {
+export function SabzinehListing() {
+  // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
+  const EMPTY_TITLE = "کالایی با این مشخصات پیدا نشد";
+
   const { basePath, catalog } = useStore();
   const { items, total } = useCartSummary();
   const page = useListingPage() ?? { categorySlug: "all", query: "", sort: "bestsellers" as SortKey, availableOnly: false };
@@ -69,7 +71,7 @@ export function SabzinehListing({ emptyTitle }: ProductListingProps) {
             ))}
           </div>
         ) : (
-          <p className="rounded-3xl bg-white py-16 text-center text-[#5f7a66]">{emptyTitle}</p>
+          <p className="rounded-3xl bg-white py-16 text-center text-[#5f7a66]">{EMPTY_TITLE}</p>
         )}
       </div>
 

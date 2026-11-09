@@ -96,7 +96,7 @@ const category: Data = {
   content: [
     {
       type: "ProductListing",
-      props: { id: "ProductListing-main", showCategoryChips: false, columns: 3, emptyTitle: "کالایی با این مشخصات پیدا نشد" },
+      props: { id: "ProductListing-main", showCategoryChips: false, columns: 3 },
     },
   ],
 };

@@ -16,9 +16,8 @@ import { cn } from "@/lib/utils";
 import { themeListings } from "@/components/themes/listings";
 
 export interface ProductListingProps {
-  showCategoryChips: boolean;
-  columns: 4 | 5;
-  emptyTitle: string;
+  showCategoryChips?: boolean;
+  columns?: 4 | 5;
 }
 
 const gridCols = {
@@ -27,7 +26,10 @@ const gridCols = {
 };
 
 /** فهرست کالاهای تم مارکت: دکمه‌های دسته، مرتب‌سازی و شبکه کارت‌ها */
-const MarketListing = ({ showCategoryChips, columns, emptyTitle }: ProductListingProps) => {
+const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListingProps) => {
+  // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
+  const EMPTY_TITLE = "کالایی با این مشخصات پیدا نشد";
+
   const { basePath, catalog } = useStore();
   const { categories, products: allProducts, searchProducts } = catalog;
   // بیرون از قالب دسته/جستجو (مثلاً در صفحه دلخواه) همه کالاها را نشان می‌دهد
@@ -132,7 +134,7 @@ const MarketListing = ({ showCategoryChips, columns, emptyTitle }: ProductListin
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <SearchX className="size-14 text-zinc-300" />
             <p className="font-bold text-zinc-800">
-              {isSearch && !query.trim() ? "عبارتی برای جستجو وارد کنید" : emptyTitle}
+              {isSearch && !query.trim() ? "عبارتی برای جستجو وارد کنید" : EMPTY_TITLE}
             </p>
             <p className="text-sm text-zinc-500">املای عبارت را بررسی کنید یا از دسته‌بندی‌ها کمک بگیرید.</p>
             <Link href={`${basePath}/category/all`} className="mt-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">

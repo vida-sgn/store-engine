@@ -4,7 +4,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { LayoutGrid, List } from "lucide-react";
-import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 import { useListingPage } from "@/components/storefront/page-data";
 import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
@@ -13,7 +12,10 @@ import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 
 /** فهرست پیکسل: فیلتر ویژگی‌ها، نمای شبکه یا فهرستی با مشخصات فنی و تیک مقایسه */
-export function PixelListing({ emptyTitle }: ProductListingProps) {
+export function PixelListing() {
+  // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
+  const EMPTY_TITLE = "کالایی با این مشخصات پیدا نشد";
+
   const { basePath, catalog } = useStore();
   const page = useListingPage() ?? { categorySlug: "all", query: "", sort: "bestsellers" as SortKey, availableOnly: false };
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -109,7 +111,7 @@ export function PixelListing({ emptyTitle }: ProductListingProps) {
 
         <div className="min-w-0 flex-1">
           {!list.length ? (
-            <p className="rounded-2xl bg-surface py-16 text-center text-slate-400 ring-1 ring-white/10">{emptyTitle}</p>
+            <p className="rounded-2xl bg-surface py-16 text-center text-slate-400 ring-1 ring-white/10">{EMPTY_TITLE}</p>
           ) : view === "grid" ? (
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {list.map((p) => (

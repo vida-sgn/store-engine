@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 import { useListingPage } from "@/components/storefront/page-data";
 import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
@@ -12,7 +11,10 @@ import { cn } from "@/lib/utils";
 const PAGE = 9;
 
 /** فهرست ترمه: فیلتر کناری سایز/رنگ/موجودی و شبکه سه‌ستونه عکس‌های عمودی */
-export function TermeListing({ emptyTitle }: ProductListingProps) {
+export function TermeListing() {
+  // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
+  const EMPTY_TITLE = "کالایی با این مشخصات پیدا نشد";
+
   const { basePath, catalog } = useStore();
   const page = useListingPage() ?? { categorySlug: "all", query: "", sort: "newest" as SortKey, availableOnly: false };
   const [size, setSize] = useState<string | null>(null);
@@ -140,7 +142,7 @@ export function TermeListing({ emptyTitle }: ProductListingProps) {
               ))}
             </div>
           ) : (
-            <p className="py-16 text-center text-stone-500">{emptyTitle}</p>
+            <p className="py-16 text-center text-stone-500">{EMPTY_TITLE}</p>
           )}
           {list.length > shown ? (
             <div className="flex flex-col items-center gap-3">

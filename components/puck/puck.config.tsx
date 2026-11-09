@@ -565,9 +565,8 @@ export const puckConfig: Config<Props> = {
             { label: "۵ ستونه", value: 5 },
           ],
         },
-        emptyTitle: { type: "text", label: "پیام نبود کالا" },
       },
-      defaultProps: { showCategoryChips: true, columns: 5, emptyTitle: "کالایی با این مشخصات پیدا نشد" },
+      defaultProps: { showCategoryChips: true, columns: 5 },
       render: ProductListing,
     },
     RichText: {
