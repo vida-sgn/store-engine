@@ -93,8 +93,6 @@ const limitField = (label = "تعداد محصول") => ({ type: "number" as con
 
 const toneField = { type: "select" as const, label: "رنگ زمینه", options: toneOptions };
 
-const linkHint = "لینک (مثلاً category/lighting)";
-
 export const puckConfig: Config<Props> = {
   categories: {
     storefront: {
@@ -308,37 +306,14 @@ export const puckConfig: Config<Props> = {
     },
     ArchHero: {
       label: "بنر طاقی (گلبرگ)",
-      fields: {
-        image: { type: "text", label: "آدرس تصویر" },
-        eyebrow: { type: "text", label: "برچسب بالا" },
-        title: { type: "text", label: "عنوان" },
-        text: { type: "textarea", label: "توضیح" },
-        ctaText: { type: "text", label: "متن دکمه اصلی" },
-        link: { type: "text", label: linkHint },
-        secondaryText: { type: "text", label: "متن دکمه دوم" },
-        secondaryLink: { type: "text", label: "لینک دکمه دوم" },
-      },
-      defaultProps: { image: "", eyebrow: "", title: "عنوان", text: "", ctaText: "خرید", link: "category/all", secondaryText: "", secondaryLink: "" },
+      fields: {},
+      defaultProps: {},
       render: ArchHero,
     },
     SkinFinder: {
       label: "انتخاب نوع پوست (گلبرگ)",
-      fields: {
-        heading: { type: "text", label: "عنوان" },
-        text: { type: "textarea", label: "توضیح" },
-        options: {
-          type: "array",
-          label: "گزینه‌ها",
-          arrayFields: {
-            label: { type: "text", label: "عنوان" },
-            hint: { type: "text", label: "توضیح کوتاه" },
-            query: { type: "text", label: "عبارت جستجو" },
-          },
-          defaultItemProps: { label: "پوست خشک", hint: "", query: "پوست خشک" },
-          getItemSummary: (item) => item.label || "گزینه",
-        },
-      },
-      defaultProps: { heading: "پوستت چه نوعی است؟", text: "", options: [] },
+      fields: {},
+      defaultProps: {},
       render: SkinFinder,
     },
     PhotoHero: {
