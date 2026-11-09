@@ -1,0 +1,133 @@
+"use client";
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Download,
+  ExternalLink,
+  Heart,
+  Phone,
+  Search,
+  ShoppingCart,
+  Star,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { tones, type Tone } from "./shared";
+
+export type ButtonVariant = "default" | "info" | "success" | "warning" | "danger";
+export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
+export type ButtonAlign = "start" | "center" | "end" | "justified";
+export type ButtonRadius = "none" | "sm" | "md" | "lg" | "full";
+export type ButtonIcon =
+  | "none"
+  | "arrow-left"
+  | "arrow-right"
+  | "shopping-cart"
+  | "phone"
+  | "search"
+  | "heart"
+  | "star"
+  | "check"
+  | "download"
+  | "external-link";
+
+export interface ButtonProps {
+  /** نوع دکمه؛ هر نوع به یک tone از پالت مشترک نگاشت می‌شود */
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** چینش؛ «تمام‌عرض» یعنی دکمه کل عرض بلوک را می‌گیرد */
+  align?: ButtonAlign;
+  radius?: ButtonRadius;
+  /** آیکون قبل از متن رندر می‌شود */
+  icon?: ButtonIcon;
+}
+
+/** نوع‌های المنتور روی همان پالت مشترک tones سوار می‌شوند؛ رنگ جدیدی اختراع نمی‌شود */
+const variantTone: Record<ButtonVariant, Tone> = {
+  default: "zinc",
+  info: "sky",
+  success: "emerald",
+  warning: "amber",
+  danger: "rose",
+};
+
+const alignClass: Record<ButtonAlign, string> = {
+  start: "justify-start",
+  center: "justify-center",
+  end: "justify-end",
+  justified: "justify-center",
+};
+
+const sizeClass: Record<ButtonSize, string> = {
+  xs: "px-2.5 py-1 text-xs",
+  sm: "px-3 py-1.5 text-sm",
+  md: "px-4 py-2 text-sm",
+  lg: "px-5 py-2.5 text-base",
+  xl: "px-7 py-3.5 text-lg",
+};
+
+const iconSizeClass: Record<ButtonSize, string> = {
+  xs: "size-3.5",
+  sm: "size-4",
+  md: "size-4",
+  lg: "size-5",
+  xl: "size-5",
+};
+
+const radiusClass: Record<ButtonRadius, string> = {
+  none: "rounded-none",
+  sm: "rounded",
+  md: "rounded-lg",
+  lg: "rounded-2xl",
+  full: "rounded-full",
+};
+
+const ICONS = {
+  "arrow-left": ArrowLeft,
+  "arrow-right": ArrowRight,
+  "shopping-cart": ShoppingCart,
+  phone: Phone,
+  search: Search,
+  heart: Heart,
+  star: Star,
+  check: Check,
+  download: Download,
+  "external-link": ExternalLink,
+} as const;
+
+/**
+ * دکمه مستقل؛ معادل «Button» المنتور.
+ * متن و آدرس مقصدش داده است و در بیلدر فقط ظاهرش (نوع، اندازه، چینش، گردی، آیکون) تنظیم می‌شود.
+ */
+export const Button = ({
+  variant = "default",
+  size = "md",
+  align = "center",
+  radius = "md",
+  icon = "none",
+}: ButtonProps) => {
+  // TODO(backend): متن و آدرس مقصد دکمه بعداً از پنل مدیریت و API خوانده می‌شوند
+  const TEXT = "شروع خرید";
+  const LINK = "#products";
+
+  const Icon = icon === "none" ? null : ICONS[icon];
+
+  return (
+    <section dir="rtl" className={cn("my-4 flex", alignClass[align])}>
+      <a
+        href={LINK}
+        className={cn(
+          "inline-flex items-center gap-2 font-bold transition hover:opacity-90",
+          tones[variantTone[variant]],
+          sizeClass[size],
+          radiusClass[radius],
+          align === "justified" && "w-full justify-center"
+        )}
+      >
+        {Icon ? <Icon className={cn("shrink-0", iconSizeClass[size])} aria-hidden /> : null}
+        <span>{TEXT}</span>
+      </a>
+    </section>
+  );
+};

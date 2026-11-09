@@ -33,6 +33,7 @@ import type { CompareTableProps } from "./blocks/CompareTable";
 import { ProductListing } from "./blocks/ProductListing";
 import { RichText } from "./blocks/RichText";
 import { Heading } from "./blocks/Heading";
+import { Button } from "./blocks/Button";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -42,6 +43,7 @@ import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
 import type { HeadingProps } from "./blocks/Heading";
+import type { ButtonProps } from "./blocks/Button";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -87,6 +89,7 @@ type Props = {
   ProductListing: ProductListingProps;
   RichText: RichTextProps;
   Heading: HeadingProps;
+  Button: ButtonProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -136,7 +139,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -514,6 +517,73 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: { align: "center", size: "medium", tag: "h2", tone: "zinc" },
       render: Heading,
+    },
+    Button: {
+      label: "دکمه",
+      fields: {
+        variant: {
+          type: "select",
+          label: "نوع دکمه",
+          options: [
+            { label: "پیش‌فرض", value: "default" },
+            { label: "اطلاعات", value: "info" },
+            { label: "موفقیت", value: "success" },
+            { label: "هشدار", value: "warning" },
+            { label: "خطر", value: "danger" },
+          ],
+        },
+        size: {
+          type: "select",
+          label: "اندازه",
+          options: [
+            { label: "خیلی کوچک (XS)", value: "xs" },
+            { label: "کوچک (S)", value: "sm" },
+            { label: "متوسط (M)", value: "md" },
+            { label: "بزرگ (L)", value: "lg" },
+            { label: "خیلی بزرگ (XL)", value: "xl" },
+          ],
+        },
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "چپ", value: "end" },
+            { label: "تمام‌عرض", value: "justified" },
+          ],
+        },
+        radius: {
+          type: "select",
+          label: "گردی گوشه‌ها",
+          options: [
+            { label: "بدون گردی", value: "none" },
+            { label: "کم", value: "sm" },
+            { label: "متوسط", value: "md" },
+            { label: "زیاد", value: "lg" },
+            { label: "کاملاً گرد", value: "full" },
+          ],
+        },
+        icon: {
+          type: "select",
+          label: "آیکون",
+          options: [
+            { label: "بدون آیکون", value: "none" },
+            { label: "فلش رو به چپ", value: "arrow-left" },
+            { label: "فلش رو به راست", value: "arrow-right" },
+            { label: "سبد خرید", value: "shopping-cart" },
+            { label: "تلفن", value: "phone" },
+            { label: "جستجو", value: "search" },
+            { label: "قلب", value: "heart" },
+            { label: "ستاره", value: "star" },
+            { label: "تیک", value: "check" },
+            { label: "دانلود", value: "download" },
+            { label: "لینک خارجی", value: "external-link" },
+          ],
+        },
+      },
+      defaultProps: { variant: "default", size: "md", align: "center", radius: "md", icon: "none" },
+      render: Button,
     },
     RichText: {
       label: "متن آزاد",
