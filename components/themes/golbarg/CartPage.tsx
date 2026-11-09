@@ -26,7 +26,22 @@ export function GolbargCartPage({ showHeading = true }: CartPageVariantProps) {
   const { items, count, total, saved, gross, setQuantity } = useCartSummary();
   const [picked, setPicked] = useState<string[]>([]);
 
-  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
+  // عنوان در سبد خالی هم دیده می‌شود؛ عدد کنارش فقط وقتی کالایی در سبد هست
+  const heading = showHeading ? (
+    <h1 className="font-display text-5xl font-bold">
+      {HEADING}
+      {count > 0 ? <span className="font-sans text-base font-normal text-[#8a6b72]"> {formatNumber(count)} محصول</span> : null}
+    </h1>
+  ) : null;
+
+  if (!items.length) {
+    return (
+      <section className="my-8 flex flex-col gap-6 text-[#3a1f2b]">
+        {heading}
+        <EmptyCart text={EMPTY_TEXT} href={basePath} />
+      </section>
+    );
+  }
 
   const remaining = Math.max(0, FREE_SHIPPING - total);
   const shipping = remaining ? SHIPPING_COST : 0;
@@ -35,11 +50,7 @@ export function GolbargCartPage({ showHeading = true }: CartPageVariantProps) {
 
   return (
     <section className="my-8 flex flex-col gap-6 text-[#3a1f2b]">
-      {showHeading ? (
-        <h1 className="font-display text-5xl font-bold">
-          {HEADING} <span className="font-sans text-base font-normal text-[#8a6b72]">{formatNumber(count)} محصول</span>
-        </h1>
-      ) : null}
+      {heading}
       <div className="flex flex-col gap-2 rounded-[1.75rem] bg-white p-5 ring-1 ring-[#f1d5cf]">
         <span className="text-sm">
           {remaining ? (

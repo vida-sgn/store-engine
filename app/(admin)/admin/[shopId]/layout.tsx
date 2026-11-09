@@ -35,10 +35,10 @@ export default async function AdminLayout({
         dir="rtl"
         className="flex h-14 items-center justify-between gap-4 border-b bg-white px-6"
       >
-        <span className="font-bold text-slate-800">
+        <span className="min-w-0 truncate font-bold text-slate-800">
           پنل مدیریت {shop?.title ?? "فروشگاه‌ساز"}
         </span>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex min-w-0 items-center gap-4 overflow-x-auto text-sm [&>*]:shrink-0">
           <PageSwitcher shopId={shopId} pages={pages} />
           <Link
             href={`/admin/${shopId}/theme`}

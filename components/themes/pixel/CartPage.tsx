@@ -29,7 +29,22 @@ export function PixelCartPage({ showHeading = true }: CartPageVariantProps) {
   const { items, count, total, saved, gross, setQuantity } = useCartSummary();
   const [ship, setShip] = useState<(typeof shipping)[number]["id"]>("standard");
 
-  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
+  // عنوان در سبد خالی هم دیده می‌شود؛ عدد کنارش فقط وقتی کالایی در سبد هست
+  const heading = showHeading ? (
+    <h1 className="font-display text-3xl font-bold">
+      {HEADING}
+      {count > 0 ? <span className="font-sans text-sm font-normal text-slate-400"> {formatNumber(count)} کالا</span> : null}
+    </h1>
+  ) : null;
+
+  if (!items.length) {
+    return (
+      <section className="my-8 flex flex-col gap-6 text-slate-100">
+        {heading}
+        <EmptyCart text={EMPTY_TEXT} href={basePath} />
+      </section>
+    );
+  }
 
   const shipCost = shipping.find((s) => s.id === ship)?.price ?? 0;
   const inCart = new Set(items.map((i) => i.product.id));
@@ -39,11 +54,7 @@ export function PixelCartPage({ showHeading = true }: CartPageVariantProps) {
 
   return (
     <section className="my-8 flex flex-col gap-6 text-slate-100">
-      {showHeading ? (
-        <h1 className="font-display text-3xl font-bold">
-          {HEADING} <span className="font-sans text-sm font-normal text-slate-400">{formatNumber(count)} کالا</span>
-        </h1>
-      ) : null}
+      {heading}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="flex flex-1 flex-col gap-4">
           <div className="flex flex-col divide-y divide-white/10 rounded-3xl bg-surface px-5 ring-1 ring-white/10">

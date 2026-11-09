@@ -22,15 +22,26 @@ function MarketCartPage({ showHeading = true }: CartPageProps) {
   const { basePath, shopTitle, snappPay } = useStore();
   const { items, count, total, saved, gross } = useCartSummary();
 
-  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
+  // عنوان در سبد خالی هم دیده می‌شود؛ عدد کنارش فقط وقتی کالایی در سبد هست
+  const heading = showHeading ? (
+    <h1 className="text-xl font-black text-zinc-900">
+      {HEADING}
+      {count > 0 ? <span className="text-sm font-normal text-zinc-500"> ({formatNumber(count)} کالا)</span> : null}
+    </h1>
+  ) : null;
+
+  if (!items.length) {
+    return (
+      <section dir="rtl" className="my-4 flex flex-col gap-4">
+        {heading}
+        <EmptyCart text={EMPTY_TEXT} href={basePath} />
+      </section>
+    );
+  }
 
   return (
     <section dir="rtl" className="my-4 flex flex-col gap-4">
-      {showHeading ? (
-        <h1 className="text-xl font-black text-zinc-900">
-          {HEADING} <span className="text-sm font-normal text-zinc-500">({formatNumber(count)} کالا)</span>
-        </h1>
-      ) : null}
+      {heading}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="flex-1 rounded-3xl bg-white px-5 py-2 ring-1 ring-zinc-200">
           {items.map(({ product, qty, line, saved: itemSaved }) => (

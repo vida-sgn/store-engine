@@ -34,7 +34,22 @@ export function SabzinehCartPage({ showHeading = true }: CartPageVariantProps) {
   const [slot, setSlot] = useState<string | null>(null);
   const [sub, setSub] = useState<(typeof substitutions)[number]["id"]>("similar");
 
-  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
+  // عنوان در سبد خالی هم دیده می‌شود؛ عدد کنارش فقط وقتی کالایی در سبد هست
+  const heading = showHeading ? (
+    <h1 className="font-display text-5xl">
+      {HEADING}
+      {count > 0 ? <span className="font-sans text-base text-[#5f7a66]"> {formatNumber(count)} قلم</span> : null}
+    </h1>
+  ) : null;
+
+  if (!items.length) {
+    return (
+      <section className="my-8 flex flex-col gap-6 text-[#17301f]">
+        {heading}
+        <EmptyCart text={EMPTY_TEXT} href={basePath} />
+      </section>
+    );
+  }
 
   // بازه‌های امروز که گذشته‌اند انتخاب‌شدنی نیستند؛ نمونه ثابت: دو بازه اول امروز پر است
   const unavailable = (d: number, i: number) => d === 0 && i < 2;
@@ -43,11 +58,7 @@ export function SabzinehCartPage({ showHeading = true }: CartPageVariantProps) {
 
   return (
     <section className="my-8 flex flex-col gap-6 text-[#17301f]">
-      {showHeading ? (
-        <h1 className="font-display text-5xl">
-          {HEADING} <span className="font-sans text-base text-[#5f7a66]">{formatNumber(count)} قلم</span>
-        </h1>
-      ) : null}
+      {heading}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="flex flex-1 flex-col gap-4">
           <div className="flex flex-col divide-y divide-[#eef3ec] rounded-3xl bg-white px-4 ring-1 ring-[#e3ebe0]">

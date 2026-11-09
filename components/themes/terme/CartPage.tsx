@@ -21,16 +21,27 @@ export function TermeCartPage({ showHeading = true }: CartPageVariantProps) {
   const favorites = useProductList(shopSlug, "favorites");
   const [gift, setGift] = useState(false);
 
-  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
+  // عنوان در سبد خالی هم دیده می‌شود؛ عدد کنارش فقط وقتی کالایی در سبد هست
+  const heading = showHeading ? (
+    <h1 className="font-display text-5xl font-bold">
+      {HEADING}
+      {count > 0 ? <span className="font-sans text-base font-normal text-stone-500"> {formatNumber(count)} کالا</span> : null}
+    </h1>
+  ) : null;
+
+  if (!items.length) {
+    return (
+      <section className="my-8 flex flex-col gap-8 text-[#111]">
+        {heading}
+        <EmptyCart text={EMPTY_TEXT} href={basePath} />
+      </section>
+    );
+  }
 
   return (
     <section className="my-8 flex flex-col gap-8 text-[#111]">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        {showHeading ? (
-          <h1 className="font-display text-5xl font-bold">
-            {HEADING} <span className="font-sans text-base font-normal text-stone-500">{formatNumber(count)} کالا</span>
-          </h1>
-        ) : null}
+        {heading}
         <ol aria-label="مراحل خرید" className="flex gap-2 text-xs">
           <li className="bg-[#111] px-3 py-2 text-white">۱. سبد</li>
           <li className="border border-stone-200 px-3 py-2 text-stone-500">۲. ارسال</li>
