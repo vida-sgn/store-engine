@@ -32,6 +32,7 @@ import type { FavoritesListProps } from "./blocks/FavoritesList";
 import type { CompareTableProps } from "./blocks/CompareTable";
 import { ProductListing } from "./blocks/ProductListing";
 import { RichText } from "./blocks/RichText";
+import { Heading } from "./blocks/Heading";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -40,6 +41,7 @@ import { toneOptions } from "./blocks/shared";
 import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
+import type { HeadingProps } from "./blocks/Heading";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -84,6 +86,7 @@ type Props = {
   CompareTable: CompareTableProps;
   ProductListing: ProductListingProps;
   RichText: RichTextProps;
+  Heading: HeadingProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -133,7 +136,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["RichText", "Hero", "Features"],
+      components: ["Heading", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -468,6 +471,49 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: { showCategoryChips: true, columns: 5 },
       render: ProductListing,
+    },
+    Heading: {
+      label: "عنوان",
+      fields: {
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "چپ", value: "end" },
+          ],
+        },
+        size: {
+          type: "select",
+          label: "اندازه",
+          options: [
+            { label: "کوچک", value: "small" },
+            { label: "متوسط", value: "medium" },
+            { label: "بزرگ", value: "large" },
+            { label: "خیلی بزرگ (XL)", value: "xl" },
+            { label: "بزرگ‌ترین (XXL)", value: "xxl" },
+          ],
+        },
+        tag: {
+          type: "select",
+          label: "تگ HTML",
+          options: [
+            { label: "H1", value: "h1" },
+            { label: "H2", value: "h2" },
+            { label: "H3", value: "h3" },
+            { label: "H4", value: "h4" },
+            { label: "H5", value: "h5" },
+            { label: "H6", value: "h6" },
+            { label: "div", value: "div" },
+            { label: "span", value: "span" },
+            { label: "p", value: "p" },
+          ],
+        },
+        tone: { type: "select", label: "رنگ متن", options: toneOptions },
+      },
+      defaultProps: { align: "center", size: "medium", tag: "h2", tone: "zinc" },
+      render: Heading,
     },
     RichText: {
       label: "متن آزاد",
