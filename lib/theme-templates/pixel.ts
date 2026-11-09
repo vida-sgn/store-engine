@@ -1,7 +1,5 @@
 import type { Data } from "@measured/puck";
 
-const IMG = "/demo/pixel";
-
 /** صفحه اصلی پیکسل: کاشی‌ای و تیره، با پیشنهادهای زمان‌دار و راهنمای خرید */
 const home: Data = {
   root: { props: { title: "پیکسل | گجت و کالای دیجیتال" } },
@@ -10,23 +8,9 @@ const home: Data = {
       type: "BentoHero",
       props: {
         id: "BentoHero-main",
-        tiles: [
-          {
-            image: `${IMG}/headphones2.jpg`,
-            eyebrow: "تازه رسید",
-            title: "سکوت، وقتی خودت بخواهی",
-            text: "هدفون بی‌سیم با حذف نویز فعال، حالت شفافیت صدا و شارژ Type-C؛ همراه گارانتی ۱۸ ماهه.",
-            ctaText: "مشاهده و خرید",
-            link: "product/2",
-          },
-          { image: `${IMG}/phone.jpg`, eyebrow: "5G", title: "موبایل", text: "", ctaText: "دیدن مدل‌ها", link: "category/phones" },
-          { image: `${IMG}/watch.jpg`, eyebrow: "سلامتی", title: "ساعت هوشمند", text: "", ctaText: "دیدن مدل‌ها", link: "category/wearables" },
-          { image: `${IMG}/controller.jpg`, eyebrow: "گیمینگ", title: "دسته و لوازم بازی", text: "", ctaText: "دیدن مدل‌ها", link: "category/gaming" },
-          { image: `${IMG}/laptop.jpg`, eyebrow: "کار و تحصیل", title: "لپ‌تاپ", text: "", ctaText: "دیدن مدل‌ها", link: "category/laptops" },
-        ],
       },
     },
-    { type: "DealsRail", props: { id: "DealsRail-today", heading: "پیشنهادهای امروز", limit: 8 } },
+    { type: "DealsRail", props: { id: "DealsRail-today", limit: 8 } },
     {
       type: "ImageTiles",
       props: {
@@ -43,12 +27,6 @@ const home: Data = {
       type: "FeatureBanner",
       props: {
         id: "FeatureBanner-watch",
-        image: `${IMG}/watch.jpg`,
-        eyebrow: "معرفی ویژه",
-        title: "ساعت هوشمند ورزشی؛ مربی روی مچ دست",
-        points: "ضربان‌سنج دائمی\nردیابی خواب\nمقاوم در برابر آب\nگارانتی ۱۸ ماهه",
-        ctaText: "مشاهده و خرید",
-        link: "product/5",
       },
     },
     { type: "ProductGrid", props: { id: "ProductGrid-new", heading: "تازه‌ترین گجت‌ها", source: "newest", limit: 4, columns: 4 } },
@@ -56,12 +34,6 @@ const home: Data = {
       type: "ArticleCards",
       props: {
         id: "ArticleCards-guides",
-        heading: "راهنمای خرید",
-        items: [
-          { image: `${IMG}/earbuds.jpg`, tag: "صدا", title: "هندزفری بی‌سیم بخریم یا هدفون روگوشی؟", link: "category/audio" },
-          { image: `${IMG}/powerbank.jpg`, tag: "شارژ", title: "ظرفیت پاوربانک را چطور انتخاب کنیم؟", link: "category/power" },
-          { image: `${IMG}/phone-hand.jpg`, tag: "موبایل", title: "۵ نکته مهم پیش از خرید گوشی پرچم‌دار", link: "category/phones" },
-        ],
       },
     },
   ],

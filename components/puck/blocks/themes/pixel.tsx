@@ -10,18 +10,31 @@ import { discountPercent, formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { resolveHref } from "../shared";
 
-export interface BentoHeroProps {
-  /** کاشی اول بزرگ است و بقیه کنارش می‌نشینند */
-  tiles: { image: string; eyebrow: string; title: string; text: string; ctaText: string; link: string }[];
-}
+export type BentoHeroProps = Record<string, never>;
 
 /** بنر کاشی‌ای پیکسل: یک کاشی بزرگ معرفی محصول و چند کاشی کوچک دسته‌ها */
-export const BentoHero = ({ tiles }: BentoHeroProps) => {
+export const BentoHero = () => {
+  // TODO(backend): کاشی‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
+  const TILES = [
+    {
+      image: "/demo/pixel/headphones2.jpg",
+      eyebrow: "تازه رسید",
+      title: "سکوت، وقتی خودت بخواهی",
+      text: "هدفون بی‌سیم با حذف نویز فعال، حالت شفافیت صدا و شارژ Type-C؛ همراه گارانتی ۱۸ ماهه.",
+      ctaText: "مشاهده و خرید",
+      link: "product/2",
+    },
+    { image: "/demo/pixel/phone.jpg", eyebrow: "5G", title: "موبایل", text: "", ctaText: "دیدن مدل‌ها", link: "category/phones" },
+    { image: "/demo/pixel/watch.jpg", eyebrow: "سلامتی", title: "ساعت هوشمند", text: "", ctaText: "دیدن مدل‌ها", link: "category/wearables" },
+    { image: "/demo/pixel/controller.jpg", eyebrow: "گیمینگ", title: "دسته و لوازم بازی", text: "", ctaText: "دیدن مدل‌ها", link: "category/gaming" },
+    { image: "/demo/pixel/laptop.jpg", eyebrow: "کار و تحصیل", title: "لپ‌تاپ", text: "", ctaText: "دیدن مدل‌ها", link: "category/laptops" },
+  ];
+
   const { basePath } = useStore();
-  if (!tiles.length) return <></>;
+  if (!TILES.length) return <></>;
   return (
     <section dir="rtl" className="my-6 grid gap-3 text-slate-100 md:grid-cols-4 md:grid-rows-2">
-      {tiles.slice(0, 5).map((t, i) => (
+      {TILES.slice(0, 5).map((t, i) => (
         <Link
           key={i}
           href={resolveHref(basePath, t.link)}
@@ -67,12 +80,14 @@ function useSecondsToMidnight() {
 }
 
 export interface DealsRailProps {
-  heading: string;
-  limit: number;
+  limit?: number;
 }
 
 /** ریل پیشنهادهای امروز با شمارنده؛ کالاهای تخفیف‌دار کاتالوگ */
-export const DealsRail = ({ heading, limit }: DealsRailProps) => {
+export const DealsRail = ({ limit = 8 }: DealsRailProps) => {
+  // TODO(backend): عنوان واقعی این ریل بعداً از پنل مدیریت و API خوانده می‌شود
+  const HEADING = "پیشنهادهای امروز";
+
   const { basePath, catalog } = useStore();
   const left = useSecondsToMidnight();
   const deals = catalog.products.filter((p) => discountPercent(p) > 0 && p.stock > 0).slice(0, limit);
@@ -84,7 +99,7 @@ export const DealsRail = ({ heading, limit }: DealsRailProps) => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
           <Zap className="size-6 text-brand-ink" />
-          {heading}
+          {HEADING}
         </h2>
         <div dir="ltr" className="flex items-center gap-1.5" aria-label="زمان باقی‌مانده">
           {parts.map((p, i) => (
@@ -107,25 +122,25 @@ export const DealsRail = ({ heading, limit }: DealsRailProps) => {
   );
 };
 
-export interface FeatureBannerProps {
-  image: string;
-  eyebrow: string;
-  title: string;
-  /** هر خط یک ویژگی */
-  points: string;
-  ctaText: string;
-  link: string;
-}
+export type FeatureBannerProps = Record<string, never>;
 
 /** بنر معرفی یک محصول شاخص با فهرست ویژگی‌ها */
-export const FeatureBanner = ({ image, eyebrow, title, points, ctaText, link }: FeatureBannerProps) => {
+export const FeatureBanner = () => {
+  // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
+  const IMAGE = "/demo/pixel/watch.jpg";
+  const EYEBROW = "معرفی ویژه";
+  const TITLE = "ساعت هوشمند ورزشی؛ مربی روی مچ دست";
+  const POINTS = "ضربان‌سنج دائمی\nردیابی خواب\nمقاوم در برابر آب\nگارانتی ۱۸ ماهه";
+  const CTA_TEXT = "مشاهده و خرید";
+  const LINK = "product/5";
+
   const { basePath } = useStore();
-  const lines = points.split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines = POINTS.split("\n").map((l) => l.trim()).filter(Boolean);
   return (
     <section dir="rtl" className="my-8 grid overflow-hidden rounded-3xl bg-surface text-slate-100 ring-1 ring-white/10 md:grid-cols-2">
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
-        {eyebrow ? <span className="text-xs font-bold text-brand-ink">{eyebrow}</span> : null}
-        <h2 className="font-display text-3xl leading-tight font-bold md:text-4xl">{title}</h2>
+        {EYEBROW ? <span className="text-xs font-bold text-brand-ink">{EYEBROW}</span> : null}
+        <h2 className="font-display text-3xl leading-tight font-bold md:text-4xl">{TITLE}</h2>
         {lines.length ? (
           <ul className="grid grid-cols-2 gap-2">
             {lines.map((l, i) => (
@@ -133,32 +148,37 @@ export const FeatureBanner = ({ image, eyebrow, title, points, ctaText, link }: 
             ))}
           </ul>
         ) : null}
-        {ctaText ? (
-          <Link href={resolveHref(basePath, link)} className="mt-2 flex items-center gap-1.5 self-start rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white">
-            {ctaText}
+        {CTA_TEXT ? (
+          <Link href={resolveHref(basePath, LINK)} className="mt-2 flex items-center gap-1.5 self-start rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white">
+            {CTA_TEXT}
             <ArrowLeft className="size-4" />
           </Link>
         ) : null}
       </div>
-      <img src={image} alt="" className="h-full min-h-72 w-full object-cover max-md:order-first" />
+      <img src={IMAGE} alt="" className="h-full min-h-72 w-full object-cover max-md:order-first" />
     </section>
   );
 };
 
-export interface ArticleCardsProps {
-  heading: string;
-  items: { image: string; tag: string; title: string; link: string }[];
-}
+export type ArticleCardsProps = Record<string, never>;
 
 /** کارت‌های راهنمای خرید و مقاله؛ برای فروشگاه‌هایی که مشتری قبل از خرید تحقیق می‌کند */
-export const ArticleCards = ({ heading, items }: ArticleCardsProps) => {
+export const ArticleCards = () => {
+  // TODO(backend): عنوان و مقاله‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "راهنمای خرید";
+  const ITEMS = [
+    { image: "/demo/pixel/earbuds.jpg", tag: "صدا", title: "هندزفری بی‌سیم بخریم یا هدفون روگوشی؟", link: "category/audio" },
+    { image: "/demo/pixel/powerbank.jpg", tag: "شارژ", title: "ظرفیت پاوربانک را چطور انتخاب کنیم؟", link: "category/power" },
+    { image: "/demo/pixel/phone-hand.jpg", tag: "موبایل", title: "۵ نکته مهم پیش از خرید گوشی پرچم‌دار", link: "category/phones" },
+  ];
+
   const { basePath } = useStore();
-  if (!items.length) return <></>;
+  if (!ITEMS.length) return <></>;
   return (
     <section dir="rtl" className="my-8 flex flex-col gap-4 text-slate-100">
-      {heading ? <h2 className="font-display text-2xl font-bold">{heading}</h2> : null}
+      {HEADING ? <h2 className="font-display text-2xl font-bold">{HEADING}</h2> : null}
       <div className="grid gap-3 md:grid-cols-3">
-        {items.map((a, i) => (
+        {ITEMS.map((a, i) => (
           <Link key={i} href={resolveHref(basePath, a.link)} className="group flex flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-white/10">
             <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-105" />
             <span className="flex flex-col gap-1.5 p-4">
