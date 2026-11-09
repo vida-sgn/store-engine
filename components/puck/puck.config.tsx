@@ -34,6 +34,7 @@ import { ProductListing } from "./blocks/ProductListing";
 import { RichText } from "./blocks/RichText";
 import { Heading } from "./blocks/Heading";
 import { Button } from "./blocks/Button";
+import { Divider } from "./blocks/Divider";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -44,6 +45,7 @@ import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
 import type { HeadingProps } from "./blocks/Heading";
 import type { ButtonProps } from "./blocks/Button";
+import type { DividerProps } from "./blocks/Divider";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -90,6 +92,7 @@ type Props = {
   RichText: RichTextProps;
   Heading: HeadingProps;
   Button: ButtonProps;
+  Divider: DividerProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -139,7 +142,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "Divider", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -584,6 +587,96 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: { variant: "default", size: "md", align: "center", radius: "md", icon: "none" },
       render: Button,
+    },
+    Divider: {
+      label: "جداکننده",
+      fields: {
+        style: {
+          type: "select",
+          label: "استایل خط",
+          options: [
+            { label: "خط صاف", value: "solid" },
+            { label: "دوخطی", value: "double" },
+            { label: "نقطه‌چین", value: "dotted" },
+            { label: "خط‌چین", value: "dashed" },
+          ],
+        },
+        weight: {
+          type: "select",
+          label: "ضخامت خط",
+          options: [
+            { label: "نازک (۱ پیکسل)", value: "thin" },
+            { label: "متوسط (۲ پیکسل)", value: "medium" },
+            { label: "ضخیم (۴ پیکسل)", value: "thick" },
+          ],
+        },
+        width: {
+          type: "select",
+          label: "طول خط",
+          options: [
+            { label: "۲۵٪", value: 25 },
+            { label: "۵۰٪", value: 50 },
+            { label: "۷۵٪", value: 75 },
+            { label: "۱۰۰٪", value: 100 },
+          ],
+        },
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "چپ", value: "end" },
+          ],
+        },
+        tone: { type: "select", label: "رنگ خط", options: toneOptions },
+        gap: {
+          type: "select",
+          label: "فاصله بالا و پایین",
+          options: [
+            { label: "کم", value: "sm" },
+            { label: "متوسط", value: "md" },
+            { label: "زیاد", value: "lg" },
+          ],
+        },
+        center: {
+          type: "select",
+          label: "عنصر وسط خط",
+          options: [
+            { label: "بدون عنصر", value: "none" },
+            { label: "متن", value: "text" },
+            { label: "آیکون", value: "icon" },
+          ],
+        },
+        icon: {
+          type: "select",
+          label: "آیکون وسط",
+          options: [
+            { label: "بدون آیکون", value: "none" },
+            { label: "فلش رو به چپ", value: "arrow-left" },
+            { label: "فلش رو به راست", value: "arrow-right" },
+            { label: "سبد خرید", value: "shopping-cart" },
+            { label: "تلفن", value: "phone" },
+            { label: "جستجو", value: "search" },
+            { label: "قلب", value: "heart" },
+            { label: "ستاره", value: "star" },
+            { label: "تیک", value: "check" },
+            { label: "دانلود", value: "download" },
+            { label: "لینک خارجی", value: "external-link" },
+          ],
+        },
+      },
+      defaultProps: {
+        style: "solid",
+        weight: "thin",
+        width: 100,
+        align: "center",
+        tone: "zinc",
+        gap: "md",
+        center: "none",
+        icon: "none",
+      },
+      render: Divider,
     },
     RichText: {
       label: "متن آزاد",

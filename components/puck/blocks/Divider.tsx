@@ -1,0 +1,148 @@
+"use client";
+
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Download,
+  ExternalLink,
+  Heart,
+  Phone,
+  Search,
+  ShoppingCart,
+  Star,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { tones, type Tone } from "./shared";
+
+export type DividerStyle = "solid" | "double" | "dotted" | "dashed";
+export type DividerWeight = "thin" | "medium" | "thick";
+export type DividerWidth = 25 | 50 | 75 | 100;
+export type DividerAlign = "start" | "center" | "end";
+export type DividerGap = "sm" | "md" | "lg";
+export type DividerCenter = "none" | "text" | "icon";
+export type DividerIcon =
+  | "none"
+  | "arrow-left"
+  | "arrow-right"
+  | "shopping-cart"
+  | "phone"
+  | "search"
+  | "heart"
+  | "star"
+  | "check"
+  | "download"
+  | "external-link";
+
+export interface DividerProps {
+  style?: DividerStyle;
+  /** ضخامت خط: نازک/متوسط/ضخیم = ۱/۲/۴ پیکسل */
+  weight?: DividerWeight;
+  /** طول خط به درصد */
+  width?: DividerWidth;
+  /** محل قرارگیری خط در سطر */
+  align?: DividerAlign;
+  /** رنگ خط؛ همان رنگ متنِ tone به‌صورت border */
+  tone?: Tone;
+  /** فاصله بالا و پایین خط */
+  gap?: DividerGap;
+  /** عنصر وسط خط: بدون / متن / آیکون */
+  center?: DividerCenter;
+  /** فقط وقتی center روی icon است استفاده می‌شود */
+  icon?: DividerIcon;
+}
+
+const styleClass: Record<DividerStyle, string> = {
+  solid: "border-solid",
+  double: "border-double",
+  dotted: "border-dotted",
+  dashed: "border-dashed",
+};
+
+const weightClass: Record<DividerWeight, string> = {
+  thin: "border-t",
+  medium: "border-t-2",
+  thick: "border-t-4",
+};
+
+const widthClass: Record<DividerWidth, string> = {
+  25: "w-1/4",
+  50: "w-1/2",
+  75: "w-3/4",
+  100: "w-full",
+};
+
+const alignClass: Record<DividerAlign, string> = {
+  start: "justify-start",
+  center: "justify-center",
+  end: "justify-end",
+};
+
+const gapClass: Record<DividerGap, string> = {
+  sm: "my-2",
+  md: "my-4",
+  lg: "my-8",
+};
+
+/** از پالت مشترک فقط کلاس رنگ متن را برمی‌داریم؛ رنگ خط با border-current از همین رنگ می‌آید */
+const toneText = (tone: Tone) =>
+  tones[tone]
+    .split(" ")
+    .filter((c) => c.startsWith("text-"))
+    .join(" ");
+
+const ICONS = {
+  "arrow-left": ArrowLeft,
+  "arrow-right": ArrowRight,
+  "shopping-cart": ShoppingCart,
+  phone: Phone,
+  search: Search,
+  heart: Heart,
+  star: Star,
+  check: Check,
+  download: Download,
+  "external-link": ExternalLink,
+} as const;
+
+/**
+ * جداکننده؛ معادل «Divider» المنتور.
+ * متن وسط خط داده است و در بیلدر فقط ظاهرش (استایل، ضخامت، طول، چینش، رنگ، فاصله، عنصر وسط) تنظیم می‌شود.
+ */
+export const Divider = ({
+  style = "solid",
+  weight = "thin",
+  width = 100,
+  align = "center",
+  tone = "zinc",
+  gap = "md",
+  center = "none",
+  icon = "none",
+}: DividerProps) => {
+  // TODO(backend): متن وسط جداکننده بعداً از پنل مدیریت و API خوانده می‌شوند
+  const CENTER_TEXT = "جداکننده";
+
+  const Icon = icon === "none" ? null : ICONS[icon];
+  const lineClass = cn(
+    "flex-1 border-current",
+    weightClass[weight],
+    styleClass[style],
+    toneText(tone)
+  );
+  const hasCenter = center !== "none";
+
+  return (
+    <section dir="rtl" className={cn("flex", gapClass[gap], alignClass[align])}>
+      <div className={cn("flex items-center", widthClass[width], hasCenter && "gap-3")}>
+        <div className={lineClass} />
+        {hasCenter ? (
+          <>
+            <span className={cn("shrink-0 text-sm font-bold", toneText(tone))}>
+              {center === "icon" && Icon ? <Icon className="size-5" aria-hidden /> : CENTER_TEXT}
+            </span>
+            <div className={lineClass} />
+          </>
+        ) : null}
+      </div>
+    </section>
+  );
+};
