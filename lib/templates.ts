@@ -141,9 +141,6 @@ const productTemplate: Data = {
         showPriceChart: true,
         showConsult: true,
         showPriceRequest: true,
-        installments: 4,
-        guaranteeText: "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی",
-        deliveryText: "ارسال سریع؛ سفارش امروز، تحویل فردا",
       },
     },
     {

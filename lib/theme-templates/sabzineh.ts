@@ -74,9 +74,6 @@ const product: Data = {
         showPriceChart: false,
         showConsult: false,
         showPriceRequest: false,
-        installments: 1,
-        guaranteeText: "تضمین تازگی؛ اگر راضی نبودید پولتان را برمی‌گردانیم",
-        deliveryText: "زودترین ارسال: امروز ساعت ۱۸ تا ۲۰",
       },
     },
     {

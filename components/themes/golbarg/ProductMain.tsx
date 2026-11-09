@@ -5,7 +5,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { Heart, Plus, Sparkles } from "lucide-react";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
-import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { useCartLine } from "@/components/storefront/add-to-cart";
 import { useProductPage } from "@/components/storefront/page-data";
 import { useStore } from "@/components/storefront/store-context";
@@ -17,7 +16,11 @@ import { cn } from "@/lib/utils";
 const ROUTINE = ["skincare", "moisturizer", "sun"];
 
 /** صفحه محصول گلبرگ: گالری گرد، انتخاب حجم و رنگ، ترکیبات کلیدی، نحوه استفاده و روتین پیشنهادی */
-export function GolbargProductMain({ installments = 4, deliveryText }: ProductMainProps) {
+export function GolbargProductMain() {
+  // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
+  const INSTALLMENTS = 4;
+  const DELIVERY_TEXT = "۲ نمونه رایگان به انتخاب شما همراه سفارش";
+
   const page = useProductPage();
   const { shopSlug, basePath, catalog } = useStore();
   const favorites = useProductList(shopSlug, "favorites");
@@ -125,9 +128,9 @@ export function GolbargProductMain({ installments = 4, deliveryText }: ProductMa
               </strong>
               {product.compareAt && !variants[variant]?.price ? <s className="text-sm text-[#b39aa0]">{formatNumber(product.compareAt)}</s> : null}
             </div>
-            {installments > 1 ? (
+            {INSTALLMENTS > 1 ? (
               <span className="text-xs text-[#8a6b72]">
-                {formatNumber(installments)} قسط {formatNumber(Math.ceil(price / installments))} تومانی بدون کارمزد
+                {formatNumber(INSTALLMENTS)} قسط {formatNumber(Math.ceil(price / INSTALLMENTS))} تومانی بدون کارمزد
               </span>
             ) : null}
             <div className="flex gap-2">
@@ -144,7 +147,7 @@ export function GolbargProductMain({ installments = 4, deliveryText }: ProductMa
             </div>
             <span className="flex items-center gap-1.5 text-xs text-[#8a6b72]">
               <Sparkles className="size-4 text-brand" />
-              {deliveryText || "۲ نمونه رایگان به انتخاب شما همراه سفارش"}
+              {DELIVERY_TEXT}
             </span>
           </div>
         </div>

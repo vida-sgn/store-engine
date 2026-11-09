@@ -93,9 +93,6 @@ const product: Data = {
         showPriceChart: false,
         showConsult: true,
         showPriceRequest: false,
-        installments: 4,
-        guaranteeText: "ضمانت اصالت کالا",
-        deliveryText: "۲ نمونه رایگان به انتخاب شما همراه سفارش",
       },
     },
     {

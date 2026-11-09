@@ -5,7 +5,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
-import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { useCartLine } from "@/components/storefront/add-to-cart";
 import { useProductPage } from "@/components/storefront/page-data";
 import { useStore } from "@/components/storefront/store-context";
@@ -14,7 +13,11 @@ import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 
 /** صفحه محصول ترمه: گالری دوستونه عمودی، پنل چسبان با انتخاب رنگ و سایز و آکاردئون جزئیات */
-export function TermeProductMain({ installments = 4, deliveryText }: ProductMainProps) {
+export function TermeProductMain() {
+  // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
+  const INSTALLMENTS = 4;
+  const DELIVERY_TEXT = "ارسال رایگان بالای ۳ میلیون تومان";
+
   const page = useProductPage();
   const { shopSlug, basePath, catalog } = useStore();
   const favorites = useProductList(shopSlug, "favorites");
@@ -59,9 +62,9 @@ export function TermeProductMain({ installments = 4, deliveryText }: ProductMain
             <strong className="text-2xl">{formatNumber(product.price)} تومان</strong>
             {product.compareAt ? <s className="text-sm text-stone-400">{formatNumber(product.compareAt)}</s> : null}
           </div>
-          {installments > 1 ? (
+          {INSTALLMENTS > 1 ? (
             <span className="text-xs text-stone-600">
-              یا {formatNumber(installments)} قسط {formatNumber(Math.ceil(product.price / installments))} تومانی با اسنپ‌پی
+              یا {formatNumber(INSTALLMENTS)} قسط {formatNumber(Math.ceil(product.price / INSTALLMENTS))} تومانی با اسنپ‌پی
             </span>
           ) : null}
         </div>
@@ -144,7 +147,7 @@ export function TermeProductMain({ installments = 4, deliveryText }: ProductMain
           </p>
         ) : null}
         <ul className="flex flex-col gap-2 border-y border-stone-200 py-4 text-sm text-stone-700">
-          <li>{deliveryText || "ارسال سریع؛ سفارش امروز، تحویل فردا"}</li>
+          <li>{DELIVERY_TEXT}</li>
           <li>۱۴ روز مهلت تعویض سایز پس از تحویل</li>
         </ul>
         <div className="flex flex-col">

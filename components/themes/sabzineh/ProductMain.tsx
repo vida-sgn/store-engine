@@ -5,7 +5,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { Clock, Leaf, RefreshCw } from "lucide-react";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
-import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { useProductPage } from "@/components/storefront/page-data";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
@@ -13,7 +12,11 @@ import { cn } from "@/lib/utils";
 import { Stepper } from "./Stepper";
 
 /** صفحه محصول سبزینه: عکس بزرگ، انتخاب وزن، شمارنده تعداد، تضمین تازگی و جدول ارزش غذایی */
-export function SabzinehProductMain({ deliveryText, guaranteeText }: ProductMainProps) {
+export function SabzinehProductMain() {
+  // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
+  const GUARANTEE_TEXT = "تضمین تازگی؛ اگر راضی نبودید پولتان را برمی‌گردانیم";
+  const DELIVERY_TEXT = "زودترین ارسال: امروز ساعت ۱۸ تا ۲۰";
+
   const page = useProductPage();
   const { basePath, catalog } = useStore();
   const product = page?.product;
@@ -90,11 +93,11 @@ export function SabzinehProductMain({ deliveryText, guaranteeText }: ProductMain
             <ul className="flex flex-col gap-2.5 text-sm">
               <li className="flex items-center gap-2">
                 <Clock className="size-5 shrink-0 text-brand" />
-                {deliveryText || "زودترین ارسال: امروز ساعت ۱۸ تا ۲۰"}
+                {DELIVERY_TEXT}
               </li>
               <li className="flex items-center gap-2">
                 <Leaf className="size-5 shrink-0 text-brand" />
-                {guaranteeText || "تضمین تازگی؛ اگر راضی نبودید پولتان را برمی‌گردانیم"}
+                {GUARANTEE_TEXT}
               </li>
               <li className="flex items-center gap-2">
                 <RefreshCw className="size-5 shrink-0 text-brand" />

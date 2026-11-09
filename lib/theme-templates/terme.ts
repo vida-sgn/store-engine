@@ -75,9 +75,6 @@ const product: Data = {
         showPriceChart: false,
         showConsult: true,
         showPriceRequest: false,
-        installments: 4,
-        guaranteeText: "۱۴ روز مهلت تعویض و بازگشت",
-        deliveryText: "ارسال رایگان بالای ۳ میلیون تومان",
       },
     },
     {

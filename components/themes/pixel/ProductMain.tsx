@@ -5,7 +5,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, GitCompareArrows, Heart, Minus, Plus, ShieldCheck, Truck } from "lucide-react";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
-import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { useCartLine } from "@/components/storefront/add-to-cart";
 import { useProductPage } from "@/components/storefront/page-data";
 import { useStore } from "@/components/storefront/store-context";
@@ -14,7 +13,12 @@ import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 
 /** صفحه محصول پیکسل: گالری با بندانگشتی، انتخاب پیکربندی و رنگ، کاشی‌های مشخصات و جدول کامل فنی */
-export function PixelProductMain({ installments = 4, guaranteeText, deliveryText }: ProductMainProps) {
+export function PixelProductMain() {
+  // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
+  const INSTALLMENTS = 4;
+  const GUARANTEE_TEXT = "۷ روز ضمانت بازگشت در صورت ایراد فنی";
+  const DELIVERY_TEXT = "ارسال اکسپرس همان روز در تهران";
+
   const page = useProductPage();
   const { shopSlug, basePath, catalog } = useStore();
   const favorites = useProductList(shopSlug, "favorites");
@@ -140,11 +144,11 @@ export function PixelProductMain({ installments = 4, guaranteeText, deliveryText
             </li>
             <li className="flex items-center gap-2.5">
               <Truck className="size-5 shrink-0 text-brand-ink" />
-              {deliveryText || "ارسال اکسپرس همان روز"}
+              {DELIVERY_TEXT}
             </li>
             <li className="flex items-center gap-2.5">
               <ShieldCheck className="size-5 shrink-0 text-brand-ink" />
-              {guaranteeText || "۷ روز ضمانت بازگشت"}
+              {GUARANTEE_TEXT}
             </li>
           </ul>
           {product.stock > 0 ? (
@@ -159,9 +163,9 @@ export function PixelProductMain({ installments = 4, guaranteeText, deliveryText
                 <strong className="text-2xl">
                   {formatNumber(price)} <span className="text-sm font-normal text-slate-400">تومان</span>
                 </strong>
-                {installments > 1 ? (
+                {INSTALLMENTS > 1 ? (
                   <span className="text-xs text-slate-400">
-                    {formatNumber(installments)} قسط {formatNumber(Math.ceil(price / installments))} تومانی
+                    {formatNumber(INSTALLMENTS)} قسط {formatNumber(Math.ceil(price / INSTALLMENTS))} تومانی
                   </span>
                 ) : null}
               </div>

@@ -16,15 +16,12 @@ import { NeedsContext } from "./shared";
 import { themeProductMains } from "@/components/themes/product-mains";
 
 export interface ProductMainProps {
-  showThumbnails: boolean;
-  showHighlights: boolean;
-  showVideos: boolean;
-  showPriceChart: boolean;
-  showConsult: boolean;
-  showPriceRequest: boolean;
-  installments: number;
-  guaranteeText: string;
-  deliveryText: string;
+  showThumbnails?: boolean;
+  showHighlights?: boolean;
+  showVideos?: boolean;
+  showPriceChart?: boolean;
+  showConsult?: boolean;
+  showPriceRequest?: boolean;
 }
 
 const MAX_HIGHLIGHTS = 6;
@@ -60,17 +57,19 @@ function PriceRequestButton({ onClick }: { onClick: () => void }) {
 
 /** معرفی و خرید محصول در تم مارکت (سبک دیجی‌کالا) */
 const MarketProductMain = ({
-  showThumbnails,
-  showHighlights,
+  showThumbnails = true,
+  showHighlights = true,
   // چیدمان‌هایی که پیش از این گزینه‌ها منتشر شده‌اند این props را ندارند؛ پیش‌فرض روشن است
   showVideos = true,
   showPriceChart = true,
   showConsult = true,
   showPriceRequest = true,
-  installments,
-  guaranteeText,
-  deliveryText,
 }: ProductMainProps) => {
+  // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
+  const INSTALLMENTS = 4;
+  const GUARANTEE_TEXT = "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی";
+  const DELIVERY_TEXT = "ارسال سریع؛ سفارش امروز، تحویل فردا";
+
   const page = useProductPage();
   const { basePath, shopTitle, snappPay, catalog } = useStore();
   const { categories } = catalog;
@@ -151,7 +150,7 @@ const MarketProductMain = ({
 
           <p className="mt-auto flex items-center gap-2 rounded-xl border border-zinc-100 p-3 text-xs text-zinc-500">
             <ShieldCheck className="size-5 shrink-0 text-zinc-400" />
-            {guaranteeText}
+            {GUARANTEE_TEXT}
           </p>
         </div>
 
@@ -174,7 +173,7 @@ const MarketProductMain = ({
               {inStock ? `موجود در انبار ${shopTitle}` : "در حال حاضر موجود نیست"}
             </li>
             <li className="flex items-center gap-2">
-              <Truck className="size-5 text-amber-600" /> {deliveryText}
+              <Truck className="size-5 text-amber-600" /> {DELIVERY_TEXT}
             </li>
           </ul>
           <div className="flex items-center justify-between border-t border-zinc-200 pt-4">
@@ -211,14 +210,14 @@ const MarketProductMain = ({
               ) : null}
             </div>
           ) : null}
-          {inStock && installments > 1 && snappPay ? (
-            <SnappPayOffer price={product.price} installments={installments} logo={snappPay.productLogo} />
-          ) : inStock && installments > 1 ? (
+          {inStock && INSTALLMENTS > 1 && snappPay ? (
+            <SnappPayOffer price={product.price} installments={INSTALLMENTS} logo={snappPay.productLogo} />
+          ) : inStock && INSTALLMENTS > 1 ? (
             <div className="flex items-center gap-2 rounded-xl bg-white p-3 text-xs text-zinc-600 ring-1 ring-zinc-100">
               <CreditCard className="size-5 shrink-0 text-brand" />
               <span>
-                یا {formatNumber(installments)} قسط{" "}
-                <b className="text-zinc-900">{formatNumber(Math.ceil(product.price / installments))}</b> تومانی با
+                یا {formatNumber(INSTALLMENTS)} قسط{" "}
+                <b className="text-zinc-900">{formatNumber(Math.ceil(product.price / INSTALLMENTS))}</b> تومانی با
                 اسنپ‌پی
               </span>
             </div>

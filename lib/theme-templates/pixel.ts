@@ -80,9 +80,6 @@ const product: Data = {
         showPriceChart: true,
         showConsult: true,
         showPriceRequest: false,
-        installments: 4,
-        guaranteeText: "۷ روز ضمانت بازگشت در صورت ایراد فنی",
-        deliveryText: "ارسال اکسپرس همان روز در تهران",
       },
     },
     {
