@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Puck, type Data } from "@measured/puck";
+import { Puck, usePuck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { getPuckConfigForTheme } from "@/components/puck/puck.config";
 import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
@@ -38,6 +38,72 @@ function BrandedIframe({
     doc.body.style.setProperty("color", "var(--ink)");
   }, [doc, shop]);
   return <>{children}</>;
+}
+
+/** نوار سیاه شناور روی بوم را حذف می‌کند؛ دکمه‌های حذف/تکثیر نباید روی محتوا بیفتند. */
+const noActionBar = () => <></>;
+
+/**
+ * دور بلاک انتخاب‌شده فقط یک خط نازک می‌کشد: بدون نوار ابزار و بدون پوشش محتوا.
+ * بک‌گراند هاورِ پیش‌فرض Puck (که روی محتوا می‌افتاد) هم عمداً رندر نمی‌شود.
+ */
+function ThinComponentOverlay({ hover, isSelected }: { hover: boolean; isSelected: boolean }) {
+  if (!isSelected && !hover) return <></>;
+  return (
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        boxSizing: "border-box",
+        pointerEvents: "none",
+        outline: isSelected ? "1px solid #6366f1" : "1px dashed rgba(99, 102, 241, 0.45)",
+        outlineOffset: "-1px",
+      }}
+    />
+  );
+}
+
+/**
+ * هدر دست‌ساز بالای پنل تنظیمات: نام بلاک انتخاب‌شده و دکمه‌های تکثیر/حذف.
+ * وقتی ریشه (صفحه) انتخاب است selectedItem تهی است، پس هدری نشان داده نمی‌شود و
+ * پنل دقیقاً مثل قبل می‌ماند.
+ */
+function FieldsWithActions({ children }: { children: ReactNode }) {
+  const { selectedItem, getSelectorForId, config, dispatch } = usePuck();
+  const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
+  if (!selectedItem || !selector) return <>{children}</>;
+
+  const label = config.components[selectedItem.type]?.label ?? selectedItem.type;
+
+  return (
+    <>
+      <div
+        dir="rtl"
+        className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2"
+      >
+        <span className="min-w-0 truncate text-sm font-bold text-slate-700">{label}</span>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() =>
+              dispatch({ type: "duplicate", sourceIndex: selector.index, sourceZone: selector.zone })
+            }
+            className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600"
+          >
+            تکثیر
+          </button>
+          <button
+            type="button"
+            onClick={() => dispatch({ type: "remove", index: selector.index, zone: selector.zone })}
+            className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 transition hover:bg-red-50 hover:text-red-600"
+          >
+            حذف
+          </button>
+        </div>
+      </div>
+      {children}
+    </>
+  );
 }
 
 function storefrontHref(shopSlug: string, pageId: string, pageData: PageData | null): string {
@@ -159,7 +225,7 @@ export default function BuilderPage() {
   const currentThemeName = themes[shop?.themeId ?? "market"]?.name ?? "مارکت";
 
   return (
-    <div className="relative h-screen w-full" dir="ltr">
+    <div className="relative h-screen w-full" dir="rtl">
       <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay} themeId={shop?.themeId}>
         <PageDataProvider value={pageData}>
           <Puck
@@ -172,6 +238,9 @@ export default function BuilderPage() {
                   {children}
                 </BrandedIframe>
               ),
+              actionBar: noActionBar,
+              componentOverlay: ThinComponentOverlay,
+              fields: FieldsWithActions,
             }}
           />
         </PageDataProvider>
