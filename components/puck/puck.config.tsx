@@ -791,7 +791,6 @@ export const puckConfig: Config<Props> = {
     Features: {
       label: "مزیت‌ها (Features)",
       fields: {
-        heading: { type: "text", label: "عنوان بخش" },
         tone: toneField,
         columns: {
           type: "radio",
@@ -802,44 +801,8 @@ export const puckConfig: Config<Props> = {
             { label: "۴", value: 4 },
           ],
         },
-        items: {
-          type: "array",
-          label: "آیتم‌ها",
-          arrayFields: {
-            emoji: { type: "text", label: "آیکون (ایموجی)" },
-            title: { type: "text", label: "عنوان" },
-            text: { type: "textarea", label: "توضیح" },
-          },
-          defaultItemProps: {
-            emoji: "✨",
-            title: "مزیت جدید",
-            text: "توضیح کوتاه درباره این مزیت",
-          },
-          getItemSummary: (item) => item.title || "آیتم بدون عنوان",
-        },
       },
-      defaultProps: {
-        heading: "چرا ما؟",
-        tone: "zinc",
-        columns: 3,
-        items: [
-          {
-            emoji: "🚚",
-            title: "ارسال سریع",
-            text: "سفارش‌ها حداکثر تا ۲۴ ساعت بعد ارسال می‌شوند",
-          },
-          {
-            emoji: "🛡️",
-            title: "ضمانت اصالت",
-            text: "تمام کالاها اورجینال و دارای گارانتی معتبر هستند",
-          },
-          {
-            emoji: "↩️",
-            title: "بازگشت آسان",
-            text: "تا ۷ روز فرصت دارید سفارش را بدون دلیل پس بدهید",
-          },
-        ],
-      },
+      defaultProps: { tone: "zinc", columns: 3 },
       render: Features,
     },
     ProductGrid: {
