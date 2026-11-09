@@ -116,19 +116,19 @@ export const puckConfig: Config<Props> = {
       components: ["ImageTiles", "TextColumns"],
     },
     terme: {
-      title: "تم ترمه (پوشاک)",
+      title: "پوشاک",
       components: ["SplitHero", "Marquee", "Lookbook"],
     },
     pixel: {
-      title: "تم پیکسل (گجت)",
+      title: "گجت",
       components: ["BentoHero", "DealsRail", "FeatureBanner", "ArticleCards"],
     },
     golbarg: {
-      title: "تم گلبرگ (آرایشی)",
+      title: "آرایشی",
       components: ["ArchHero", "SkinFinder"],
     },
     sabzineh: {
-      title: "تم سبزینه (سوپرمارکت)",
+      title: "سوپرمارکت",
       components: ["PhotoHero", "BundleCard"],
     },
     general: {
