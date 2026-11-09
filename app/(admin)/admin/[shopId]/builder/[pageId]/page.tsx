@@ -12,6 +12,7 @@ import { getCatalog } from "@/lib/catalog";
 import { displayFontClasses } from "@/lib/fonts";
 import { resolveShop, shopTheme, shopThemeVars, type Shop, type ShopTheme } from "@/lib/shops";
 import { themes, type ThemeId } from "@/lib/themes";
+import { ThemeColorFields } from "../../theme/activate-theme";
 
 const emptyData: Data = {
   content: [],
@@ -140,6 +141,40 @@ export default function BuilderPage() {
   // کانفیگ Puck متناسب با تمِ فعال فیلتر می‌شود تا بلوک‌های اختصاصی همان تم در صدر باشند
   const activeConfig = useMemo(() => getPuckConfigForTheme(shop?.themeId ?? "market"), [shop?.themeId]);
 
+  // پنل رنگ‌ها: فقط brand/brandInk را عوض می‌کند؛ تم فعال و چیدمان صفحه دست نمی‌خورند
+  const [colorsOpen, setColorsOpen] = useState(false);
+  const activeThemeId = shop?.themeId ?? "market";
+  const activeThemeDef = themes[activeThemeId];
+
+  /** رنگ تازه‌ی ذخیره‌شده را به state تمِ صفحه می‌دهیم تا iframe پیش‌نمایش همان‌جا به‌روز شود. */
+  const handleColorsSaved = useCallback(
+    (colors: { brand: string; brandInk: string } | null) => {
+      setSavedTheme((prev) => ({
+        themeId: prev?.themeId ?? activeThemeId,
+        customColors: colors ?? undefined,
+      }));
+    },
+    [activeThemeId]
+  );
+
+  /**
+   * overrides را memo می‌کنیم تا باز و بسته کردن پنل رنگ‌ها هویت کامپوننت iframe را
+   * عوض نکند و بوم بیلدر بی‌دلیل از نو ساخته (reload) نشود.
+   */
+  const overrides = useMemo(
+    () => ({
+      iframe: ({ children, document }: { children: ReactNode; document?: Document }) => (
+        <BrandedIframe shop={shop} document={document}>
+          {children}
+        </BrandedIframe>
+      ),
+      actionBar: noActionBar,
+      componentOverlay: ThinComponentOverlay,
+      fields: FieldsWithActions,
+    }),
+    [shop]
+  );
+
   const [loaded, setLoaded] = useState<{ key: string; data: Data } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [previewProduct, setPreviewProduct] = useState<number | null>(null);
@@ -232,19 +267,38 @@ export default function BuilderPage() {
             config={activeConfig}
             data={initialData}
             onPublish={handlePublish}
-            overrides={{
-              iframe: ({ children, document }) => (
-                <BrandedIframe shop={shop} document={document}>
-                  {children}
-                </BrandedIframe>
-              ),
-              actionBar: noActionBar,
-              componentOverlay: ThinComponentOverlay,
-              fields: FieldsWithActions,
-            }}
+            overrides={overrides}
           />
         </PageDataProvider>
       </StoreProvider>
+
+      {colorsOpen && shop && (
+        <div className="fixed bottom-20 left-4 z-[99998] w-[min(92vw,26rem)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+          <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+            <span className="text-sm font-bold text-slate-700">رنگ‌های فروشگاه</span>
+            <button
+              type="button"
+              onClick={() => setColorsOpen(false)}
+              className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 transition hover:bg-slate-100"
+            >
+              بستن
+            </button>
+          </div>
+          <div className="flex flex-col gap-3">
+            <ThemeColorFields
+              key={`${activeThemeId}-${savedTheme?.customColors?.brand ?? ""}-${savedTheme?.customColors?.brandInk ?? ""}`}
+              shopId={shopId}
+              activeThemeId={activeThemeId}
+              defaultBrand={activeThemeDef.brand}
+              defaultBrandInk={activeThemeDef.brandInk}
+              customBrand={savedTheme?.customColors?.brand}
+              customBrandInk={savedTheme?.customColors?.brandInk}
+              onSaved={handleColorsSaved}
+            />
+          </div>
+        </div>
+      )}
+
       <div
         dir="rtl"
         className="fixed bottom-4 left-4 z-[99999] flex items-center gap-3 rounded-full border border-slate-200 bg-white/95 px-4 py-2 text-sm shadow-lg backdrop-blur"
@@ -259,6 +313,15 @@ export default function BuilderPage() {
           />
           تم: {currentThemeName}
         </Link>
+
+        <button
+          type="button"
+          onClick={() => setColorsOpen((open) => !open)}
+          aria-expanded={colorsOpen}
+          className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-600"
+        >
+          رنگ‌ها
+        </button>
 
         {saveState !== "idle" && (
           <span

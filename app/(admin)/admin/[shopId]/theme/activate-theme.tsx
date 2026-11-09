@@ -81,30 +81,47 @@ export function ActivateTheme({
   );
 }
 
-export function ThemeColorCustomizer({
-  shopId,
-  activeThemeId,
-  defaultBrand,
-  defaultBrandInk,
-  customBrand,
-  customBrandInk,
-}: {
+/** رنگ‌هایی که به API می‌روند؛ null یعنی بازگشت به رنگ پیش‌فرض تم. */
+export type SavedColors = { brand: string; brandInk: string };
+
+export type ThemeColorFieldsProps = {
   shopId: string;
   activeThemeId: ThemeId;
   defaultBrand: string;
   defaultBrandInk: string;
   customBrand?: string;
   customBrandInk?: string;
-}) {
+  /**
+   * اگر بدهید، بعد از ذخیره به‌جای رفرش صفحه صدا زده می‌شود؛ بیلدر با همین
+   * کال‌بک پیش‌نمایش iframe را بدون رفرش به‌روز می‌کند.
+   */
+  onSaved?: (colors: SavedColors | null) => void;
+};
+
+/**
+ * بخش مشترک انتخاب رنگ: ردیف ست‌های آماده + دو ورودی رنگ + ذخیره/بازنشانی.
+ * صفحه تم و صفحه‌ساز هر دو از همین یک کامپوننت استفاده می‌کنند تا منطق تکرار نشود.
+ */
+export function ThemeColorFields({
+  shopId,
+  activeThemeId,
+  defaultBrand,
+  defaultBrandInk,
+  customBrand,
+  customBrandInk,
+  onSaved,
+}: ThemeColorFieldsProps) {
   const router = useRouter();
   const [brand, setBrand] = useState(customBrand ?? defaultBrand);
   const [brandInk, setBrandInk] = useState(customBrandInk ?? defaultBrandInk);
   const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const saveColors = async (reset = false) => {
     setSaving(true);
+    setFailed(false);
     try {
-      await fetch(`/api/theme/${shopId}`, {
+      const res = await fetch(`/api/theme/${shopId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -112,30 +129,23 @@ export function ThemeColorCustomizer({
           customColors: reset ? null : { brand, brandInk },
         }),
       });
+      if (!res.ok) throw new Error(await res.text());
       if (reset) {
         setBrand(defaultBrand);
         setBrandInk(defaultBrandInk);
       }
-      router.refresh();
+      // در بیلدر صفحه رفرش نمی‌شود؛ کال‌بک رنگ جدید را به پیش‌نمایش می‌دهد
+      if (onSaved) onSaved(reset ? null : { brand, brandInk });
+      else router.refresh();
+    } catch {
+      setFailed(true);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <section className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
-          <Palette className="size-6" />
-        </span>
-        <div>
-          <h2 className="font-bold text-slate-800">شخصی‌سازی رنگ برند فروشگاه</h2>
-          <p className="text-xs text-slate-500">
-            رنگ دکمه‌ها، لینک‌ها و نوار بالای تمِ فعال را متناسب با هویت بصری برند خودتان تنظیم کنید.
-          </p>
-        </div>
-      </div>
-
+    <>
       {/*
         ست‌های آماده رنگ: هر ست رنگ‌های brand/brandInk همان تم را در دو ورودی می‌گذارد.
         تم فعال، چیدمان صفحه و ذخیره‌سازی هیچ‌کدام تغییر نمی‌کنند؛ ذخیره با دکمه «ذخیره رنگ‌ها» است.
@@ -222,7 +232,32 @@ export function ThemeColorCustomizer({
             رنگ پیش‌فرض تم
           </button>
         )}
+
+        {failed ? (
+          <span className="text-[11px] font-medium text-red-600">ذخیره نشد؛ دوباره تلاش کنید</span>
+        ) : null}
       </div>
+    </>
+  );
+}
+
+/** نسخه صفحه تم: همان فیلدهای مشترک، داخل کارت با عنوان. */
+export function ThemeColorCustomizer(props: ThemeColorFieldsProps) {
+  return (
+    <section className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+          <Palette className="size-6" />
+        </span>
+        <div>
+          <h2 className="font-bold text-slate-800">شخصی‌سازی رنگ برند فروشگاه</h2>
+          <p className="text-xs text-slate-500">
+            رنگ دکمه‌ها، لینک‌ها و نوار بالای تمِ فعال را متناسب با هویت بصری برند خودتان تنظیم کنید.
+          </p>
+        </div>
+      </div>
+
+      <ThemeColorFields {...props} />
     </section>
   );
 }
