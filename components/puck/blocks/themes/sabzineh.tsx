@@ -6,33 +6,34 @@ import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
 
-export interface PhotoHeroProps {
-  image: string;
-  title: string;
-  text: string;
-  searchPlaceholder: string;
-  badge: string;
-}
+export type PhotoHeroProps = Record<string, never>;
 
 /** بنر عکس‌دار سبزینه با جستجوی بزرگ وسطش؛ در سوپرمارکت مشتری بیشتر جستجو می‌کند تا مرور */
-export const PhotoHero = ({ image, title, text, searchPlaceholder, badge }: PhotoHeroProps) => {
+export const PhotoHero = () => {
+  // TODO(backend): تصویر، برچسب، عنوان و متن راهنمای جستجو بعداً از پنل مدیریت و API خوانده می‌شوند
+  const IMAGE = "/demo/sabzineh/veg-hero.jpg";
+  const BADGE = "زودترین ارسال: امروز ۱۸ تا ۲۰";
+  const TITLE = "تازه از میدان، تا در خانه";
+  const TEXT = "میوه و سبزی هر روز صبح انتخاب می‌شود؛ شما فقط بازه دوساعته ارسال را انتخاب کنید.";
+  const SEARCH_PLACEHOLDER = "مثلاً سیب، شیر، نان تست…";
+
   const { basePath } = useStore();
   return (
     <section dir="rtl" className="relative my-6 overflow-hidden rounded-[2rem] text-white">
-      <img src={image} alt="" className="absolute inset-0 size-full object-cover" />
+      <img src={IMAGE} alt="" className="absolute inset-0 size-full object-cover" />
       <span className="absolute inset-0 bg-gradient-to-l from-[#17301f]/90 via-[#17301f]/60 to-transparent" />
       <div className="relative flex max-w-xl flex-col gap-4 p-6 py-12 md:p-12 md:py-20">
-        {badge ? (
+        {BADGE ? (
           <span className="flex items-center gap-1.5 self-start rounded-full bg-[#f5c84c] px-3 py-1.5 text-xs font-bold text-[#17301f]">
             <Clock className="size-4" />
-            {badge}
+            {BADGE}
           </span>
         ) : null}
-        <h1 className="font-display text-5xl leading-tight md:text-6xl">{title}</h1>
-        {text ? <p className="text-[15px] leading-8 text-white/85">{text}</p> : null}
+        <h1 className="font-display text-5xl leading-tight md:text-6xl">{TITLE}</h1>
+        {TEXT ? <p className="text-[15px] leading-8 text-white/85">{TEXT}</p> : null}
         <form action={`${basePath}/search`} role="search" className="mt-2 flex h-14 items-center gap-2 rounded-full bg-white p-1.5 ps-5 text-[#17301f]">
           <Search className="size-5 shrink-0 text-[#5f7a66]" />
-          <input name="q" type="search" placeholder={searchPlaceholder} aria-label="جستجو" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <input name="q" type="search" placeholder={SEARCH_PLACEHOLDER} aria-label="جستجو" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
           <button type="submit" className="h-full rounded-full bg-brand px-5 text-sm font-bold text-white">جستجو</button>
         </form>
       </div>
@@ -40,20 +41,20 @@ export const PhotoHero = ({ image, title, text, searchPlaceholder, badge }: Phot
   );
 };
 
-export interface BundleCardProps {
-  image: string;
-  title: string;
-  text: string;
-  /** شناسه کالاهای بسته، با ویرگول */
-  productIds: string;
-  ctaText: string;
-}
+export type BundleCardProps = Record<string, never>;
 
 /** بسته آماده: چند کالای مکمل با یک دکمه به سبد اضافه می‌شوند */
-export const BundleCard = ({ image, title, text, productIds, ctaText }: BundleCardProps) => {
+export const BundleCard = () => {
+  // TODO(backend): تصویر، عنوان، متن و کالاهای این بسته بعداً از پنل مدیریت و API خوانده می‌شوند
+  const IMAGE = "/demo/sabzineh/bread.jpg";
+  const TITLE = "بسته صبحانه";
+  const TEXT = "نان تست، پنیر، شیر و تخم‌مرغ؛ هر چه برای یک صبحانه کامل خانوادگی لازم دارید، با یک دکمه.";
+  const PRODUCT_IDS = "5,6,3,4";
+  const CTA_TEXT = "افزودن همه به سبد";
+
   const { shopSlug, catalog } = useStore();
   const { lines, setQuantity } = useCart(shopSlug);
-  const products = productIds
+  const products = PRODUCT_IDS
     .split(/[,،\s]+/)
     .map(Number)
     .flatMap((id) => catalog.getProduct(id) ?? [])
@@ -64,10 +65,10 @@ export const BundleCard = ({ image, title, text, productIds, ctaText }: BundleCa
 
   return (
     <section dir="rtl" className="my-8 grid overflow-hidden rounded-[2rem] bg-[#fff5d6] text-[#17301f] md:grid-cols-[1fr_1.3fr]">
-      <img src={image} alt="" className="h-full min-h-56 w-full object-cover" />
+      <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover" />
       <div className="flex flex-col gap-4 p-6 md:p-8">
-        <h2 className="font-display text-4xl">{title}</h2>
-        {text ? <p className="text-sm leading-7 text-[#3d5a44]">{text}</p> : null}
+        <h2 className="font-display text-4xl">{TITLE}</h2>
+        {TEXT ? <p className="text-sm leading-7 text-[#3d5a44]">{TEXT}</p> : null}
         <ul className="flex flex-wrap gap-2">
           {products.map((p) => (
             <li key={p.id} className="flex items-center gap-2 rounded-full bg-white py-1 ps-1 pe-3 text-xs">
@@ -86,7 +87,7 @@ export const BundleCard = ({ image, title, text, productIds, ctaText }: BundleCa
             onClick={() => products.forEach((p) => setQuantity(p.id, Math.max(1, lines[p.id] ?? 0)))}
             className="min-h-12 rounded-full bg-brand px-6 text-sm font-bold text-white disabled:bg-[#3d5a44]"
           >
-            {allIn ? "همه در سبد شماست" : ctaText}
+            {allIn ? "همه در سبد شماست" : CTA_TEXT}
           </button>
         </div>
       </div>

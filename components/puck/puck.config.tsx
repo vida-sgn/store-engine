@@ -317,27 +317,15 @@ export const puckConfig: Config<Props> = {
       render: SkinFinder,
     },
     PhotoHero: {
-      label: "بنر عکس با جستجو (سبزینه)",
-      fields: {
-        image: { type: "text", label: "آدرس تصویر" },
-        badge: { type: "text", label: "برچسب بالا (زمان ارسال)" },
-        title: { type: "text", label: "عنوان" },
-        text: { type: "textarea", label: "توضیح" },
-        searchPlaceholder: { type: "text", label: "متن راهنمای جستجو" },
-      },
-      defaultProps: { image: "", badge: "", title: "عنوان", text: "", searchPlaceholder: "دنبال چه می‌گردید؟" },
+      label: "بنر عکس با جستجو",
+      fields: {},
+      defaultProps: {},
       render: PhotoHero,
     },
     BundleCard: {
-      label: "بسته آماده (سبزینه)",
-      fields: {
-        image: { type: "text", label: "آدرس تصویر" },
-        title: { type: "text", label: "عنوان" },
-        text: { type: "textarea", label: "توضیح" },
-        productIds: { type: "text", label: "شناسه کالاها (با ویرگول)" },
-        ctaText: { type: "text", label: "متن دکمه" },
-      },
-      defaultProps: { image: "", title: "بسته آماده", text: "", productIds: "", ctaText: "افزودن همه به سبد" },
+      label: "بسته آماده",
+      fields: {},
+      defaultProps: {},
       render: BundleCard,
     },
     CartPage: {

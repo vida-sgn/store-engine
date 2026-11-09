@@ -1,7 +1,5 @@
 import type { Data } from "@measured/puck";
 
-const IMG = "/demo/sabzineh";
-
 /** صفحه اصلی سبزینه: جستجومحور، دسته‌های کاشی‌ای، تخفیف‌ها و بسته‌های آماده */
 const home: Data = {
   root: { props: { title: "سبزینه | سوپرمارکت آنلاین" } },
@@ -10,11 +8,6 @@ const home: Data = {
       type: "PhotoHero",
       props: {
         id: "PhotoHero-main",
-        image: `${IMG}/veg-hero.jpg`,
-        badge: "زودترین ارسال: امروز ۱۸ تا ۲۰",
-        title: "تازه از میدان، تا در خانه",
-        text: "میوه و سبزی هر روز صبح انتخاب می‌شود؛ شما فقط بازه دوساعته ارسال را انتخاب کنید.",
-        searchPlaceholder: "مثلاً سیب، شیر، نان تست…",
       },
     },
     {
@@ -33,11 +26,6 @@ const home: Data = {
       type: "BundleCard",
       props: {
         id: "BundleCard-breakfast",
-        image: `${IMG}/bread.jpg`,
-        title: "بسته صبحانه",
-        text: "نان تست، پنیر، شیر و تخم‌مرغ؛ هر چه برای یک صبحانه کامل خانوادگی لازم دارید، با یک دکمه.",
-        productIds: "5,6,3,4",
-        ctaText: "افزودن همه به سبد",
       },
     },
     { type: "ProductGrid", props: { id: "ProductGrid-best", heading: "پرخریدترین‌ها", source: "bestsellers", limit: 8, columns: 4 } },
