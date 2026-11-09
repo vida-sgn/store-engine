@@ -23,14 +23,18 @@ const substitutions = [
 ] as const;
 
 /** سبد سبزینه: انتخاب روز و بازه ارسال، ترجیح جایگزینی کالای تمام‌شده و حداقل سفارش */
-export function SabzinehCartPage({ heading, emptyText }: CartPageVariantProps) {
+export function SabzinehCartPage({ showHeading = true }: CartPageVariantProps) {
+  // TODO(backend): عنوان صفحه و متن سبد خالی بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "سبد خرید";
+  const EMPTY_TEXT = "سبد خرید شما خالی است";
+
   const { basePath } = useStore();
   const { items, count, total, saved } = useCartSummary();
   const [day, setDay] = useState(0);
   const [slot, setSlot] = useState<string | null>(null);
   const [sub, setSub] = useState<(typeof substitutions)[number]["id"]>("similar");
 
-  if (!items.length) return <EmptyCart text={emptyText} href={basePath} />;
+  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
 
   // بازه‌های امروز که گذشته‌اند انتخاب‌شدنی نیستند؛ نمونه ثابت: دو بازه اول امروز پر است
   const unavailable = (d: number, i: number) => d === 0 && i < 2;
@@ -39,9 +43,11 @@ export function SabzinehCartPage({ heading, emptyText }: CartPageVariantProps) {
 
   return (
     <section className="my-8 flex flex-col gap-6 text-[#17301f]">
-      <h1 className="font-display text-5xl">
-        {heading} <span className="font-sans text-base text-[#5f7a66]">{formatNumber(count)} قلم</span>
-      </h1>
+      {showHeading ? (
+        <h1 className="font-display text-5xl">
+          {HEADING} <span className="font-sans text-base text-[#5f7a66]">{formatNumber(count)} قلم</span>
+        </h1>
+      ) : null}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="flex flex-1 flex-col gap-4">
           <div className="flex flex-col divide-y divide-[#eef3ec] rounded-3xl bg-white px-4 ring-1 ring-[#e3ebe0]">

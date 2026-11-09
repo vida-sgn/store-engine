@@ -20,12 +20,16 @@ const shipping = [
 const ACCESSORY_CATEGORIES = ["power", "audio"];
 
 /** سبد پیکسل: اقلام با گارانتی، انتخاب نحوه ارسال و پیشنهاد لوازم جانبی */
-export function PixelCartPage({ heading, emptyText }: CartPageVariantProps) {
+export function PixelCartPage({ showHeading = true }: CartPageVariantProps) {
+  // TODO(backend): عنوان صفحه و متن سبد خالی بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "سبد خرید";
+  const EMPTY_TEXT = "سبد خرید شما خالی است";
+
   const { basePath, catalog } = useStore();
   const { items, count, total, saved, gross, setQuantity } = useCartSummary();
   const [ship, setShip] = useState<(typeof shipping)[number]["id"]>("standard");
 
-  if (!items.length) return <EmptyCart text={emptyText} href={basePath} />;
+  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
 
   const shipCost = shipping.find((s) => s.id === ship)?.price ?? 0;
   const inCart = new Set(items.map((i) => i.product.id));
@@ -35,9 +39,11 @@ export function PixelCartPage({ heading, emptyText }: CartPageVariantProps) {
 
   return (
     <section className="my-8 flex flex-col gap-6 text-slate-100">
-      <h1 className="font-display text-3xl font-bold">
-        {heading} <span className="font-sans text-sm font-normal text-slate-400">{formatNumber(count)} کالا</span>
-      </h1>
+      {showHeading ? (
+        <h1 className="font-display text-3xl font-bold">
+          {HEADING} <span className="font-sans text-sm font-normal text-slate-400">{formatNumber(count)} کالا</span>
+        </h1>
+      ) : null}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="flex flex-1 flex-col gap-4">
           <div className="flex flex-col divide-y divide-white/10 rounded-3xl bg-surface px-5 ring-1 ring-white/10">

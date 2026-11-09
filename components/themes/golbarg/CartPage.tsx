@@ -17,12 +17,16 @@ const SAMPLE_LIMIT = 2;
 const samples = ["نمونه سرم ویتامین C", "نمونه کرم شب", "نمونه ضدآفتاب رنگی", "نمونه عطر گرم", "نمونه پاک‌کننده آرایش"];
 
 /** سبد گلبرگ: نوار پیشرفت تا ارسال رایگان، انتخاب ۲ نمونه هدیه و خلاصه سفارش */
-export function GolbargCartPage({ heading, emptyText }: CartPageVariantProps) {
+export function GolbargCartPage({ showHeading = true }: CartPageVariantProps) {
+  // TODO(backend): عنوان صفحه و متن سبد خالی بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "سبد خرید";
+  const EMPTY_TEXT = "سبد خرید شما خالی است";
+
   const { basePath } = useStore();
   const { items, count, total, saved, gross, setQuantity } = useCartSummary();
   const [picked, setPicked] = useState<string[]>([]);
 
-  if (!items.length) return <EmptyCart text={emptyText} href={basePath} />;
+  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
 
   const remaining = Math.max(0, FREE_SHIPPING - total);
   const shipping = remaining ? SHIPPING_COST : 0;
@@ -31,9 +35,11 @@ export function GolbargCartPage({ heading, emptyText }: CartPageVariantProps) {
 
   return (
     <section className="my-8 flex flex-col gap-6 text-[#3a1f2b]">
-      <h1 className="font-display text-5xl font-bold">
-        {heading} <span className="font-sans text-base font-normal text-[#8a6b72]">{formatNumber(count)} محصول</span>
-      </h1>
+      {showHeading ? (
+        <h1 className="font-display text-5xl font-bold">
+          {HEADING} <span className="font-sans text-base font-normal text-[#8a6b72]">{formatNumber(count)} محصول</span>
+        </h1>
+      ) : null}
       <div className="flex flex-col gap-2 rounded-[1.75rem] bg-white p-5 ring-1 ring-[#f1d5cf]">
         <span className="text-sm">
           {remaining ? (

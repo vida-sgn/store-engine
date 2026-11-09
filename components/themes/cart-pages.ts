@@ -4,7 +4,7 @@ import { PixelCartPage } from "./pixel/CartPage";
 import { SabzinehCartPage } from "./sabzineh/CartPage";
 import { TermeCartPage } from "./terme/CartPage";
 
-export type CartPageVariantProps = { heading: string; emptyText: string };
+export type CartPageVariantProps = { showHeading?: boolean };
 
 /** صفحه سبد اختصاصی هر تم؛ تمی که اینجا نیست صفحه سبد مارکت را می‌گیرد */
 export const themeCartPages: Partial<Record<ThemeId, (props: CartPageVariantProps) => React.ReactNode>> = {

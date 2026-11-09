@@ -103,7 +103,7 @@ const category: Data = {
 
 const cart: Data = {
   root: { props: { title: "سبد خرید" } },
-  content: [{ type: "CartPage", props: { id: "CartPage-main", heading: "سبد خرید", emptyText: "سبد خرید شما خالی است" } }],
+  content: [{ type: "CartPage", props: { id: "CartPage-main", showHeading: true } }],
 };
 
 export const termeTemplates: Record<string, Data> = { home, product, category, cart };

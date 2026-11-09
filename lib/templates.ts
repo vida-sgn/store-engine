@@ -212,7 +212,7 @@ const compareTemplate: Data = {
 
 const cartTemplate: Data = {
   root: { props: { title: "سبد خرید" } },
-  content: [{ type: "CartPage", props: { id: "CartPage-main", heading: "سبد خرید", emptyText: "سبد خرید شما خالی است" } }],
+  content: [{ type: "CartPage", props: { id: "CartPage-main", showHeading: true } }],
 };
 
 /** صفحه‌های قالبی: آدرس‌های داینامیک که چیدمانشان از یک صفحه مشترک در صفحه‌ساز می‌آید */

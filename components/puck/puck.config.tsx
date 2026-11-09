@@ -430,10 +430,9 @@ export const puckConfig: Config<Props> = {
     CartPage: {
       label: "صفحه سبد خرید",
       fields: {
-        heading: { type: "text", label: "عنوان" },
-        emptyText: { type: "text", label: "متن سبد خالی" },
+        showHeading: booleanField("عنوان صفحه"),
       },
-      defaultProps: { heading: "سبد خرید", emptyText: "سبد خرید شما خالی است" },
+      defaultProps: { showHeading: true },
       render: CartPage,
     },
     CompareTable: {

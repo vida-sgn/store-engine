@@ -10,22 +10,27 @@ import { themeCartPages } from "@/components/themes/cart-pages";
 import { formatNumber } from "@/lib/catalog";
 
 export interface CartPageProps {
-  heading: string;
-  emptyText: string;
+  showHeading?: boolean;
 }
 
 /** صفحه سبد مارکت: فهرست اقلام کنار خلاصه سفارش و باکس اسنپ‌پی */
-function MarketCartPage({ heading, emptyText }: CartPageProps) {
+function MarketCartPage({ showHeading = true }: CartPageProps) {
+  // TODO(backend): عنوان صفحه و متن سبد خالی بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "سبد خرید";
+  const EMPTY_TEXT = "سبد خرید شما خالی است";
+
   const { basePath, shopTitle, snappPay } = useStore();
   const { items, count, total, saved, gross } = useCartSummary();
 
-  if (!items.length) return <EmptyCart text={emptyText} href={basePath} />;
+  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
 
   return (
     <section dir="rtl" className="my-4 flex flex-col gap-4">
-      <h1 className="text-xl font-black text-zinc-900">
-        {heading} <span className="text-sm font-normal text-zinc-500">({formatNumber(count)} کالا)</span>
-      </h1>
+      {showHeading ? (
+        <h1 className="text-xl font-black text-zinc-900">
+          {HEADING} <span className="text-sm font-normal text-zinc-500">({formatNumber(count)} کالا)</span>
+        </h1>
+      ) : null}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="flex-1 rounded-3xl bg-white px-5 py-2 ring-1 ring-zinc-200">
           {items.map(({ product, qty, line, saved: itemSaved }) => (

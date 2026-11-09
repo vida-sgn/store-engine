@@ -11,20 +11,26 @@ import { useProductList } from "@/lib/list-store";
 import type { CartPageVariantProps } from "../cart-pages";
 
 /** سبد ترمه: مراحل خرید، اقلام با عکس عمودی، بسته‌بندی هدیه و خلاصه سفارش */
-export function TermeCartPage({ heading, emptyText }: CartPageVariantProps) {
+export function TermeCartPage({ showHeading = true }: CartPageVariantProps) {
+  // TODO(backend): عنوان صفحه و متن سبد خالی بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "سبد خرید";
+  const EMPTY_TEXT = "سبد خرید شما خالی است";
+
   const { shopSlug, basePath } = useStore();
   const { items, count, total, saved, gross, setQuantity } = useCartSummary();
   const favorites = useProductList(shopSlug, "favorites");
   const [gift, setGift] = useState(false);
 
-  if (!items.length) return <EmptyCart text={emptyText} href={basePath} />;
+  if (!items.length) return <EmptyCart text={EMPTY_TEXT} href={basePath} />;
 
   return (
     <section className="my-8 flex flex-col gap-8 text-[#111]">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <h1 className="font-display text-5xl font-bold">
-          {heading} <span className="font-sans text-base font-normal text-stone-500">{formatNumber(count)} کالا</span>
-        </h1>
+        {showHeading ? (
+          <h1 className="font-display text-5xl font-bold">
+            {HEADING} <span className="font-sans text-base font-normal text-stone-500">{formatNumber(count)} کالا</span>
+          </h1>
+        ) : null}
         <ol aria-label="مراحل خرید" className="flex gap-2 text-xs">
           <li className="bg-[#111] px-3 py-2 text-white">۱. سبد</li>
           <li className="border border-stone-200 px-3 py-2 text-stone-500">۲. ارسال</li>
