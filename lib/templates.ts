@@ -206,7 +206,7 @@ const favoritesTemplate: Data = {
 
 const compareTemplate: Data = {
   root: { props: { title: "مقایسه کالاها" } },
-  content: [{ type: "CompareTable", props: { id: "CompareTable-main", heading: "مقایسه کالاها" } }],
+  content: [{ type: "CompareTable", props: { id: "CompareTable-main", showHeading: true } }],
 };
 
 const cartTemplate: Data = {

@@ -436,8 +436,8 @@ export const puckConfig: Config<Props> = {
     },
     CompareTable: {
       label: "جدول مقایسه کالاها",
-      fields: { heading: { type: "text", label: "عنوان" } },
-      defaultProps: { heading: "مقایسه کالاها" },
+      fields: { showHeading: booleanField("عنوان صفحه") },
+      defaultProps: { showHeading: true },
       render: CompareTable,
     },
     ProductMain: {

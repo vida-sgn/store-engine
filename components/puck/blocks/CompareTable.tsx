@@ -13,11 +13,14 @@ import { COMPARE_LIMIT, useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 
 export interface CompareTableProps {
-  heading: string;
+  showHeading?: boolean;
 }
 
 /** مقایسه مشخصات فنی کالاها کنار هم؛ کالاها از دکمه «افزودن به مقایسه» صفحه محصول می‌آیند */
-export const CompareTable = ({ heading }: CompareTableProps) => {
+export const CompareTable = ({ showHeading = true }: CompareTableProps) => {
+  // TODO(backend): عنوان واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
+  const HEADING = "مقایسه کالاها";
+
   const page = useComparePage();
   const router = useRouter();
   const { shopSlug, basePath } = useStore();
@@ -47,9 +50,11 @@ export const CompareTable = ({ heading }: CompareTableProps) => {
   return (
     <section dir="rtl" className="my-4 rounded-3xl bg-white p-4 md:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-lg font-black text-zinc-900">
-          <GitCompareArrows className="size-5 text-brand" /> {heading}
-        </h1>
+        {showHeading ? (
+          <h1 className="flex items-center gap-2 text-lg font-black text-zinc-900">
+            <GitCompareArrows className="size-5 text-brand" /> {HEADING}
+          </h1>
+        ) : null}
         {items.length > 1 ? (
           <label className="flex items-center gap-2 text-sm text-zinc-600">
             <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} className="size-4 accent-[var(--brand)]" />
