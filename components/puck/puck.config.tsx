@@ -35,6 +35,7 @@ import { RichText } from "./blocks/RichText";
 import { Heading } from "./blocks/Heading";
 import { Button } from "./blocks/Button";
 import { Divider } from "./blocks/Divider";
+import { Spacer } from "./blocks/Spacer";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -46,6 +47,7 @@ import type { RichTextProps } from "./blocks/RichText";
 import type { HeadingProps } from "./blocks/Heading";
 import type { ButtonProps } from "./blocks/Button";
 import type { DividerProps } from "./blocks/Divider";
+import type { SpacerProps } from "./blocks/Spacer";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -93,6 +95,7 @@ type Props = {
   Heading: HeadingProps;
   Button: ButtonProps;
   Divider: DividerProps;
+  Spacer: SpacerProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -142,7 +145,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "Divider", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "Divider", "Spacer", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -677,6 +680,14 @@ export const puckConfig: Config<Props> = {
         icon: "none",
       },
       render: Divider,
+    },
+    Spacer: {
+      label: "فاصله‌گذار",
+      fields: {
+        height: { type: "number", label: "ارتفاع (پیکسل)", min: 0, max: 400 },
+      },
+      defaultProps: { height: 32 },
+      render: Spacer,
     },
     RichText: {
       label: "متن آزاد",
