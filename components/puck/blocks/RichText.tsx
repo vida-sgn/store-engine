@@ -3,18 +3,20 @@
 import { cn } from "@/lib/utils";
 
 export interface RichTextProps {
-  heading: string;
-  body: string;
-  align: "start" | "center";
-  boxed: boolean;
+  align?: "start" | "center";
+  boxed?: boolean;
 }
 
 /**
  * متن آزاد برای صفحه‌هایی مثل «درباره ما»، «قوانین» یا «تماس با ما».
  * هر خط خالی یک پاراگراف جدید است و خط‌هایی که با «-» شروع شوند فهرست می‌شوند.
  */
-export const RichText = ({ heading, body, align, boxed }: RichTextProps) => {
-  const paragraphs = body.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+export const RichText = ({ align = "start", boxed = true }: RichTextProps) => {
+  // TODO(backend): عنوان و متن واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "عنوان";
+  const SAMPLE_BODY = "متن خود را اینجا بنویسید.";
+
+  const paragraphs = SAMPLE_BODY.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
   return (
     <section
@@ -25,7 +27,7 @@ export const RichText = ({ heading, body, align, boxed }: RichTextProps) => {
         align === "center" && "text-center"
       )}
     >
-      {heading ? <h2 className="mb-4 text-xl font-black text-zinc-900">{heading}</h2> : null}
+      {HEADING ? <h2 className="mb-4 text-xl font-black text-zinc-900">{HEADING}</h2> : null}
       <div className={cn("space-y-4 text-[15px] leading-8 text-zinc-700", align === "center" && "mx-auto max-w-2xl")}>
         {paragraphs.map((paragraph, i) => {
           const lines = paragraph.split("\n");

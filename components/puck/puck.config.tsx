@@ -570,8 +570,6 @@ export const puckConfig: Config<Props> = {
     RichText: {
       label: "متن آزاد",
       fields: {
-        heading: { type: "text", label: "عنوان" },
-        body: { type: "textarea", label: "متن (خط خالی = پاراگراف جدید، «-» = فهرست)" },
         align: {
           type: "radio",
           label: "چینش",
@@ -582,7 +580,7 @@ export const puckConfig: Config<Props> = {
         },
         boxed: booleanField("کادر سفید"),
       },
-      defaultProps: { heading: "عنوان", body: "متن خود را اینجا بنویسید.", align: "start", boxed: true },
+      defaultProps: { align: "start", boxed: true },
       render: RichText,
     },
     HeroSlider: {
