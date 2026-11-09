@@ -10,12 +10,9 @@ import { cn } from "@/lib/utils";
 import { NeedsContext } from "./shared";
 
 export interface ProductDetailsTabsProps {
-  descriptionTitle: string;
-  specsTitle: string;
-  reviewsTitle: string;
-  showReviews: boolean;
+  showReviews?: boolean;
   /** توضیحات بلند ابتدا تا این ارتفاع نشان داده می‌شوند و دکمه «بیشتر» دارند */
-  collapseDescription: boolean;
+  collapseDescription?: boolean;
 }
 
 const sections = ["description", "specs", "reviews"] as const;
@@ -61,12 +58,14 @@ function Content({ blocks }: { blocks: ContentBlock[] }) {
 }
 
 export const ProductDetailsTabs = ({
-  descriptionTitle,
-  specsTitle,
-  reviewsTitle,
-  showReviews,
-  collapseDescription,
+  showReviews = true,
+  collapseDescription = true,
 }: ProductDetailsTabsProps) => {
+  // TODO(backend): عنوان‌های واقعی این بخش‌ها بعداً از پنل مدیریت و API خوانده می‌شوند
+  const DESCRIPTION_TITLE = "معرفی محصول";
+  const SPECS_TITLE = "مشخصات فنی";
+  const REVIEWS_TITLE = "دیدگاه‌ها";
+
   const page = useProductPage();
   const { basePath } = useStore();
   const [active, setActive] = useState<SectionId>("description");
@@ -92,9 +91,9 @@ export const ProductDetailsTabs = ({
   const { details } = page;
 
   const tabs: { id: SectionId; label: string; show: boolean }[] = [
-    { id: "description", label: descriptionTitle, show: !!(details?.summary || details?.content.length) },
-    { id: "specs", label: specsTitle, show: !!details?.specs.length },
-    { id: "reviews", label: reviewsTitle, show: showReviews },
+    { id: "description", label: DESCRIPTION_TITLE, show: !!(details?.summary || details?.content.length) },
+    { id: "specs", label: SPECS_TITLE, show: !!details?.specs.length },
+    { id: "reviews", label: REVIEWS_TITLE, show: showReviews },
   ];
   const visibleTabs = tabs.filter((t) => t.show);
   if (!visibleTabs.length) return <></>;
@@ -119,7 +118,7 @@ export const ProductDetailsTabs = ({
       <div className="divide-y divide-zinc-100 px-4 md:px-8">
         {tabs[0].show && details ? (
           <div id="description" className="scroll-mt-40 py-8">
-            <h2 className="mb-4 text-lg font-black text-zinc-900">{descriptionTitle}</h2>
+            <h2 className="mb-4 text-lg font-black text-zinc-900">{DESCRIPTION_TITLE}</h2>
             {details.summary ? (
               <p className="mb-6 rounded-2xl bg-zinc-50 p-4 text-[15px] leading-8 text-zinc-700">{details.summary}</p>
             ) : null}
@@ -139,7 +138,7 @@ export const ProductDetailsTabs = ({
 
         {tabs[1].show && details ? (
           <div id="specs" className="scroll-mt-40 py-8">
-            <h2 className="mb-4 text-lg font-black text-zinc-900">{specsTitle}</h2>
+            <h2 className="mb-4 text-lg font-black text-zinc-900">{SPECS_TITLE}</h2>
             <dl className="divide-y divide-zinc-100 md:max-w-3xl">
               {details.specs.map(([key, value], i) => (
                 <div key={i} className="grid grid-cols-[minmax(0,2fr)_minmax(0,5fr)] gap-4 py-3 text-sm">
@@ -153,7 +152,7 @@ export const ProductDetailsTabs = ({
 
         {showReviews ? (
           <div id="reviews" className="scroll-mt-40 py-8">
-            <h2 className="mb-4 text-lg font-black text-zinc-900">{reviewsTitle}</h2>
+            <h2 className="mb-4 text-lg font-black text-zinc-900">{REVIEWS_TITLE}</h2>
             <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-zinc-200 p-6 md:flex-row md:items-center">
               <MessageSquareText className="size-10 text-zinc-300" />
               <div className="flex-1">

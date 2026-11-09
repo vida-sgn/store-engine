@@ -158,9 +158,6 @@ const productTemplate: Data = {
       type: "ProductDetailsTabs",
       props: {
         id: "ProductDetailsTabs-main",
-        descriptionTitle: "معرفی محصول",
-        specsTitle: "مشخصات فنی",
-        reviewsTitle: "دیدگاه‌ها",
         showReviews: true,
         collapseDescription: true,
       },

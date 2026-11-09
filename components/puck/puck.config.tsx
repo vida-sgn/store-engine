@@ -465,9 +465,6 @@ export const puckConfig: Config<Props> = {
     ProductDetailsTabs: {
       label: "توضیحات، مشخصات و دیدگاه‌ها",
       fields: {
-        descriptionTitle: { type: "text", label: "عنوان بخش توضیحات" },
-        specsTitle: { type: "text", label: "عنوان بخش مشخصات" },
-        reviewsTitle: { type: "text", label: "عنوان بخش دیدگاه‌ها" },
         showReviews: booleanField("بخش دیدگاه‌ها"),
         collapseDescription: {
           type: "radio",
@@ -479,9 +476,6 @@ export const puckConfig: Config<Props> = {
         },
       },
       defaultProps: {
-        descriptionTitle: "معرفی محصول",
-        specsTitle: "مشخصات فنی",
-        reviewsTitle: "دیدگاه‌ها",
         showReviews: true,
         collapseDescription: true,
       },
