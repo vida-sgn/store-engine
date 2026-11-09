@@ -36,6 +36,7 @@ import { Heading } from "./blocks/Heading";
 import { Button } from "./blocks/Button";
 import { Divider } from "./blocks/Divider";
 import { Spacer } from "./blocks/Spacer";
+import { Image } from "./blocks/Image";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -48,6 +49,7 @@ import type { HeadingProps } from "./blocks/Heading";
 import type { ButtonProps } from "./blocks/Button";
 import type { DividerProps } from "./blocks/Divider";
 import type { SpacerProps } from "./blocks/Spacer";
+import type { ImageProps } from "./blocks/Image";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -96,6 +98,7 @@ type Props = {
   Button: ButtonProps;
   Divider: DividerProps;
   Spacer: SpacerProps;
+  Image: ImageProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -145,7 +148,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "Divider", "Spacer", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "Divider", "Spacer", "Image", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -688,6 +691,70 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: { height: 32 },
       render: Spacer,
+    },
+    Image: {
+      label: "تصویر",
+      fields: {
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "چپ", value: "end" },
+          ],
+        },
+        width: {
+          type: "select",
+          label: "عرض",
+          options: [
+            { label: "۲۵٪", value: 25 },
+            { label: "۵۰٪", value: 50 },
+            { label: "۷۵٪", value: 75 },
+            { label: "۱۰۰٪", value: 100 },
+          ],
+        },
+        radius: {
+          type: "select",
+          label: "گردی گوشه‌ها",
+          options: [
+            { label: "بدون گردی", value: "none" },
+            { label: "کم", value: "sm" },
+            { label: "متوسط", value: "md" },
+            { label: "زیاد", value: "lg" },
+            { label: "دایره", value: "full" },
+          ],
+        },
+        objectFit: {
+          type: "select",
+          label: "نحوه قرارگیری عکس",
+          options: [
+            { label: "پرکردن کادر (Cover)", value: "cover" },
+            { label: "کامل داخل کادر (Contain)", value: "contain" },
+            { label: "کشیده (Fill)", value: "fill" },
+          ],
+        },
+        height: {
+          type: "select",
+          label: "ارتفاع",
+          options: [
+            { label: "خودکار", value: "auto" },
+            { label: "۲۰۰ پیکسل", value: 200 },
+            { label: "۳۲۰ پیکسل", value: 320 },
+            { label: "۴۸۰ پیکسل", value: 480 },
+          ],
+        },
+        showCaption: booleanField("زیرنویس"),
+      },
+      defaultProps: {
+        align: "center",
+        width: 100,
+        radius: "md",
+        objectFit: "cover",
+        height: "auto",
+        showCaption: false,
+      },
+      render: Image,
     },
     RichText: {
       label: "متن آزاد",
