@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Palette, RotateCcw, Sparkles } from "lucide-react";
-import type { ThemeId } from "@/lib/themes";
+import { themeList, type ThemeId } from "@/lib/themes";
 
 export function ActivateTheme({
   shopId,
@@ -133,6 +133,50 @@ export function ThemeColorCustomizer({
           <p className="text-xs text-slate-500">
             رنگ دکمه‌ها، لینک‌ها و نوار بالای تمِ فعال را متناسب با هویت بصری برند خودتان تنظیم کنید.
           </p>
+        </div>
+      </div>
+
+      {/*
+        ست‌های آماده رنگ: هر ست رنگ‌های brand/brandInk همان تم را در دو ورودی می‌گذارد.
+        تم فعال، چیدمان صفحه و ذخیره‌سازی هیچ‌کدام تغییر نمی‌کنند؛ ذخیره با دکمه «ذخیره رنگ‌ها» است.
+      */}
+      <div className="w-full">
+        <p className="mb-2 text-xs font-medium text-slate-500">ست‌های آماده رنگ</p>
+        <div className="flex flex-wrap gap-2">
+          {themeList.map((theme) => {
+            const isMatchingSet =
+              theme.brand.toLowerCase() === brand.toLowerCase() &&
+              theme.brandInk.toLowerCase() === brandInk.toLowerCase();
+            return (
+              <button
+                key={theme.id}
+                type="button"
+                onClick={() => {
+                  setBrand(theme.brand);
+                  setBrandInk(theme.brandInk);
+                }}
+                aria-pressed={isMatchingSet}
+                title={`${theme.name} — ${theme.brand} / ${theme.brandInk}`}
+                className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition ${
+                  isMatchingSet
+                    ? "border-indigo-500 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-300"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
+                }`}
+              >
+                <span className="flex items-center gap-1">
+                  <span
+                    className="size-4 rounded-full border border-black/10"
+                    style={{ background: theme.brand }}
+                  />
+                  <span
+                    className="size-4 rounded-full border border-black/10"
+                    style={{ background: theme.brandInk }}
+                  />
+                </span>
+                {theme.name}
+              </button>
+            );
+          })}
         </div>
       </div>
 
