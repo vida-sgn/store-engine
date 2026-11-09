@@ -4,22 +4,17 @@ import React from "react";
 import Link from "next/link";
 
 export interface HeroProps {
-  title: string;
-  subtitle: string;
-  buttonText: string;
-  buttonLink: string;
-  imageUrl: string;
-  align: "center" | "start";
+  align?: "center" | "start";
 }
 
-export const Hero = ({
-  title,
-  subtitle,
-  buttonText,
-  buttonLink,
-  imageUrl,
-  align,
-}: HeroProps) => {
+export const Hero = ({ align = "center" }: HeroProps) => {
+  // TODO(backend): محتوای واقعی بنر بعداً از پنل مدیریت و API خوانده می‌شود
+  const TITLE = "فروشگاه آنلاین نسل جدید";
+  const SUBTITLE = "طراحی شده با معماری Server-Driven UI و سرعت بارگذاری فوق‌العاده";
+  const BUTTON_TEXT = "شروع خرید";
+  const BUTTON_LINK = "#products";
+  const IMAGE_URL = "";
+
   const isStart = align === "start";
 
   return (
@@ -27,10 +22,10 @@ export const Hero = ({
       dir="rtl"
       className={`relative my-6 overflow-hidden rounded-3xl bg-brand-ink text-white`}
     >
-      {imageUrl ? (
+      {IMAGE_URL ? (
         <>
           <img
-            src={imageUrl}
+            src={IMAGE_URL}
             alt=""
             className="absolute inset-0 h-full w-full object-cover opacity-40"
           />
@@ -43,17 +38,17 @@ export const Hero = ({
         }`}
       >
         <h1 className="max-w-2xl text-3xl font-extrabold leading-snug sm:text-5xl">
-          {title}
+          {TITLE}
         </h1>
         <p className="max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-          {subtitle}
+          {SUBTITLE}
         </p>
-        {buttonText ? (
+        {BUTTON_TEXT ? (
           <Link
-            href={buttonLink || "#"}
+            href={BUTTON_LINK || "#"}
             className="mt-2 rounded-xl bg-brand px-8 py-3 font-semibold transition hover:brightness-110"
           >
-            {buttonText}
+            {BUTTON_TEXT}
           </Link>
         ) : null}
       </div>

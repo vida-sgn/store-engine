@@ -776,11 +776,6 @@ export const puckConfig: Config<Props> = {
     Hero: {
       label: "بنر اصلی (Hero)",
       fields: {
-        title: { type: "text", label: "عنوان اصلی" },
-        subtitle: { type: "textarea", label: "توضیحات زیر عنوان" },
-        buttonText: { type: "text", label: "متن دکمه" },
-        buttonLink: { type: "text", label: "لینک دکمه" },
-        imageUrl: { type: "text", label: "آدرس تصویر پس‌زمینه (اختیاری)" },
         align: {
           type: "select",
           label: "چینش متن",
@@ -790,14 +785,7 @@ export const puckConfig: Config<Props> = {
           ],
         },
       },
-      defaultProps: {
-        title: "فروشگاه آنلاین نسل جدید",
-        subtitle: "طراحی شده با معماری Server-Driven UI و سرعت بارگذاری فوق‌العاده",
-        buttonText: "شروع خرید",
-        buttonLink: "#products",
-        imageUrl: "",
-        align: "center",
-      },
+      defaultProps: { align: "center" },
       render: Hero,
     },
     Features: {
