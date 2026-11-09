@@ -65,6 +65,16 @@ const weightClass: Record<DividerWeight, string> = {
   thick: "border-t-4",
 };
 
+/** «دوخطی» تا وقتی عرض ≥ ۳ پیکسل نباشد دو خط نمی‌کشد؛ پس برای double حداقل ۳ پیکسل می‌دهیم */
+const doubleWeightClass: Record<DividerWeight, string> = {
+  thin: "border-t-[3px]",
+  medium: "border-t-[3px]",
+  thick: "border-t-4",
+};
+
+const borderWidthClass = (style: DividerStyle, weight: DividerWeight) =>
+  style === "double" ? doubleWeightClass[weight] : weightClass[weight];
+
 const widthClass: Record<DividerWidth, string> = {
   25: "w-1/4",
   50: "w-1/2",
@@ -124,7 +134,7 @@ export const Divider = ({
   const Icon = icon === "none" ? null : ICONS[icon];
   const lineClass = cn(
     "flex-1 border-current",
-    weightClass[weight],
+    borderWidthClass(style, weight),
     styleClass[style],
     toneText(tone)
   );
