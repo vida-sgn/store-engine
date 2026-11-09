@@ -37,6 +37,7 @@ import { Button } from "./blocks/Button";
 import { Divider } from "./blocks/Divider";
 import { Spacer } from "./blocks/Spacer";
 import { Image } from "./blocks/Image";
+import { TextEditor } from "./blocks/TextEditor";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -50,6 +51,7 @@ import type { ButtonProps } from "./blocks/Button";
 import type { DividerProps } from "./blocks/Divider";
 import type { SpacerProps } from "./blocks/Spacer";
 import type { ImageProps } from "./blocks/Image";
+import type { TextEditorProps } from "./blocks/TextEditor";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -99,6 +101,7 @@ type Props = {
   Divider: DividerProps;
   Spacer: SpacerProps;
   Image: ImageProps;
+  TextEditor: TextEditorProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -148,7 +151,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "Divider", "Spacer", "Image", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -755,6 +758,58 @@ export const puckConfig: Config<Props> = {
         showCaption: false,
       },
       render: Image,
+    },
+    TextEditor: {
+      label: "ویرایشگر متن",
+      fields: {
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "چپ", value: "end" },
+          ],
+        },
+        tone: { type: "select", label: "رنگ متن", options: toneOptions },
+        dropCap: booleanField("حرف اول بزرگ"),
+        dropCapStyle: {
+          type: "select",
+          label: "استایل حرف اول",
+          options: [
+            { label: "ساده", value: "simple" },
+            { label: "کادردار (Stacked)", value: "stacked" },
+            { label: "قاب‌دار (Framed)", value: "framed" },
+          ],
+        },
+        columns: {
+          type: "select",
+          label: "ستون‌ها",
+          options: [
+            { label: "یک ستون", value: 1 },
+            { label: "دو ستون", value: 2 },
+            { label: "سه ستون", value: 3 },
+          ],
+        },
+        gap: {
+          type: "select",
+          label: "فاصله ستون‌ها",
+          options: [
+            { label: "کم", value: "sm" },
+            { label: "متوسط", value: "md" },
+            { label: "زیاد", value: "lg" },
+          ],
+        },
+      },
+      defaultProps: {
+        align: "start",
+        tone: "zinc",
+        dropCap: false,
+        dropCapStyle: "simple",
+        columns: 1,
+        gap: "md",
+      },
+      render: TextEditor,
     },
     RichText: {
       label: "متن آزاد",
