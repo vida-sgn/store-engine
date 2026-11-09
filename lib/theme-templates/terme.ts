@@ -1,7 +1,5 @@
 import type { Data } from "@measured/puck";
 
-const IMG = "/demo/terme";
-
 /** صفحه اصلی ترمه: ادیتوریال، عکس‌محور و کم‌حرف */
 const home: Data = {
   root: { props: { title: "ترمه | پوشاک" } },
@@ -10,13 +8,9 @@ const home: Data = {
       type: "SplitHero",
       props: {
         id: "SplitHero-main",
-        panels: [
-          { image: `${IMG}/hero-coat.jpg`, eyebrow: "کالکشن پاییز ۱۴۰۵", title: "گرمای بی‌صدا", ctaText: "خرید زنانه", link: "category/women", outline: false },
-          { image: `${IMG}/suit.jpg`, eyebrow: "دوخت دقیق", title: "خط‌های تمیز", ctaText: "خرید مردانه", link: "category/men", outline: true },
-        ],
       },
     },
-    { type: "Marquee", props: { id: "Marquee-main", text: "مجموعه پاییزه · بافت‌های دست‌دوز · پالتوهای پشمی · ارسال رایگان بالای ۳ میلیون" } },
+    { type: "Marquee", props: { id: "Marquee-main" } },
     {
       type: "ImageTiles",
       props: {
@@ -32,13 +26,6 @@ const home: Data = {
       type: "Lookbook",
       props: {
         id: "Lookbook-week",
-        image: `${IMG}/jacket.jpg`,
-        eyebrow: "لوک هفته",
-        title: "لایه‌لایه برای روزهای سرد",
-        text: "یک کت پشمی خوش‌دوخت، بافت نرم زیرش و کیفی که همه‌جا همراهت می‌آید. ترکیبی ساده که هیچ‌وقت از مد نمی‌افتد.",
-        productIds: "2,9",
-        ctaText: "خرید این استایل",
-        link: "category/coats",
       },
     },
     { type: "ProductGrid", props: { id: "ProductGrid-new", heading: "تازه‌ها", source: "newest", limit: 8, columns: 4 } },
