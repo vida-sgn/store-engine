@@ -18,13 +18,6 @@ const features = [
     href: `/store/${demoShop.slug}/home`,
     cta: "مشاهده ویتترین نمونه",
   },
-  {
-    emoji: "🌍",
-    title: "معماری مالتی‌تننت",
-    text: "هر فروشگاه با ساب‌دامین خودش سرو می‌شود؛ پروکسی درخواست را به ویتترین همان فروشگاه می‌برد.",
-    href: `/admin/${demoShop.id}/products`,
-    cta: "مدیریت محصولات",
-  },
 ];
 
 export default function Home() {
@@ -59,7 +52,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="grid w-full gap-5 sm:grid-cols-3">
+        <section className="grid w-full gap-5 sm:grid-cols-2">
           {features.map((feature) => (
             <article
               key={feature.title}
