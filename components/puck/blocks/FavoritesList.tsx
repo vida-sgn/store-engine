@@ -8,12 +8,15 @@ import { formatNumber } from "@/lib/catalog";
 import { useProductList } from "@/lib/list-store";
 
 export interface FavoritesListProps {
-  heading: string;
-  emptyText: string;
+  showHeading?: boolean;
 }
 
 /** کالاهایی که مشتری با دکمه قلب ذخیره کرده (در مرورگر خودش) */
-export const FavoritesList = ({ heading, emptyText }: FavoritesListProps) => {
+export const FavoritesList = ({ showHeading = true }: FavoritesListProps) => {
+  // TODO(backend): عنوان صفحه و متن فهرست خالی بعداً از پنل مدیریت و API خوانده می‌شوند
+  const HEADING = "علاقه‌مندی‌ها";
+  const EMPTY_TEXT = "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.";
+
   const { shopSlug, basePath, catalog } = useStore();
   const { getProduct } = catalog;
   const favorites = useProductList(shopSlug, "favorites");
@@ -21,11 +24,13 @@ export const FavoritesList = ({ heading, emptyText }: FavoritesListProps) => {
 
   return (
     <section dir="rtl" className="my-4 rounded-3xl bg-white p-4 md:p-6">
-      <h1 className="mb-4 flex items-center gap-2 text-lg font-black text-zinc-900">
-        <Heart className="size-5 fill-brand text-brand" />
-        {heading}
-        {products.length ? <span className="text-sm font-normal text-zinc-500">{formatNumber(products.length)} کالا</span> : null}
-      </h1>
+      {showHeading ? (
+        <h1 className="mb-4 flex items-center gap-2 text-lg font-black text-zinc-900">
+          <Heart className="size-5 fill-brand text-brand" />
+          {HEADING}
+          {products.length ? <span className="text-sm font-normal text-zinc-500">{formatNumber(products.length)} کالا</span> : null}
+        </h1>
+      ) : null}
       {products.length ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:gap-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.map((product) => (
@@ -45,7 +50,7 @@ export const FavoritesList = ({ heading, emptyText }: FavoritesListProps) => {
       ) : (
         <div className="flex flex-col items-center gap-3 py-14 text-center">
           <Heart className="size-14 text-zinc-200" />
-          <p className="text-sm text-zinc-500">{emptyText}</p>
+          <p className="text-sm text-zinc-500">{EMPTY_TEXT}</p>
           <Link href={basePath} className="mt-1 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">
             رفتن به فروشگاه
           </Link>

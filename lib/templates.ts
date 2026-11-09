@@ -198,8 +198,7 @@ const favoritesTemplate: Data = {
       type: "FavoritesList",
       props: {
         id: "FavoritesList-main",
-        heading: "علاقه‌مندی‌ها",
-        emptyText: "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.",
+        showHeading: true,
       },
     },
   ],

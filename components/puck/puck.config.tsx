@@ -187,10 +187,9 @@ export const puckConfig: Config<Props> = {
     FavoritesList: {
       label: "علاقه‌مندی‌های مشتری",
       fields: {
-        heading: { type: "text", label: "عنوان" },
-        emptyText: { type: "text", label: "متن فهرست خالی" },
+        showHeading: booleanField("عنوان صفحه"),
       },
-      defaultProps: { heading: "علاقه‌مندی‌ها", emptyText: "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید." },
+      defaultProps: { showHeading: true },
       render: FavoritesList,
     },
     ImageTiles: {
