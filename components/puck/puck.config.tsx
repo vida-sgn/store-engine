@@ -38,6 +38,7 @@ import { Divider } from "./blocks/Divider";
 import { Spacer } from "./blocks/Spacer";
 import { Image } from "./blocks/Image";
 import { TextEditor } from "./blocks/TextEditor";
+import { Icon } from "./blocks/Icon";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -52,6 +53,7 @@ import type { DividerProps } from "./blocks/Divider";
 import type { SpacerProps } from "./blocks/Spacer";
 import type { ImageProps } from "./blocks/Image";
 import type { TextEditorProps } from "./blocks/TextEditor";
+import type { IconProps } from "./blocks/Icon";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -102,6 +104,7 @@ type Props = {
   Spacer: SpacerProps;
   Image: ImageProps;
   TextEditor: TextEditorProps;
+  Icon: IconProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -151,7 +154,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -810,6 +813,85 @@ export const puckConfig: Config<Props> = {
         gap: "md",
       },
       render: TextEditor,
+    },
+    Icon: {
+      label: "آیکون",
+      fields: {
+        icon: {
+          type: "select",
+          label: "آیکون",
+          options: [
+            { label: "ستاره", value: "star" },
+            { label: "قلب", value: "heart" },
+            { label: "تیک", value: "check" },
+            { label: "تلفن", value: "phone" },
+            { label: "سبد خرید", value: "shopping-cart" },
+            { label: "جستجو", value: "search" },
+            { label: "فلش چپ", value: "arrow-left" },
+            { label: "فلش راست", value: "arrow-right" },
+            { label: "دانلود", value: "download" },
+            { label: "لینک خارجی", value: "external-link" },
+          ],
+        },
+        view: {
+          type: "radio",
+          label: "نمایش",
+          options: [
+            { label: "پیش‌فرض", value: "default" },
+            { label: "پشته‌شده (Stacked)", value: "stacked" },
+            { label: "قاب‌دار (Framed)", value: "framed" },
+          ],
+        },
+        shape: {
+          type: "select",
+          label: "شکل کادر",
+          options: [
+            { label: "دایره", value: "circle" },
+            { label: "مربع", value: "square" },
+          ],
+        },
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "چپ", value: "end" },
+          ],
+        },
+        tone: { type: "select", label: "رنگ", options: toneOptions },
+        size: {
+          type: "select",
+          label: "اندازه",
+          options: [
+            { label: "XS", value: "xs" },
+            { label: "S", value: "sm" },
+            { label: "M", value: "md" },
+            { label: "L", value: "lg" },
+            { label: "XL", value: "xl" },
+          ],
+        },
+        rotate: {
+          type: "select",
+          label: "چرخش",
+          options: [
+            { label: "۰ درجه", value: 0 },
+            { label: "۴۵ درجه", value: 45 },
+            { label: "۹۰ درجه", value: 90 },
+            { label: "۱۸۰ درجه", value: 180 },
+          ],
+        },
+      },
+      defaultProps: {
+        icon: "star",
+        view: "default",
+        shape: "circle",
+        align: "center",
+        tone: "zinc",
+        size: "md",
+        rotate: 0,
+      },
+      render: Icon,
     },
     RichText: {
       label: "متن آزاد",
