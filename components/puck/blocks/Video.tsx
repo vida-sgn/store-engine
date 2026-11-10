@@ -1,0 +1,73 @@
+"use client";
+
+import { cn } from "@/lib/utils";
+
+export type VideoAspect = "16:9" | "4:3" | "1:1" | "9:16";
+export type VideoAlign = "start" | "center" | "end";
+
+export interface VideoProps {
+  /** نسبت ابعاد کادر ویدیو */
+  aspect?: VideoAspect;
+  autoplay?: boolean;
+  muted?: boolean;
+  loop?: boolean;
+  /** نمایش کنترل‌های پلیر یوتیوب */
+  showControls?: boolean;
+  align?: VideoAlign;
+}
+
+const alignClass: Record<VideoAlign, string> = {
+  start: "justify-start",
+  center: "justify-center",
+  end: "justify-end",
+};
+
+/** کلاس‌های literal تا Tailwind تولیدشان کند؛ رشته‌سازی در زمان اجرا کار نمی‌کند */
+const aspectClass: Record<VideoAspect, string> = {
+  "16:9": "aspect-video",
+  "4:3": "aspect-[4/3]",
+  "1:1": "aspect-square",
+  "9:16": "aspect-[9/16]",
+};
+
+/**
+ * ویدیو؛ معادل «Video» المنتور.
+ * آدرس ویدیو داده است و در بیلدر فقط ظاهرش (نسبت ابعاد، چینش) و رفتار پخش (پخش خودکار،
+ * بی‌صدا، تکرار، کنترل‌ها) تنظیم می‌شود.
+ */
+export const Video = ({
+  aspect = "16:9",
+  autoplay = false,
+  muted = false,
+  loop = false,
+  showControls = true,
+  align = "center",
+}: VideoProps) => {
+  // TODO(backend): شناسه/آدرس واقعی ویدیو بعداً از پنل مدیریت و API خوانده می‌شود
+  const VIDEO_ID = "aqz-KE-bpKQ";
+
+  const params = new URLSearchParams({
+    autoplay: autoplay ? "1" : "0",
+    mute: muted ? "1" : "0",
+    loop: loop ? "1" : "0",
+    controls: showControls ? "1" : "0",
+  });
+  // یوتیوب برای تکرارِ یک ویدیوی تنها به پارامتر playlist هم نیاز دارد
+  if (loop) params.set("playlist", VIDEO_ID);
+
+  const src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?${params.toString()}`;
+
+  return (
+    <section dir="rtl" className={cn("my-4 flex", alignClass[align])}>
+      <div className={cn("w-full overflow-hidden rounded-lg bg-zinc-950", aspectClass[aspect])}>
+        <iframe
+          src={src}
+          title="ویدیو"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="size-full border-0"
+        />
+      </div>
+    </section>
+  );
+};

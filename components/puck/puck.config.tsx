@@ -39,6 +39,7 @@ import { Spacer } from "./blocks/Spacer";
 import { Image } from "./blocks/Image";
 import { TextEditor } from "./blocks/TextEditor";
 import { Icon } from "./blocks/Icon";
+import { Video } from "./blocks/Video";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -54,6 +55,7 @@ import type { SpacerProps } from "./blocks/Spacer";
 import type { ImageProps } from "./blocks/Image";
 import type { TextEditorProps } from "./blocks/TextEditor";
 import type { IconProps } from "./blocks/Icon";
+import type { VideoProps } from "./blocks/Video";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -105,6 +107,7 @@ type Props = {
   Image: ImageProps;
   TextEditor: TextEditorProps;
   Icon: IconProps;
+  Video: VideoProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -154,7 +157,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "Video", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -892,6 +895,43 @@ export const puckConfig: Config<Props> = {
         rotate: 0,
       },
       render: Icon,
+    },
+    Video: {
+      label: "ویدیو",
+      fields: {
+        aspect: {
+          type: "select",
+          label: "نسبت ابعاد",
+          options: [
+            { label: "۱۶:۹ (افقی)", value: "16:9" },
+            { label: "۴:۳", value: "4:3" },
+            { label: "۱:۱ (مربع)", value: "1:1" },
+            { label: "۹:۱۶ (عمودی)", value: "9:16" },
+          ],
+        },
+        autoplay: booleanField("پخش خودکار"),
+        muted: booleanField("بی‌صدا"),
+        loop: booleanField("تکرار"),
+        showControls: booleanField("کنترل‌های پلیر"),
+        align: {
+          type: "radio",
+          label: "چینش",
+          options: [
+            { label: "راست", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "چپ", value: "end" },
+          ],
+        },
+      },
+      defaultProps: {
+        aspect: "16:9",
+        autoplay: false,
+        muted: false,
+        loop: false,
+        showControls: true,
+        align: "center",
+      },
+      render: Video,
     },
     RichText: {
       label: "متن آزاد",
