@@ -38,16 +38,16 @@ export const BentoHero = ({
   const TILES = [
     {
       image: "/demo/pixel/headphones2.jpg",
-      eyebrow: "تازه رسید",
-      title: "سکوت، وقتی خودت بخواهی",
-      text: "هدفون بی‌سیم با حذف نویز فعال، حالت شفافیت صدا و شارژ Type-C؛ همراه گارانتی ۱۸ ماهه.",
-      ctaText: "مشاهده و خرید",
+      eyebrow: "تازه‌ترین‌ها",
+      title: "سکوت، به انتخاب خودت",
+      text: "هدفون بی‌سیم با حذف نویز فعال، حالت شفافیت صدا و شارژ Type-C؛ با گارانتی ۱۸ ماهه شرکتی.",
+      ctaText: "دیدن و خرید",
       link: "product/2",
     },
-    { image: "/demo/pixel/phone.jpg", eyebrow: "5G", title: "موبایل", text: "", ctaText: "دیدن مدل‌ها", link: "category/phones" },
-    { image: "/demo/pixel/watch.jpg", eyebrow: "سلامتی", title: "ساعت هوشمند", text: "", ctaText: "دیدن مدل‌ها", link: "category/wearables" },
-    { image: "/demo/pixel/controller.jpg", eyebrow: "گیمینگ", title: "دسته و لوازم بازی", text: "", ctaText: "دیدن مدل‌ها", link: "category/gaming" },
-    { image: "/demo/pixel/laptop.jpg", eyebrow: "کار و تحصیل", title: "لپ‌تاپ", text: "", ctaText: "دیدن مدل‌ها", link: "category/laptops" },
+    { image: "/demo/pixel/phone.jpg", eyebrow: "5G", title: "گوشی هوشمند", text: "", ctaText: "همه مدل‌ها", link: "category/phones" },
+    { image: "/demo/pixel/watch.jpg", eyebrow: "سلامت روزانه", title: "ساعت هوشمند", text: "", ctaText: "همه مدل‌ها", link: "category/wearables" },
+    { image: "/demo/pixel/controller.jpg", eyebrow: "گیمینگ", title: "دسته و لوازم بازی", text: "", ctaText: "همه مدل‌ها", link: "category/gaming" },
+    { image: "/demo/pixel/laptop.jpg", eyebrow: "کار و تحصیل", title: "لپ‌تاپ و تبلت", text: "", ctaText: "همه مدل‌ها", link: "category/laptops" },
   ];
 
   const { basePath } = useStore();
@@ -68,7 +68,7 @@ export const BentoHero = ({
             i === 0 && mainSide === "end" && "md:col-start-3"
           )}
         >
-          <img src={t.image} alt="" className="absolute inset-0 size-full object-cover opacity-80 transition duration-700 group-hover:scale-105" />
+          <img src={t.image} alt="" className="absolute inset-0 size-full object-cover object-center opacity-80 transition duration-700 group-hover:scale-105" />
           <span className="absolute inset-0 bg-gradient-to-t from-[#0b0f17] via-[#0b0f17]/40 to-transparent" />
           <span className="relative flex flex-col gap-1.5">
             {t.eyebrow ? <span className="text-xs font-bold text-brand-ink">{t.eyebrow}</span> : null}
@@ -128,7 +128,7 @@ export const DealsRail = ({
   showBadge = true,
 }: DealsRailProps) => {
   // TODO(backend): عنوان واقعی این ریل بعداً از پنل مدیریت و API خوانده می‌شود
-  const HEADING = "پیشنهادهای امروز";
+  const HEADING = "پیشنهادهای ویژه امروز";
 
   const { basePath, catalog } = useStore();
   const left = useSecondsToMidnight();
@@ -168,7 +168,7 @@ export const DealsRail = ({
           <ProductCard key={p.id} product={p} className={dealsCardWidth[columns]} />
         ))}
         <Link href={`${basePath}/category/all?sort=discount`} className="grid w-36 shrink-0 place-items-center rounded-2xl text-sm font-bold text-brand-ink ring-1 ring-white/10">
-          همه پیشنهادها
+          همه تخفیف‌ها
         </Link>
       </div>
     </section>
@@ -195,10 +195,10 @@ export const FeatureBanner = ({
 }: FeatureBannerProps) => {
   // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/pixel/watch.jpg";
-  const EYEBROW = "معرفی ویژه";
-  const TITLE = "ساعت هوشمند ورزشی؛ مربی روی مچ دست";
-  const POINTS = "ضربان‌سنج دائمی\nردیابی خواب\nمقاوم در برابر آب\nگارانتی ۱۸ ماهه";
-  const CTA_TEXT = "مشاهده و خرید";
+  const EYEBROW = "معرفی این هفته";
+  const TITLE = "ساعت هوشمند ورزشی؛ مربی روی مچ شما";
+  const POINTS = "ضربان‌سنج همیشگی\nردیابی دقیق خواب\nمقاوم در برابر آب\nگارانتی ۱۸ ماهه";
+  const CTA_TEXT = "دیدن و خرید";
   const LINK = "product/5";
 
   const { basePath } = useStore();
@@ -233,7 +233,7 @@ export const FeatureBanner = ({
       <img
         src={IMAGE}
         alt=""
-        className={cn("h-full min-h-72 w-full object-cover max-md:order-first", imageSide === "start" && "md:order-first")}
+        className={cn("h-full min-h-72 w-full object-cover object-center max-md:order-first", imageSide === "start" && "md:order-first")}
       />
     </section>
   );
@@ -263,11 +263,11 @@ export const ArticleCards = ({
   radius = "md",
 }: ArticleCardsProps) => {
   // TODO(backend): عنوان و مقاله‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
-  const HEADING = "راهنمای خرید";
+  const HEADING = "راهنمای خرید و انتخاب";
   const ITEMS = [
-    { image: "/demo/pixel/earbuds.jpg", tag: "صدا", title: "هندزفری بی‌سیم بخریم یا هدفون روگوشی؟", link: "category/audio" },
-    { image: "/demo/pixel/powerbank.jpg", tag: "شارژ", title: "ظرفیت پاوربانک را چطور انتخاب کنیم؟", link: "category/power" },
-    { image: "/demo/pixel/phone-hand.jpg", tag: "موبایل", title: "۵ نکته مهم پیش از خرید گوشی پرچم‌دار", link: "category/phones" },
+    { image: "/demo/pixel/earbuds.jpg", tag: "صدا", title: "هندزفری بخریم یا هدفون روگوشی؟", link: "category/audio" },
+    { image: "/demo/pixel/powerbank.jpg", tag: "شارژ", title: "چه ظرفیتی از پاوربانک برایتان کافی است؟", link: "category/power" },
+    { image: "/demo/pixel/phone-hand.jpg", tag: "موبایل", title: "پنج نکته مهم پیش از خرید گوشی پرچم‌دار", link: "category/phones" },
   ];
 
   const { basePath } = useStore();
@@ -289,7 +289,7 @@ export const ArticleCards = ({
             href={resolveHref(basePath, a.link)}
             className={cn("group flex flex-col overflow-hidden bg-surface text-slate-100 ring-1 ring-white/10", radiusClass[radius])}
           >
-            <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-105" />
+            <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover object-center transition duration-500 group-hover:scale-105" />
             <span className="flex flex-col gap-1.5 p-4">
               {showTag && a.tag ? <span className="text-xs text-brand-ink">{a.tag}</span> : null}
               <span className="leading-7 font-bold">{a.title}</span>

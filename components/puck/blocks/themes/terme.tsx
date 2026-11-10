@@ -37,8 +37,8 @@ export const SplitHero = ({
 }: SplitHeroProps) => {
   // TODO(backend): پنل‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
   const PANELS = [
-    { image: "/demo/terme/hero-coat.jpg", eyebrow: "کالکشن پاییز ۱۴۰۵", title: "گرمای بی‌صدا", ctaText: "خرید زنانه", link: "category/women", outline: false },
-    { image: "/demo/terme/suit.jpg", eyebrow: "دوخت دقیق", title: "خط‌های تمیز", ctaText: "خرید مردانه", link: "category/men", outline: true },
+    { image: "/demo/terme/hero-coat.jpg", eyebrow: "کالکشن پاییز و زمستان", title: "گرمای نجیب", ctaText: "خرید کالکشن زنانه", link: "category/women", outline: false },
+    { image: "/demo/terme/suit.jpg", eyebrow: "دوخت سفارشی", title: "خطِ تمیز", ctaText: "خرید کالکشن مردانه", link: "category/men", outline: true },
   ];
 
   const { basePath } = useStore();
@@ -58,7 +58,7 @@ export const SplitHero = ({
           href={resolveHref(basePath, p.link)}
           className={cn("group relative flex flex-col justify-end overflow-hidden text-white", splitHeroHeight[height])}
         >
-          <img src={p.image} alt="" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.02]" />
+          <img src={p.image} alt="" className="absolute inset-0 size-full object-cover object-center transition duration-700 group-hover:scale-[1.02]" />
           <div
             className={cn(
               "relative flex flex-col gap-3 bg-gradient-to-t from-black/60 to-transparent p-6 pt-24 md:p-12",
@@ -120,7 +120,7 @@ export const Marquee = ({
   separator = "dot",
 }: MarqueeProps) => {
   // TODO(backend): متن واقعی این نوار بعداً از پنل مدیریت و API خوانده می‌شود
-  const TEXT = "مجموعه پاییزه · بافت‌های دست‌دوز · پالتوهای پشمی · ارسال رایگان بالای ۳ میلیون";
+  const TEXT = "کالکشن پاییزه · بافت دست‌دوز · پالتوی پشمی · ارسال رایگان بالای سه میلیون";
   const phrases = TEXT.split("·").map((part) => part.trim()).filter(Boolean);
   const line = phrases.join(` ${marqueeSeparator[separator]} `);
 
@@ -170,12 +170,12 @@ export const Lookbook = ({
 }: LookbookProps) => {
   // TODO(backend): محتوای واقعی لوک هفته بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/terme/jacket.jpg";
-  const EYEBROW = "لوک هفته";
-  const TITLE = "لایه‌لایه برای روزهای سرد";
-  const TEXT = "یک کت پشمی خوش‌دوخت، بافت نرم زیرش و کیفی که همه‌جا همراهت می‌آید. ترکیبی ساده که هیچ‌وقت از مد نمی‌افتد.";
+  const EYEBROW = "لوک برگزیده هفته";
+  const TITLE = "لایه‌لایه، برای سردترین روزها";
+  const TEXT = "کت پشمی خوش‌دوخت، بافت نرم زیرش و کیفی که همه‌جا همراهت است؛ ترکیبی ساده که هر سال دوباره مد می‌شود.";
   /** شناسه کالاهای این استایل، با ویرگول */
   const PRODUCT_IDS = "2,9";
-  const CTA_TEXT = "خرید این استایل";
+  const CTA_TEXT = "همین استایل را بخرید";
   const LINK = "category/coats";
 
   const { basePath, catalog } = useStore();
@@ -189,7 +189,7 @@ export const Lookbook = ({
       dir="rtl"
       className={cn("my-16 flex flex-col gap-8 md:items-stretch", lookbookRow[imageSide], toneBgClass(background))}
     >
-      <img src={IMAGE} alt="" className="min-h-[360px] w-full object-cover md:w-3/5" />
+      <img src={IMAGE} alt="" className="min-h-[360px] w-full object-cover object-center ring-1 ring-black/5 md:w-3/5" />
       <div className="flex flex-col justify-center gap-5 md:flex-1">
         <span className="text-xs font-bold tracking-wider text-brand-ink">{EYEBROW}</span>
         <h2 className="font-display text-4xl leading-snug font-bold md:text-5xl">{TITLE}</h2>
@@ -198,7 +198,7 @@ export const Lookbook = ({
           <div className={cn("grid gap-3", lookbookColumns[columns])}>
             {products.slice(0, columns).map((p) => (
               <Link key={p.id} href={`${basePath}/product/${p.id}`} className="flex flex-col gap-2">
-                <img src={p.image} alt={p.title} className="aspect-square w-full object-cover" />
+                <img src={p.image} alt={p.title} className="aspect-square w-full object-cover object-center" />
                 <span className="text-[13px]">{p.title}</span>
                 {showPrice ? <strong className="text-[13px]">{formatNumber(p.price)} تومان</strong> : null}
               </Link>

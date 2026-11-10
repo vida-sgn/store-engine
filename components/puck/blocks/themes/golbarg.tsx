@@ -37,12 +37,12 @@ export const ArchHero = ({
 }: ArchHeroProps) => {
   // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/golbarg/model.jpg";
-  const EYEBROW = "روتین پاییزه";
-  const TITLE = "پوستی که نفس می‌کشد";
-  const TEXT = "سرم‌های آبرسان، کرم‌های غنی و ضدآفتاب‌های سبک برای روزهای سرد؛ با ۲ نمونه رایگان در هر سفارش.";
-  const CTA_TEXT = "خرید مراقبت پوست";
+  const EYEBROW = "روتین پاییزی";
+  const TITLE = "پوستِ آرام، درخششِ روزانه";
+  const TEXT = "سرم آبرسان، کرم غنی و ضدآفتاب سبک برای روزهای سرد؛ با دو نمونه رایگان در هر سفارش.";
+  const CTA_TEXT = "خرید مراقبت از پوست";
   const LINK = "category/skincare";
-  const SECONDARY_TEXT = "پرفروش‌ها";
+  const SECONDARY_TEXT = "پرفروش‌ترین‌ها";
   const SECONDARY_LINK = "category/all?sort=bestsellers";
 
   const { basePath } = useStore();
@@ -76,7 +76,7 @@ export const ArchHero = ({
         src={IMAGE}
         alt=""
         className={cn(
-          "mx-auto aspect-[4/5] w-full max-w-sm object-cover shadow-xl shadow-[#c2185b]/10",
+          "mx-auto aspect-[4/5] w-full max-w-sm object-cover object-center shadow-xl shadow-[#c2185b]/10 ring-1 ring-[#c2185b]/10",
           archFrame[frameShape],
           imageSide === "start" && "md:order-first"
         )}
@@ -109,13 +109,13 @@ export const SkinFinder = ({
   showHint = true,
 }: SkinFinderProps) => {
   // TODO(backend): عنوان، توضیح و گزینه‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
-  const HEADING = "پوستت چه نوعی است؟";
-  const TEXT = "نوع پوستت را انتخاب کن تا محصولاتی را ببینی که برای همان ساخته شده‌اند.";
+  const HEADING = "پوستت کدام نوع است؟";
+  const TEXT = "نوع پوستت را انتخاب کن تا فقط محصولاتی را ببینی که برای همان ساخته شده‌اند.";
   const OPTIONS = [
-    { label: "خشک", hint: "کشیدگی و پوسته‌پوسته شدن", query: "پوست خشک" },
-    { label: "حساس", hint: "قرمزی و سوزش", query: "بدون عطر" },
-    { label: "لک‌دار", hint: "رنگ ناهمگون", query: "ضدلک" },
-    { label: "همه پوست‌ها", hint: "مراقبت روزانه", query: "همه پوست‌ها" },
+    { label: "خشک", hint: "خشکی و کشیدگی پوست", query: "پوست خشک" },
+    { label: "حساس", hint: "قرمزی و سوزش زودگذر", query: "بدون عطر" },
+    { label: "لک‌دار", hint: "لک و رنگ ناهمگون", query: "ضدلک" },
+    { label: "همه پوست‌ها", hint: "مراقبت روزانه و ساده", query: "همه پوست‌ها" },
   ];
 
   const { basePath } = useStore();

@@ -36,64 +36,64 @@ const care: [string, string][] = [
 
 const products: Product[] = [
   {
-    id: 1, title: "پالتو پشمی کمربنددار", image: img("hero-coat"), images: [img("hero-coat"), img("coat2")],
+    id: 1, title: "پالتو پشمی کمربنددار ترمه", image: img("hero-coat"), images: [img("hero-coat"), img("coat2")],
     price: 12800000, compareAt: 15000000, stock: 6, categories: ["women", "coats"], salesRank: 1, isNew: true,
     colors: [colors.camel, colors.black, colors.cream], sizes: apparel, soldOutSizes: ["XL"],
     summary: "پالتو بلند با کمربند هم‌رنگ و یقه برگردان؛ مناسب روزهای سرد و ست با بافت و چکمه.",
     specs: [["جنس", "پشم و پلی‌استر"], ["آستر", "ساتن"], ["قد", "بلند، زیر زانو"], ["بستن", "دکمه و کمربند"], ...care],
   },
   {
-    id: 2, title: "بافت پشمی یقه‌گرد", image: img("knit2"), images: [img("knit2"), img("knit")],
+    id: 2, title: "بافت پشمی یقه‌گرد نویان", image: img("knit2"), images: [img("knit2"), img("knit")],
     price: 2450000, stock: 14, categories: ["women", "knit"], salesRank: 3, isNew: true,
     colors: [colors.brown, colors.cream, colors.gray], sizes: apparel,
     summary: "بافت نرم یقه‌گرد با بافت درشت؛ زیر پالتو یا به‌تنهایی.",
     specs: [["جنس", "پشم و اکریلیک"], ["فرم", "آزاد"], ...care],
   },
   {
-    id: 3, title: "بافت طوسی آستین‌بلند", image: img("knit"), price: 1980000, compareAt: 2400000, stock: 9,
+    id: 3, title: "بافت طوسی آستین‌بلند نویان", image: img("knit"), price: 1980000, compareAt: 2400000, stock: 9,
     categories: ["women", "knit"], colors: [colors.gray, colors.black], sizes: apparel, salesRank: 6,
     summary: "بافت سبک روزمره با آستین بلند و لبه کشباف.", specs: [["جنس", "نخ و اکریلیک"], ...care],
   },
   {
-    id: 4, title: "پیراهن کتان سفید", image: img("shirt"), price: 1350000, stock: 22, categories: ["men", "women", "knit"],
+    id: 4, title: "پیراهن کتان سفید آرماند", image: img("shirt"), price: 1350000, stock: 22, categories: ["men", "women", "knit"],
     colors: [colors.white, colors.navy], sizes: apparel, salesRank: 4,
     summary: "پیراهن کتان دکمه‌دار با یقه کلاسیک؛ برای محیط کار و بیرون.", specs: [["جنس", "کتان"], ["یقه", "کلاسیک"], ...care],
   },
   {
-    id: 5, title: "کت تک مردانه", image: img("suit2"), images: [img("suit2"), img("suit")], price: 7900000, stock: 5,
+    id: 5, title: "کت تک فاستونی بی‌سوت", image: img("suit2"), images: [img("suit2"), img("suit")], price: 7900000, stock: 5,
     categories: ["men", "coats"], colors: [colors.black, colors.navy], sizes: ["۴۶", "۴۸", "۵۰", "۵۲", "۵۴"], isNew: true,
     summary: "کت تک جذب با دو دکمه؛ ست با شلوار پارچه‌ای یا جین.", specs: [["جنس", "فاستونی"], ["فرم", "جذب"], ...care],
   },
   {
-    id: 6, title: "کت‌وشلوار سرمه‌ای", image: img("suit"), images: [img("suit"), img("suit2")], price: 14500000, stock: 4,
+    id: 6, title: "کت‌وشلوار سرمه‌ای بی‌سوت", image: img("suit"), images: [img("suit"), img("suit2")], price: 14500000, stock: 4,
     categories: ["men", "coats"], colors: [colors.navy], sizes: ["۴۶", "۴۸", "۵۰", "۵۲", "۵۴"], salesRank: 2,
     summary: "کت‌وشلوار رسمی با برش امروزی؛ مناسب مراسم و جلسات کاری.", specs: [["جنس", "فاستونی"], ["آستر", "ویسکوز"], ...care],
   },
   {
-    id: 7, title: "کیف دوشی چرم طبیعی", image: img("bag2"), price: 4200000, stock: 7, categories: ["bags", "accessories"],
+    id: 7, title: "کیف دوشی چرم طبیعی چرمینه", image: img("bag2"), price: 4200000, stock: 7, categories: ["bags", "accessories"],
     colors: [colors.brown], sizes: ["تک‌سایز"], salesRank: 5,
     summary: "کیف دوشی جادار با چرم طبیعی و بند قابل تنظیم.", specs: [["جنس", "چرم طبیعی گاوی"], ["آستر", "پارچه کتان"]],
   },
   {
-    id: 8, title: "کیف ساچل طوسی", image: img("bag"), price: 3600000, compareAt: 4100000, stock: 3, categories: ["bags", "accessories"],
+    id: 8, title: "کیف ساچل طوسی چرمینه", image: img("bag"), price: 3600000, compareAt: 4100000, stock: 3, categories: ["bags", "accessories"],
     colors: [colors.gray], sizes: ["تک‌سایز"], summary: "کیف ساچل با سگک‌های طلایی و دسته کوتاه.", specs: [["جنس", "چرم مصنوعی"]],
   },
   {
-    id: 9, title: "لوفر چرم قهوه‌ای", image: img("loafers"), price: 3900000, stock: 10, categories: ["shoes"],
+    id: 9, title: "لوفر چرم طبیعی پایا", image: img("loafers"), price: 3900000, stock: 10, categories: ["shoes"],
     colors: [colors.brown, colors.black], sizes: shoes, soldOutSizes: ["۴۴"], salesRank: 7,
     summary: "لوفر راحت با زیره نرم؛ برای استایل‌های نیمه‌رسمی.", specs: [["رویه", "چرم طبیعی"], ["زیره", "لاستیک"]],
   },
   {
-    id: 10, title: "کفش بنددار چرم", image: img("shoes"), price: 4300000, stock: 8, categories: ["shoes", "men"],
+    id: 10, title: "کفش بنددار چرم پایا", image: img("shoes"), price: 4300000, stock: 8, categories: ["shoes", "men"],
     colors: [colors.brown], sizes: shoes, summary: "کفش کلاسیک بنددار با رویه چرم براق.", specs: [["رویه", "چرم طبیعی"], ["زیره", "چرم"]],
   },
   {
-    id: 11, title: "ساعت مچی بند چرم", image: img("watch"), price: 2750000, stock: 12, categories: ["accessories"],
+    id: 11, title: "ساعت مچی بند چرم زمان", image: img("watch"), price: 2750000, stock: 12, categories: ["accessories"],
     colors: [colors.brown], sizes: ["تک‌سایز"], summary: "ساعت عقربه‌ای با صفحه نقره‌ای و بند چرم قهوه‌ای.",
     specs: [["بند", "چرم"], ["صفحه", "عقربه‌ای"]],
   },
   {
-    id: 12, title: "کت چرم کوتاه", image: img("jacket"), price: 9600000, compareAt: 11200000, stock: 4, categories: ["women", "coats"],
+    id: 12, title: "کت چرم کوتاه ترمه", image: img("jacket"), price: 9600000, compareAt: 11200000, stock: 4, categories: ["women", "coats"],
     colors: [colors.black, colors.brown], sizes: apparel, summary: "کت چرم کوتاه با زیپ مورب؛ همراه همیشگی جین و بافت.",
     specs: [["جنس", "چرم مصنوعی"], ["آستر", "ساتن"]],
   },

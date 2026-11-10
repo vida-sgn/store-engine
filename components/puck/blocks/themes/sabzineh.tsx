@@ -34,15 +34,15 @@ export const PhotoHero = ({
 }: PhotoHeroProps) => {
   // TODO(backend): تصویر، برچسب، عنوان و متن راهنمای جستجو بعداً از پنل مدیریت و API خوانده می‌شوند
   const IMAGE = "/demo/sabzineh/veg-hero.jpg";
-  const BADGE = "زودترین ارسال: امروز ۱۸ تا ۲۰";
-  const TITLE = "تازه از میدان، تا در خانه";
-  const TEXT = "میوه و سبزی هر روز صبح انتخاب می‌شود؛ شما فقط بازه دوساعته ارسال را انتخاب کنید.";
-  const SEARCH_PLACEHOLDER = "مثلاً سیب، شیر، نان تست…";
+  const BADGE = "ارسال امروز، ۱۸ تا ۲۰";
+  const TITLE = "تازه از میدان تا خانه شما";
+  const TEXT = "میوه و سبزی هر روز صبح از میدان انتخاب می‌شود؛ شما فقط بازهٔ دوساعتهٔ ارسال را انتخاب کنید.";
+  const SEARCH_PLACEHOLDER = "مثلاً سیب، شیر یا نان تست…";
 
   const { basePath } = useStore();
   return (
     <section dir="rtl" className={cn("relative my-6 overflow-hidden rounded-[2rem] text-white", toneBgClass(background))}>
-      <img src={IMAGE} alt="" className="absolute inset-0 size-full object-cover" />
+      <img src={IMAGE} alt="" className="absolute inset-0 size-full object-cover object-center" />
       <span className="absolute inset-0 bg-gradient-to-l from-[#17301f]/90 via-[#17301f]/60 to-transparent" />
       <div
         className={cn(
@@ -108,10 +108,10 @@ export const BundleCard = ({
 }: BundleCardProps) => {
   // TODO(backend): تصویر، عنوان، متن و کالاهای این بسته بعداً از پنل مدیریت و API خوانده می‌شوند
   const IMAGE = "/demo/sabzineh/bread.jpg";
-  const TITLE = "بسته صبحانه";
-  const TEXT = "نان تست، پنیر، شیر و تخم‌مرغ؛ هر چه برای یک صبحانه کامل خانوادگی لازم دارید، با یک دکمه.";
+  const TITLE = "بستهٔ صبحانهٔ خانوادگی";
+  const TEXT = "نان تست، پنیر، شیر و تخم‌مرغ؛ هرچه برای یک صبحانهٔ کامل لازم دارید، با یک کلیک.";
   const PRODUCT_IDS = "5,6,3,4";
-  const CTA_TEXT = "افزودن همه به سبد";
+  const CTA_TEXT = "افزودن همه به سبد خرید";
 
   const { shopSlug, catalog } = useStore();
   const { lines, setQuantity } = useCart(shopSlug);
@@ -134,14 +134,14 @@ export const BundleCard = ({
         toneBgClass(background)
       )}
     >
-      {showImages ? <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover" /> : null}
+      {showImages ? <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover object-center" /> : null}
       <div className="flex flex-col gap-4 p-6 md:p-8">
         <h2 className="font-display text-4xl">{TITLE}</h2>
         {TEXT ? <p className="text-sm leading-7 text-[#3d5a44]">{TEXT}</p> : null}
         <ul className="flex flex-wrap gap-2">
           {products.map((p) => (
             <li key={p.id} className="flex items-center gap-2 rounded-full bg-white py-1 ps-1 pe-3 text-xs">
-              {showImages ? <img src={p.image} alt="" className="size-8 rounded-full object-cover" /> : null}
+              {showImages ? <img src={p.image} alt="" className="size-8 rounded-full object-cover object-center" /> : null}
               {p.title}
             </li>
           ))}
