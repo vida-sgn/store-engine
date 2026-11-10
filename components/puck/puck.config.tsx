@@ -1012,6 +1012,16 @@ export const puckConfig: Config<Props> = {
         muted: booleanField("بی‌صدا"),
         loop: booleanField("تکرار"),
         showControls: booleanField("کنترل‌های پلیر"),
+        width: {
+          type: "select",
+          label: "عرض",
+          options: [
+            { label: "۲۵٪", value: 25 },
+            { label: "۵۰٪", value: 50 },
+            { label: "۷۵٪", value: 75 },
+            { label: "۱۰۰٪", value: 100 },
+          ],
+        },
         align: {
           type: "radio",
           label: "چینش",
@@ -1028,6 +1038,7 @@ export const puckConfig: Config<Props> = {
         muted: false,
         loop: false,
         showControls: true,
+        width: 100,
         align: "center",
       },
       render: Video,

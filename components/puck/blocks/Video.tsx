@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 export type VideoAspect = "16:9" | "4:3" | "1:1" | "9:16";
 export type VideoAlign = "start" | "center" | "end";
+export type VideoWidth = 25 | 50 | 75 | 100;
 
 export interface VideoProps {
   /** نسبت ابعاد کادر ویدیو */
@@ -13,6 +14,8 @@ export interface VideoProps {
   loop?: boolean;
   /** نمایش کنترل‌های پلیر یوتیوب */
   showControls?: boolean;
+  /** عرض کادر ویدیو به درصد؛ بدون آن «چینش» عملاً بی‌اثر بود */
+  width?: VideoWidth;
   align?: VideoAlign;
 }
 
@@ -30,9 +33,16 @@ const aspectClass: Record<VideoAspect, string> = {
   "9:16": "aspect-[9/16]",
 };
 
+const widthClass: Record<VideoWidth, string> = {
+  25: "w-1/4",
+  50: "w-1/2",
+  75: "w-3/4",
+  100: "w-full",
+};
+
 /**
  * ویدیو؛ معادل «Video» المنتور.
- * آدرس ویدیو داده است و در بیلدر فقط ظاهرش (نسبت ابعاد، چینش) و رفتار پخش (پخش خودکار،
+ * آدرس ویدیو داده است و در بیلدر فقط ظاهرش (نسبت ابعاد، عرض، چینش) و رفتار پخش (پخش خودکار،
  * بی‌صدا، تکرار، کنترل‌ها) تنظیم می‌شود.
  */
 export const Video = ({
@@ -41,6 +51,7 @@ export const Video = ({
   muted = false,
   loop = false,
   showControls = true,
+  width = 100,
   align = "center",
 }: VideoProps) => {
   // TODO(backend): شناسه/آدرس واقعی ویدیو بعداً از پنل مدیریت و API خوانده می‌شود
@@ -59,7 +70,7 @@ export const Video = ({
 
   return (
     <section dir="rtl" className={cn("my-4 flex", alignClass[align])}>
-      <div className={cn("w-full overflow-hidden rounded-lg bg-zinc-950", aspectClass[aspect])}>
+      <div className={cn("overflow-hidden rounded-lg bg-zinc-950", widthClass[width], aspectClass[aspect])}>
         <iframe
           src={src}
           title="ویدیو"
