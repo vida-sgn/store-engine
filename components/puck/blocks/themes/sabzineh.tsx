@@ -5,11 +5,16 @@ import { Clock, Search } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
+import { cn } from "@/lib/utils";
+import { toneBgClass, type Tone } from "../shared";
 
-export type PhotoHeroProps = Record<string, never>;
+export type PhotoHeroProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** بنر عکس‌دار سبزینه با جستجوی بزرگ وسطش؛ در سوپرمارکت مشتری بیشتر جستجو می‌کند تا مرور */
-export const PhotoHero = () => {
+export const PhotoHero = ({ background = "none" }: PhotoHeroProps) => {
   // TODO(backend): تصویر، برچسب، عنوان و متن راهنمای جستجو بعداً از پنل مدیریت و API خوانده می‌شوند
   const IMAGE = "/demo/sabzineh/veg-hero.jpg";
   const BADGE = "زودترین ارسال: امروز ۱۸ تا ۲۰";
@@ -19,7 +24,7 @@ export const PhotoHero = () => {
 
   const { basePath } = useStore();
   return (
-    <section dir="rtl" className="relative my-6 overflow-hidden rounded-[2rem] text-white">
+    <section dir="rtl" className={cn("relative my-6 overflow-hidden rounded-[2rem] text-white", toneBgClass(background))}>
       <img src={IMAGE} alt="" className="absolute inset-0 size-full object-cover" />
       <span className="absolute inset-0 bg-gradient-to-l from-[#17301f]/90 via-[#17301f]/60 to-transparent" />
       <div className="relative flex max-w-xl flex-col gap-4 p-6 py-12 md:p-12 md:py-20">
@@ -41,10 +46,13 @@ export const PhotoHero = () => {
   );
 };
 
-export type BundleCardProps = Record<string, never>;
+export type BundleCardProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** بسته آماده: چند کالای مکمل با یک دکمه به سبد اضافه می‌شوند */
-export const BundleCard = () => {
+export const BundleCard = ({ background = "none" }: BundleCardProps) => {
   // TODO(backend): تصویر، عنوان، متن و کالاهای این بسته بعداً از پنل مدیریت و API خوانده می‌شوند
   const IMAGE = "/demo/sabzineh/bread.jpg";
   const TITLE = "بسته صبحانه";
@@ -64,7 +72,7 @@ export const BundleCard = () => {
   const allIn = products.every((p) => (lines[p.id] ?? 0) > 0);
 
   return (
-    <section dir="rtl" className="my-8 grid overflow-hidden rounded-[2rem] bg-[#fff5d6] text-[#17301f] md:grid-cols-[1fr_1.3fr]">
+    <section dir="rtl" className={cn("my-8 grid overflow-hidden rounded-[2rem] bg-[#fff5d6] text-[#17301f] md:grid-cols-[1fr_1.3fr]", toneBgClass(background))}>
       <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover" />
       <div className="flex flex-col gap-4 p-6 md:p-8">
         <h2 className="font-display text-4xl">{TITLE}</h2>

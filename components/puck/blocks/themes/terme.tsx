@@ -5,12 +5,15 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { resolveHref } from "../shared";
+import { resolveHref, toneBgClass, tones, type Tone } from "../shared";
 
-export type SplitHeroProps = Record<string, never>;
+export type SplitHeroProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** بنر دوتکه تمام‌قد ترمه (زنانه/مردانه)؛ روی موبایل زیر هم */
-export const SplitHero = () => {
+export const SplitHero = ({ background = "none" }: SplitHeroProps) => {
   // TODO(backend): پنل‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
   const PANELS = [
     { image: "/demo/terme/hero-coat.jpg", eyebrow: "کالکشن پاییز ۱۴۰۵", title: "گرمای بی‌صدا", ctaText: "خرید زنانه", link: "category/women", outline: false },
@@ -20,7 +23,7 @@ export const SplitHero = () => {
   const { basePath } = useStore();
   if (!PANELS.length) return <></>;
   return (
-    <section dir="rtl" className={cn("-mx-4 grid gap-1 md:mx-0", PANELS.length > 1 && "md:grid-cols-2")}>
+    <section dir="rtl" className={cn("-mx-4 grid gap-1 md:mx-0", PANELS.length > 1 && "md:grid-cols-2", toneBgClass(background))}>
       {PANELS.map((p, i) => (
         <Link key={i} href={resolveHref(basePath, p.link)} className="group relative flex min-h-[440px] flex-col justify-end overflow-hidden text-white md:min-h-[680px]">
           <img src={p.image} alt="" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-[1.02]" />
@@ -37,24 +40,37 @@ export const SplitHero = () => {
   );
 };
 
-export type MarqueeProps = Record<string, never>;
+export type MarqueeProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** نوار متنی مشکی زیر بنر (نام کالکشن‌ها) */
-export const Marquee = () => {
+export const Marquee = ({ background = "none" }: MarqueeProps) => {
   // TODO(backend): متن واقعی این نوار بعداً از پنل مدیریت و API خوانده می‌شود
   const TEXT = "مجموعه پاییزه · بافت‌های دست‌دوز · پالتوهای پشمی · ارسال رایگان بالای ۳ میلیون";
 
   return (
-    <div dir="rtl" className="-mx-4 overflow-hidden bg-[#111] py-3.5 text-center font-display text-xl whitespace-nowrap text-stone-100 md:mx-0">
+    <div
+      dir="rtl"
+      className={cn(
+        "-mx-4 overflow-hidden bg-[#111] py-3.5 text-center font-display text-xl whitespace-nowrap text-stone-100 md:mx-0",
+        // نوار مشکی با متن روشن است؛ با پالت، رنگ متن هم باید عوض شود تا خوانا بماند
+        background !== "none" && tones[background]
+      )}
+    >
       {TEXT}
     </div>
   );
 };
 
-export type LookbookProps = Record<string, never>;
+export type LookbookProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** لوک هفته: عکس بزرگ استایل کنار متن و کالاهای قابل خرید همان استایل */
-export const Lookbook = () => {
+export const Lookbook = ({ background = "none" }: LookbookProps) => {
   // TODO(backend): محتوای واقعی لوک هفته بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/terme/jacket.jpg";
   const EYEBROW = "لوک هفته";
@@ -72,7 +88,7 @@ export const Lookbook = () => {
     .flatMap((id) => catalog.getProduct(id) ?? []);
 
   return (
-    <section dir="rtl" className="my-16 flex flex-col gap-8 md:flex-row md:items-stretch">
+    <section dir="rtl" className={cn("my-16 flex flex-col gap-8 md:flex-row md:items-stretch", toneBgClass(background))}>
       <img src={IMAGE} alt="" className="min-h-[360px] w-full object-cover md:w-3/5" />
       <div className="flex flex-col justify-center gap-5 md:flex-1">
         <span className="text-xs font-bold tracking-wider text-brand-ink">{EYEBROW}</span>

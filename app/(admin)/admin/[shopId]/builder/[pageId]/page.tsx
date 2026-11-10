@@ -95,7 +95,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   if (!selectedItem || !selector) {
     return (
       <div className="pb-36">
-        <div dir="rtl" className="mb-3 border-b border-slate-200 pb-2">
+        <div dir="rtl" className="mb-3 border-b border-slate-200 pt-3 pb-2">
           <span className="block text-sm font-bold text-slate-700">تنظیمات کلی صفحه</span>
           <span className="mt-1 block text-xs leading-5 text-slate-500">
             این تنظیمات روی همهٔ بخش‌های همین صفحه اعمال می‌شود.
@@ -112,7 +112,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
     <>
       <div
         dir="rtl"
-        className="mb-3 flex flex-col items-stretch gap-1.5 border-b border-slate-200 pb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
+        className="mb-3 flex flex-col items-stretch gap-1.5 border-b border-slate-200 pt-3 pb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
       >
         <span className="min-w-0 truncate text-sm font-bold text-slate-700">{label}</span>
         <div className="flex shrink-0 items-center gap-2">

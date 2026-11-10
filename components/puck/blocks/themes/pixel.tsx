@@ -8,12 +8,15 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { discountPercent, formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { resolveHref } from "../shared";
+import { resolveHref, toneBgClass, tones, type Tone } from "../shared";
 
-export type BentoHeroProps = Record<string, never>;
+export type BentoHeroProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** بنر کاشی‌ای پیکسل: یک کاشی بزرگ معرفی محصول و چند کاشی کوچک دسته‌ها */
-export const BentoHero = () => {
+export const BentoHero = ({ background = "none" }: BentoHeroProps) => {
   // TODO(backend): کاشی‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
   const TILES = [
     {
@@ -33,7 +36,7 @@ export const BentoHero = () => {
   const { basePath } = useStore();
   if (!TILES.length) return <></>;
   return (
-    <section dir="rtl" className="my-6 grid gap-3 text-slate-100 md:grid-cols-4 md:grid-rows-2">
+    <section dir="rtl" className={cn("my-6 grid gap-3 text-slate-100 md:grid-cols-4 md:grid-rows-2", toneBgClass(background))}>
       {TILES.slice(0, 5).map((t, i) => (
         <Link
           key={i}
@@ -81,10 +84,12 @@ function useSecondsToMidnight() {
 
 export interface DealsRailProps {
   limit?: number;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 /** ریل پیشنهادهای امروز با شمارنده؛ کالاهای تخفیف‌دار کاتالوگ */
-export const DealsRail = ({ limit = 8 }: DealsRailProps) => {
+export const DealsRail = ({ limit = 8, background = "none" }: DealsRailProps) => {
   // TODO(backend): عنوان واقعی این ریل بعداً از پنل مدیریت و API خوانده می‌شود
   const HEADING = "پیشنهادهای امروز";
 
@@ -95,7 +100,16 @@ export const DealsRail = ({ limit = 8 }: DealsRailProps) => {
   const parts = left === null ? ["--", "--", "--"] : [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60].map((n) => formatNumber(n).padStart(2, "۰"));
 
   return (
-    <section dir="rtl" className="my-8 flex flex-col gap-4 rounded-3xl bg-gradient-to-l from-brand/25 via-surface to-surface p-4 text-slate-100 ring-1 ring-white/10 md:p-6">
+    <section
+      dir="rtl"
+      className={cn(
+        "my-8 flex flex-col gap-4 rounded-3xl p-4 ring-1 ring-white/10 md:p-6",
+        // گرادیان روی رنگ پس‌زمینه می‌افتد؛ با پالت، جای گرادیان را رنگ می‌گیرد
+        background === "none"
+          ? "bg-gradient-to-l from-brand/25 via-surface to-surface text-slate-100"
+          : tones[background]
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
           <Zap className="size-6 text-brand-ink" />
@@ -122,10 +136,13 @@ export const DealsRail = ({ limit = 8 }: DealsRailProps) => {
   );
 };
 
-export type FeatureBannerProps = Record<string, never>;
+export type FeatureBannerProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** بنر معرفی یک محصول شاخص با فهرست ویژگی‌ها */
-export const FeatureBanner = () => {
+export const FeatureBanner = ({ background = "none" }: FeatureBannerProps) => {
   // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/pixel/watch.jpg";
   const EYEBROW = "معرفی ویژه";
@@ -137,7 +154,14 @@ export const FeatureBanner = () => {
   const { basePath } = useStore();
   const lines = POINTS.split("\n").map((l) => l.trim()).filter(Boolean);
   return (
-    <section dir="rtl" className="my-8 grid overflow-hidden rounded-3xl bg-surface text-slate-100 ring-1 ring-white/10 md:grid-cols-2">
+    <section
+      dir="rtl"
+      className={cn(
+        "my-8 grid overflow-hidden rounded-3xl bg-surface text-slate-100 ring-1 ring-white/10 md:grid-cols-2",
+        // کارت تیره با متن روشن است؛ با پالت، رنگ متن هم عوض می‌شود تا خوانا بماند
+        background !== "none" && tones[background]
+      )}
+    >
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
         {EYEBROW ? <span className="text-xs font-bold text-brand-ink">{EYEBROW}</span> : null}
         <h2 className="font-display text-3xl leading-tight font-bold md:text-4xl">{TITLE}</h2>
@@ -160,10 +184,13 @@ export const FeatureBanner = () => {
   );
 };
 
-export type ArticleCardsProps = Record<string, never>;
+export type ArticleCardsProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** کارت‌های راهنمای خرید و مقاله؛ برای فروشگاه‌هایی که مشتری قبل از خرید تحقیق می‌کند */
-export const ArticleCards = () => {
+export const ArticleCards = ({ background = "none" }: ArticleCardsProps) => {
   // TODO(backend): عنوان و مقاله‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "راهنمای خرید";
   const ITEMS = [
@@ -175,11 +202,18 @@ export const ArticleCards = () => {
   const { basePath } = useStore();
   if (!ITEMS.length) return <></>;
   return (
-    <section dir="rtl" className="my-8 flex flex-col gap-4 text-slate-100">
+    <section
+      dir="rtl"
+      className={cn(
+        "my-8 flex flex-col gap-4 text-slate-100",
+        // عنوان روی پس‌زمینهٔ بلاک می‌نشیند؛ با پالت، تیره می‌شود (کارت‌ها رنگ متن خودشان را دارند)
+        background !== "none" && tones[background]
+      )}
+    >
       {HEADING ? <h2 className="font-display text-2xl font-bold">{HEADING}</h2> : null}
       <div className="grid gap-3 md:grid-cols-3">
         {ITEMS.map((a, i) => (
-          <Link key={i} href={resolveHref(basePath, a.link)} className="group flex flex-col overflow-hidden rounded-2xl bg-surface ring-1 ring-white/10">
+          <Link key={i} href={resolveHref(basePath, a.link)} className="group flex flex-col overflow-hidden rounded-2xl bg-surface text-slate-100 ring-1 ring-white/10">
             <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-105" />
             <span className="flex flex-col gap-1.5 p-4">
               {a.tag ? <span className="text-xs text-brand-ink">{a.tag}</span> : null}

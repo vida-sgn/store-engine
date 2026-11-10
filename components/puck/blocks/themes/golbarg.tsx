@@ -3,12 +3,16 @@
 
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
-import { resolveHref } from "../shared";
+import { cn } from "@/lib/utils";
+import { resolveHref, toneBgClass, type Tone } from "../shared";
 
-export type ArchHeroProps = Record<string, never>;
+export type ArchHeroProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** بنر گلبرگ: عکس در قاب طاقی کنار تیتر بزرگ و دو دکمه */
-export const ArchHero = () => {
+export const ArchHero = ({ background = "none" }: ArchHeroProps) => {
   // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/golbarg/model.jpg";
   const EYEBROW = "روتین پاییزه";
@@ -21,7 +25,7 @@ export const ArchHero = () => {
 
   const { basePath } = useStore();
   return (
-    <section dir="rtl" className="my-6 grid items-center gap-8 overflow-hidden rounded-[2.5rem] bg-[#fbe4e0] p-6 text-[#3a1f2b] md:grid-cols-[1.1fr_1fr] md:p-12">
+    <section dir="rtl" className={cn("my-6 grid items-center gap-8 overflow-hidden rounded-[2.5rem] bg-[#fbe4e0] p-6 text-[#3a1f2b] md:grid-cols-[1.1fr_1fr] md:p-12", toneBgClass(background))}>
       <div className="flex flex-col gap-4">
         {EYEBROW ? <span className="self-start rounded-full bg-white px-3 py-1 text-xs font-bold text-brand">{EYEBROW}</span> : null}
         <h1 className="font-display text-5xl leading-[1.15] font-bold md:text-7xl">{TITLE}</h1>
@@ -44,10 +48,13 @@ export const ArchHero = () => {
   );
 };
 
-export type SkinFinderProps = Record<string, never>;
+export type SkinFinderProps = {
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
+};
 
 /** «پوستت چه نوعی است؟»: میان‌بُر به محصولات مناسب هر نوع پوست */
-export const SkinFinder = () => {
+export const SkinFinder = ({ background = "none" }: SkinFinderProps) => {
   // TODO(backend): عنوان، توضیح و گزینه‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "پوستت چه نوعی است؟";
   const TEXT = "نوع پوستت را انتخاب کن تا محصولاتی را ببینی که برای همان ساخته شده‌اند.";
@@ -61,7 +68,7 @@ export const SkinFinder = () => {
   const { basePath } = useStore();
   if (!OPTIONS.length) return <></>;
   return (
-    <section dir="rtl" className="my-10 flex flex-col items-center gap-5 rounded-[2.5rem] bg-white px-4 py-10 text-center text-[#3a1f2b] ring-1 ring-[#f1d5cf]">
+    <section dir="rtl" className={cn("my-10 flex flex-col items-center gap-5 rounded-[2.5rem] bg-white px-4 py-10 text-center text-[#3a1f2b] ring-1 ring-[#f1d5cf]", toneBgClass(background))}>
       <h2 className="font-display text-4xl font-bold">{HEADING}</h2>
       {TEXT ? <p className="max-w-lg text-sm leading-7 text-[#8a6b72]">{TEXT}</p> : null}
       <div className="grid w-full max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
