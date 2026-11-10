@@ -40,6 +40,7 @@ import { Image } from "./blocks/Image";
 import { TextEditor } from "./blocks/TextEditor";
 import { Icon } from "./blocks/Icon";
 import { Video } from "./blocks/Video";
+import { GoogleMaps } from "./blocks/GoogleMaps";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -56,6 +57,7 @@ import type { ImageProps } from "./blocks/Image";
 import type { TextEditorProps } from "./blocks/TextEditor";
 import type { IconProps } from "./blocks/Icon";
 import type { VideoProps } from "./blocks/Video";
+import type { GoogleMapsProps } from "./blocks/GoogleMaps";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -108,6 +110,7 @@ type Props = {
   TextEditor: TextEditorProps;
   Icon: IconProps;
   Video: VideoProps;
+  GoogleMaps: GoogleMapsProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -157,7 +160,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "Video", "RichText", "Hero", "Features"],
+      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "Video", "GoogleMaps", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -932,6 +935,30 @@ export const puckConfig: Config<Props> = {
         align: "center",
       },
       render: Video,
+    },
+    GoogleMaps: {
+      label: "نقشه گوگل",
+      fields: {
+        zoom: {
+          type: "number",
+          label: "بزرگ‌نمایی (زوم)",
+          min: 1,
+          max: 20,
+        },
+        height: {
+          type: "number",
+          label: "ارتفاع (پیکسل)",
+          min: 150,
+          max: 800,
+        },
+        grayscale: booleanField("سیاه‌وسفید"),
+      },
+      defaultProps: {
+        zoom: 15,
+        height: 400,
+        grayscale: false,
+      },
+      render: GoogleMaps,
     },
     RichText: {
       label: "متن آزاد",
