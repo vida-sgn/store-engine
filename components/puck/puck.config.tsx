@@ -41,6 +41,7 @@ import { TextEditor } from "./blocks/TextEditor";
 import { Icon } from "./blocks/Icon";
 import { Video } from "./blocks/Video";
 import { GoogleMaps } from "./blocks/GoogleMaps";
+import { Container } from "./blocks/Container";
 import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
@@ -58,6 +59,7 @@ import type { TextEditorProps } from "./blocks/TextEditor";
 import type { IconProps } from "./blocks/Icon";
 import type { VideoProps } from "./blocks/Video";
 import type { GoogleMapsProps } from "./blocks/GoogleMaps";
+import type { ContainerProps } from "./blocks/Container";
 import type { ProductMainProps } from "./blocks/product/ProductMain";
 import type { ProductDetailsTabsProps } from "./blocks/product/ProductDetailsTabs";
 import type { RelatedProductsProps } from "./blocks/product/RelatedProducts";
@@ -111,6 +113,7 @@ type Props = {
   Icon: IconProps;
   Video: VideoProps;
   GoogleMaps: GoogleMapsProps;
+  Container: ContainerProps;
   ProductMain: ProductMainProps;
   ProductDetailsTabs: ProductDetailsTabsProps;
   RelatedProducts: RelatedProductsProps;
@@ -160,7 +163,7 @@ export const puckConfig: Config<Props> = {
     },
     general: {
       title: "محتوا و عمومی",
-      components: ["Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "Video", "GoogleMaps", "RichText", "Hero", "Features"],
+      components: ["Container", "Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "Video", "GoogleMaps", "RichText", "Hero", "Features"],
     },
   },
   components: {
@@ -495,6 +498,99 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: { showCategoryChips: true, columns: 5 },
       render: ProductListing,
+    },
+    Container: {
+      label: "کانتینر",
+      fields: {
+        direction: {
+          type: "radio",
+          label: "جهت چیدمان",
+          options: [
+            { label: "ستونی", value: "column" },
+            { label: "سطری", value: "row" },
+          ],
+        },
+        gap: {
+          type: "select",
+          label: "فاصله بین المان‌ها",
+          options: [
+            { label: "کم", value: "sm" },
+            { label: "متوسط", value: "md" },
+            { label: "زیاد", value: "lg" },
+          ],
+        },
+        contentWidth: {
+          type: "radio",
+          label: "عرض محتوا",
+          options: [
+            { label: "محدود (۱۱۴۰ پیکسل)", value: "boxed" },
+            { label: "تمام‌عرض", value: "full" },
+          ],
+        },
+        minHeight: {
+          type: "number",
+          label: "حداقل ارتفاع (پیکسل)",
+          min: 0,
+          max: 600,
+        },
+        justify: {
+          type: "select",
+          label: "توجیه (محور اصلی)",
+          options: [
+            { label: "ابتدا", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "انتها", value: "end" },
+            { label: "پخش مساوی", value: "between" },
+          ],
+        },
+        alignItems: {
+          type: "select",
+          label: "تراز (محور عمودی)",
+          options: [
+            { label: "ابتدا", value: "start" },
+            { label: "وسط", value: "center" },
+            { label: "انتها", value: "end" },
+            { label: "کشیده (Stretch)", value: "stretch" },
+          ],
+        },
+        background: {
+          type: "select",
+          label: "پس‌زمینه",
+          options: [{ label: "بدون پس‌زمینه", value: "none" }, ...toneOptions],
+        },
+        radius: {
+          type: "select",
+          label: "گردی گوشه‌ها",
+          options: [
+            { label: "بدون گردی", value: "none" },
+            { label: "کم", value: "sm" },
+            { label: "متوسط", value: "md" },
+            { label: "زیاد", value: "lg" },
+          ],
+        },
+        tag: {
+          type: "select",
+          label: "تگ HTML",
+          options: [
+            { label: "div", value: "div" },
+            { label: "section", value: "section" },
+            { label: "header", value: "header" },
+            { label: "footer", value: "footer" },
+          ],
+        },
+      },
+      defaultProps: {
+        direction: "column",
+        gap: "md",
+        contentWidth: "boxed",
+        minHeight: 96,
+        justify: "start",
+        alignItems: "stretch",
+        background: "none",
+        radius: "none",
+        tag: "div",
+      },
+      render: Container,
     },
     Heading: {
       label: "عنوان",
