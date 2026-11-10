@@ -8,11 +8,14 @@ import { useStore } from "@/components/storefront/store-context";
 import type { ContentBlock } from "@/lib/product-details";
 import { cn } from "@/lib/utils";
 import { NeedsContext } from "./shared";
+import { toneBgClass, type Tone } from "../shared";
 
 export interface ProductDetailsTabsProps {
   showReviews?: boolean;
   /** توضیحات بلند ابتدا تا این ارتفاع نشان داده می‌شوند و دکمه «بیشتر» دارند */
   collapseDescription?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 const sections = ["description", "specs", "reviews"] as const;
@@ -60,6 +63,7 @@ function Content({ blocks }: { blocks: ContentBlock[] }) {
 export const ProductDetailsTabs = ({
   showReviews = true,
   collapseDescription = true,
+  background = "none",
 }: ProductDetailsTabsProps) => {
   // TODO(backend): عنوان‌های واقعی این بخش‌ها بعداً از پنل مدیریت و API خوانده می‌شوند
   const DESCRIPTION_TITLE = "معرفی محصول";
@@ -99,7 +103,7 @@ export const ProductDetailsTabs = ({
   if (!visibleTabs.length) return <></>;
 
   return (
-    <section dir="rtl" className="my-4 rounded-3xl bg-white">
+    <section dir="rtl" className={cn("my-4 rounded-3xl bg-white", toneBgClass(background))}>
       <nav className="sticky top-[118px] z-20 flex gap-1 overflow-x-auto rounded-t-3xl border-b border-zinc-100 bg-white/95 px-4 backdrop-blur md:top-[73px]">
         {visibleTabs.map((tab) => (
           <a

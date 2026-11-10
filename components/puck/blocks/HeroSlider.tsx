@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { resolveHref, tones, type Tone } from "./shared";
+import { resolveHref, toneBgClass, tones, type Tone } from "./shared";
 
 export interface HeroSlide {
   /** banner: تصویر تمام‌قد طراحی‌شده؛ product: متن + عکس محصول روی زمینه رنگی */
@@ -33,6 +33,8 @@ export interface HeroSliderProps {
   radius?: "md" | "lg";
   showSideCards?: boolean;
   showDots?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 /** منبع داده اسلایدر؛ یک درخواست، چون json-server مسیرهای تودرتو را سرو نمی‌کند */
@@ -199,6 +201,7 @@ export const HeroSlider = ({
   radius = "lg",
   showSideCards = true,
   showDots = true,
+  background = "none",
 }: HeroSliderProps) => {
   const { basePath } = useStore();
   const [slides, setSlides] = useState<HeroSlide[]>(SAMPLE_SLIDES);
@@ -252,7 +255,10 @@ export const HeroSlider = ({
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
 
   return (
-    <section dir="rtl" className="my-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <section
+      dir="rtl"
+      className={cn("my-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]", toneBgClass(background))}
+    >
       <div
         className={cn(
           "group relative overflow-hidden bg-zinc-200",

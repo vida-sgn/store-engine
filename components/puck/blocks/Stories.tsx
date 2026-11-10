@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { aparatEmbedUrl } from "@/lib/video";
 import { cn } from "@/lib/utils";
-import { resolveHref, type Tone } from "./shared";
+import { resolveHref, toneBgClass, type Tone } from "./shared";
 
 export interface StorySlide {
   /** آدرس تصویر؛ اگر videoHash پر باشد پوستر ویدئو است */
@@ -33,6 +33,8 @@ export interface StoriesProps {
   shape?: "circle" | "rounded";
   gap?: "tight" | "normal" | "wide";
   showTitle?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 const sizeMap = {
@@ -376,6 +378,7 @@ export const Stories = ({
   shape = "circle",
   gap = "normal",
   showTitle = true,
+  background = "none",
 }: StoriesProps) => {
   const { shopSlug } = useStore();
   const [stories, setStories] = useState<Story[]>(SAMPLE_STORIES);
@@ -439,7 +442,7 @@ export const Stories = ({
   const ringGradient = ringGradients[ringTone] ?? ringGradients.rose;
 
   return (
-    <section dir="rtl" className="my-4">
+    <section dir="rtl" className={cn("my-4", toneBgClass(background))}>
       <h2 className="sr-only">استوری‌ها</h2>
       <ul className={cn("flex overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", gp)}>
         {stories.map((story, i) => {

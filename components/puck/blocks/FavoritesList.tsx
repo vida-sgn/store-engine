@@ -6,13 +6,17 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { useProductList } from "@/lib/list-store";
+import { cn } from "@/lib/utils";
+import { toneBgClass, type Tone } from "./shared";
 
 export interface FavoritesListProps {
   showHeading?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 /** کالاهایی که مشتری با دکمه قلب ذخیره کرده (در مرورگر خودش) */
-export const FavoritesList = ({ showHeading = true }: FavoritesListProps) => {
+export const FavoritesList = ({ showHeading = true, background = "none" }: FavoritesListProps) => {
   // TODO(backend): عنوان صفحه و متن فهرست خالی بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "علاقه‌مندی‌ها";
   const EMPTY_TEXT = "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.";
@@ -23,7 +27,7 @@ export const FavoritesList = ({ showHeading = true }: FavoritesListProps) => {
   const products = favorites.ids.flatMap((id) => getProduct(id) ?? []);
 
   return (
-    <section dir="rtl" className="my-4 rounded-3xl bg-white p-4 md:p-6">
+    <section dir="rtl" className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}>
       {showHeading ? (
         <h1 className="mb-4 flex items-center gap-2 text-lg font-black text-zinc-900">
           <Heart className="size-5 fill-brand text-brand" />

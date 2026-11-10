@@ -2,12 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
+import { cn } from "@/lib/utils";
+import { tones, type Tone } from "./shared";
 
 export interface HeroProps {
   align?: "center" | "start";
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
-export const Hero = ({ align = "center" }: HeroProps) => {
+export const Hero = ({ align = "center", background = "none" }: HeroProps) => {
   // TODO(backend): محتوای واقعی بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const TITLE = "فروشگاه آنلاین نسل جدید";
   const SUBTITLE = "طراحی شده با معماری Server-Driven UI و سرعت بارگذاری فوق‌العاده";
@@ -20,7 +24,11 @@ export const Hero = ({ align = "center" }: HeroProps) => {
   return (
     <section
       dir="rtl"
-      className={`relative my-6 overflow-hidden rounded-3xl bg-brand-ink text-white`}
+      className={cn(
+        "relative my-6 overflow-hidden rounded-3xl bg-brand-ink text-white",
+        // بنر پیش‌فرض تیره با متن سفید است؛ با پالت روشن، متن هم باید تیره شود (مثل کانتینر)
+        background !== "none" && tones[background]
+      )}
     >
       {IMAGE_URL ? (
         <>

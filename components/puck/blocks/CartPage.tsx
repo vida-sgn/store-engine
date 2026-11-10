@@ -8,9 +8,12 @@ import { useCartSummary } from "@/components/storefront/cart-summary";
 import { useStore } from "@/components/storefront/store-context";
 import { themeCartPages } from "@/components/themes/cart-pages";
 import { formatNumber } from "@/lib/catalog";
+import { toneBgClass, type Tone } from "./shared";
 
 export interface CartPageProps {
   showHeading?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 /** صفحه سبد مارکت: فهرست اقلام کنار خلاصه سفارش و باکس اسنپ‌پی */
@@ -115,8 +118,13 @@ export function EmptyCart({ text, href }: { text: string; href: string }) {
 }
 
 /** صفحه سبد خرید؛ هر تم چیدمان خودش را دارد (انتخاب زمان ارسال، نمونه هدیه، بسته‌بندی هدیه و …) */
-export const CartPage = (props: CartPageProps) => {
+export const CartPage = ({ background = "none", ...props }: CartPageProps) => {
   const { themeId } = useStore();
   const Variant = themeCartPages[themeId] ?? MarketCartPage;
-  return <Variant {...props} />;
+  // چیدمان هر تم جداست، پس پس‌زمینه روی یک پوستهٔ مشترک اعمال می‌شود
+  return (
+    <div className={toneBgClass(background) || undefined}>
+      <Variant {...props} />
+    </div>
+  );
 };

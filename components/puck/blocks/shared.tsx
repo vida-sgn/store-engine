@@ -26,6 +26,26 @@ export const toneOptions: { label: string; value: Tone }[] = [
 ];
 
 /**
+ * از پالت مشترک فقط کلاس پس‌زمینه را برمی‌داریم (همان الگوی `bgClass` کانتینر).
+ * «بدون رنگ» رشتهٔ خالی می‌دهد، پس بلاک دقیقاً مثل قبل رندر می‌شود.
+ * کلاس‌ها همه لیترال‌اند تا Tailwind واقعاً تولیدشان کند.
+ */
+export const toneBgClass = (background: Tone | "none" | undefined) =>
+  !background || background === "none"
+    ? ""
+    : tones[background]
+        .split(" ")
+        .filter((c) => c.startsWith("bg-"))
+        .join(" ");
+
+/** فیلد مشترک «رنگ پس‌زمینه» برای بلاک‌هایی که تنظیم پس‌زمینه نداشتند */
+export const backgroundField = {
+  type: "select" as const,
+  label: "رنگ پس‌زمینه",
+  options: [{ label: "بدون رنگ", value: "none" as const }, ...toneOptions],
+};
+
+/**
  * لینک‌های واردشده در ادیتور می‌توانند نسبی باشند (مثل `category/lighting`)
  * تا یک چیدمان برای هر فروشگاه و هر دامنه‌ای درست کار کند.
  */

@@ -13,7 +13,6 @@ import {
   Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { tones, type Tone } from "./shared";
 
 export type ButtonVariant = "default" | "info" | "success" | "warning" | "danger";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -33,7 +32,7 @@ export type ButtonIcon =
   | "external-link";
 
 export interface ButtonProps {
-  /** نوع دکمه؛ هر نوع به یک tone از پالت مشترک نگاشت می‌شود */
+  /** نوع دکمه؛ هر نوع یک رنگ توپر و مستقل دارد */
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** چینش؛ «تمام‌عرض» یعنی دکمه کل عرض بلوک را می‌گیرد */
@@ -43,13 +42,16 @@ export interface ButtonProps {
   icon?: ButtonIcon;
 }
 
-/** نوع‌های المنتور روی همان پالت مشترک tones سوار می‌شوند؛ رنگ جدیدی اختراع نمی‌شود */
-const variantTone: Record<ButtonVariant, Tone> = {
-  default: "zinc",
-  info: "sky",
-  success: "emerald",
-  warning: "amber",
-  danger: "rose",
+/**
+ * دکمه باید توپر باشد، نه کم‌رنگ؛ مثل آیکون، کلاس‌ها صریح و ثابت‌اند
+ * (نام کلاس هرگز در زمان اجرا ساخته نمی‌شود تا Tailwind آن را تولید کند).
+ */
+const variantSolidBg: Record<ButtonVariant, string> = {
+  default: "bg-zinc-900 text-white",
+  info: "bg-sky-600 text-white",
+  success: "bg-emerald-600 text-white",
+  warning: "bg-amber-500 text-white",
+  danger: "bg-rose-600 text-white",
 };
 
 const alignClass: Record<ButtonAlign, string> = {
@@ -119,7 +121,7 @@ export const Button = ({
         href={LINK}
         className={cn(
           "inline-flex items-center gap-2 font-bold transition hover:opacity-90",
-          tones[variantTone[variant]],
+          variantSolidBg[variant],
           sizeClass[size],
           radiusClass[radius],
           align === "justified" && "w-full justify-center"

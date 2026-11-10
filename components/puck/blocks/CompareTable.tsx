@@ -11,13 +11,16 @@ import { Price } from "@/components/storefront/price";
 import { useStore } from "@/components/storefront/store-context";
 import { COMPARE_LIMIT, useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
+import { toneBgClass, type Tone } from "./shared";
 
 export interface CompareTableProps {
   showHeading?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 /** مقایسه مشخصات فنی کالاها کنار هم؛ کالاها از دکمه «افزودن به مقایسه» صفحه محصول می‌آیند */
-export const CompareTable = ({ showHeading = true }: CompareTableProps) => {
+export const CompareTable = ({ showHeading = true, background = "none" }: CompareTableProps) => {
   // TODO(backend): عنوان واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
   const HEADING = "مقایسه کالاها";
 
@@ -48,7 +51,7 @@ export const CompareTable = ({ showHeading = true }: CompareTableProps) => {
     .filter((row) => !onlyDiff || new Set(row.values).size > 1);
 
   return (
-    <section dir="rtl" className="my-4 rounded-3xl bg-white p-4 md:p-6">
+    <section dir="rtl" className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         {showHeading ? (
           <h1 className="flex items-center gap-2 text-lg font-black text-zinc-900">

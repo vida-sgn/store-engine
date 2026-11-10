@@ -47,7 +47,7 @@ import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
 import { booleanField } from "./blocks/product/shared";
-import { toneOptions } from "./blocks/shared";
+import { backgroundField, toneOptions } from "./blocks/shared";
 import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
@@ -338,6 +338,7 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showTitle: booleanField("نمایش عنوان"),
+        background: backgroundField,
       },
       defaultProps: {
         size: "medium",
@@ -345,6 +346,7 @@ export const puckConfig: Config<Props> = {
         shape: "circle",
         gap: "normal",
         showTitle: true,
+        background: "none",
       },
       render: Stories,
     },
@@ -352,8 +354,9 @@ export const puckConfig: Config<Props> = {
       label: "علاقه‌مندی‌های مشتری",
       fields: {
         showHeading: booleanField("عنوان صفحه"),
+        background: backgroundField,
       },
-      defaultProps: { showHeading: true },
+      defaultProps: { showHeading: true, background: "none" },
       render: FavoritesList,
     },
     ImageTiles: {
@@ -388,8 +391,9 @@ export const puckConfig: Config<Props> = {
         },
         showHeading: booleanField("نمایش عنوان"),
         showLabel: booleanField("نمایش نام دسته"),
+        background: backgroundField,
       },
-      defaultProps: { shape: "portrait", columns: 4, gap: "normal", showHeading: true, showLabel: true },
+      defaultProps: { shape: "portrait", columns: 4, gap: "normal", showHeading: true, showLabel: true, background: "none" },
       render: ImageTiles,
     },
     TextColumns: {
@@ -498,14 +502,15 @@ export const puckConfig: Config<Props> = {
       label: "صفحه سبد خرید",
       fields: {
         showHeading: booleanField("عنوان صفحه"),
+        background: backgroundField,
       },
-      defaultProps: { showHeading: true },
+      defaultProps: { showHeading: true, background: "none" },
       render: CartPage,
     },
     CompareTable: {
       label: "جدول مقایسه کالاها",
-      fields: { showHeading: booleanField("عنوان صفحه") },
-      defaultProps: { showHeading: true },
+      fields: { showHeading: booleanField("عنوان صفحه"), background: backgroundField },
+      defaultProps: { showHeading: true, background: "none" },
       render: CompareTable,
     },
     ProductMain: {
@@ -517,6 +522,7 @@ export const puckConfig: Config<Props> = {
         showPriceChart: booleanField("نمودار قیمت"),
         showConsult: booleanField("دکمه مشاوره فوری"),
         showPriceRequest: booleanField("درخواست قیمت"),
+        background: backgroundField,
       },
       defaultProps: {
         showThumbnails: true,
@@ -525,6 +531,7 @@ export const puckConfig: Config<Props> = {
         showPriceChart: true,
         showConsult: true,
         showPriceRequest: true,
+        background: "none",
       },
       render: ProductMain,
     },
@@ -540,10 +547,12 @@ export const puckConfig: Config<Props> = {
             { label: "کامل", value: false },
           ],
         },
+        background: backgroundField,
       },
       defaultProps: {
         showReviews: true,
         collapseDescription: true,
+        background: "none",
       },
       render: ProductDetailsTabs,
     },
@@ -631,8 +640,9 @@ export const puckConfig: Config<Props> = {
             { label: "۵ ستونه", value: 5 },
           ],
         },
+        background: backgroundField,
       },
-      defaultProps: { showCategoryChips: true, columns: 5 },
+      defaultProps: { showCategoryChips: true, columns: 5, background: "none" },
       render: ProductListing,
     },
     Container: {
@@ -1215,8 +1225,9 @@ export const puckConfig: Config<Props> = {
           ],
         },
         boxed: booleanField("کادر سفید"),
+        background: backgroundField,
       },
-      defaultProps: { align: "start", boxed: true },
+      defaultProps: { align: "start", boxed: true, background: "none" },
       render: RichText,
     },
     HeroSlider: {
@@ -1242,8 +1253,9 @@ export const puckConfig: Config<Props> = {
         },
         showSideCards: booleanField("نمایش کارت‌های کناری"),
         showDots: booleanField("نمایش نقطه‌ها"),
+        background: backgroundField,
       },
-      defaultProps: { interval: 6, size: "medium", radius: "lg", showSideCards: true, showDots: true },
+      defaultProps: { interval: 6, size: "medium", radius: "lg", showSideCards: true, showDots: true, background: "none" },
       render: HeroSlider,
     },
     CategoryStrip: {
@@ -1420,8 +1432,9 @@ export const puckConfig: Config<Props> = {
             { label: "راست‌چین", value: "start" },
           ],
         },
+        background: backgroundField,
       },
-      defaultProps: { align: "center" },
+      defaultProps: { align: "center", background: "none" },
       render: Hero,
     },
     Features: {

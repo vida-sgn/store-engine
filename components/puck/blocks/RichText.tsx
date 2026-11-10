@@ -1,17 +1,20 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { toneBgClass, type Tone } from "./shared";
 
 export interface RichTextProps {
   align?: "start" | "center";
   boxed?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 /**
  * متن آزاد برای صفحه‌هایی مثل «درباره ما»، «قوانین» یا «تماس با ما».
  * هر خط خالی یک پاراگراف جدید است و خط‌هایی که با «-» شروع شوند فهرست می‌شوند.
  */
-export const RichText = ({ align = "start", boxed = true }: RichTextProps) => {
+export const RichText = ({ align = "start", boxed = true, background = "none" }: RichTextProps) => {
   // TODO(backend): عنوان و متن واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "عنوان";
   const SAMPLE_BODY = "متن خود را اینجا بنویسید.";
@@ -24,7 +27,8 @@ export const RichText = ({ align = "start", boxed = true }: RichTextProps) => {
       className={cn(
         "my-4",
         boxed && "rounded-3xl bg-white p-5 md:p-8",
-        align === "center" && "text-center"
+        align === "center" && "text-center",
+        toneBgClass(background)
       )}
     >
       {HEADING ? <h2 className="mb-4 text-xl font-black text-zinc-900">{HEADING}</h2> : null}

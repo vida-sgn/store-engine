@@ -84,6 +84,21 @@ export function ActivateTheme({
 /** رنگ‌هایی که به API می‌روند؛ null یعنی بازگشت به رنگ پیش‌فرض تم. */
 export type SavedColors = { brand: string; brandInk: string };
 
+/**
+ * پالت‌های رنگ نام‌دار: برخلاف «ست‌های آماده» به تمی گره نخورده‌اند و فقط دو رنگ را
+ * در ورودی‌ها می‌گذارند. هر رنگ اصلی با متن سفید کنتراست ≥ ۴٫۵ دارد (سنجیده شده).
+ */
+export const NAMED_PALETTES = [
+  { id: "calm", name: "آرام", brand: "#3b6f7d", brandInk: "#2c5560" },
+  { id: "bold", name: "جسور", brand: "#b91c1c", brandInk: "#7f1d1d" },
+  { id: "nature", name: "طبیعت", brand: "#3f6212", brandInk: "#365314" },
+  { id: "luxury", name: "لوکس", brand: "#4c1d95", brandInk: "#5b21b6" },
+  { id: "sea", name: "دریا", brand: "#0e7490", brandInk: "#155e75" },
+  { id: "warm", name: "گرم", brand: "#9a3412", brandInk: "#7c2d12" },
+  { id: "cheerful", name: "شاد", brand: "#be185d", brandInk: "#9d174d" },
+  { id: "dark", name: "تیره", brand: "#1f2937", brandInk: "#111827" },
+] as const;
+
 export type ThemeColorFieldsProps = {
   shopId: string;
   activeThemeId: ThemeId;
@@ -184,6 +199,47 @@ export function ThemeColorFields({
                   />
                 </span>
                 {theme.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ردیف دوم: پالت‌های نام‌دار؛ فقط دو رنگ را پر می‌کنند و چیزی را ذخیره نمی‌کنند */}
+      <div className="w-full">
+        <p className="mb-2 text-xs font-medium text-slate-500">پالت‌های رنگ نام‌دار</p>
+        <div className="flex flex-wrap gap-2">
+          {NAMED_PALETTES.map((palette) => {
+            const isMatchingSet =
+              palette.brand.toLowerCase() === brand.toLowerCase() &&
+              palette.brandInk.toLowerCase() === brandInk.toLowerCase();
+            return (
+              <button
+                key={palette.id}
+                type="button"
+                onClick={() => {
+                  setBrand(palette.brand);
+                  setBrandInk(palette.brandInk);
+                }}
+                aria-pressed={isMatchingSet}
+                title={`${palette.name} — ${palette.brand} / ${palette.brandInk}`}
+                className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-medium transition ${
+                  isMatchingSet
+                    ? "border-indigo-500 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-300"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
+                }`}
+              >
+                <span className="flex items-center gap-1">
+                  <span
+                    className="size-4 rounded-full border border-black/10"
+                    style={{ background: palette.brand }}
+                  />
+                  <span
+                    className="size-4 rounded-full border border-black/10"
+                    style={{ background: palette.brandInk }}
+                  />
+                </span>
+                {palette.name}
               </button>
             );
           })}

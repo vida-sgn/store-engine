@@ -13,11 +13,14 @@ import {
   type SortKey,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import { toneBgClass, type Tone } from "./shared";
 import { themeListings } from "@/components/themes/listings";
 
 export interface ProductListingProps {
   showCategoryChips?: boolean;
   columns?: 4 | 5;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 const gridCols = {
@@ -148,8 +151,13 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
 };
 
 /** صفحه دسته/جستجو؛ هر تم چیدمان خودش را دارد (فیلتر کناری، نمای فهرستی، درخت دسته و …) */
-export const ProductListing = (props: ProductListingProps) => {
+export const ProductListing = ({ background = "none", ...props }: ProductListingProps) => {
   const { themeId } = useStore();
   const Variant = themeListings[themeId] ?? MarketListing;
-  return <Variant {...props} />;
+  // چیدمان هر تم جداست، پس پس‌زمینه روی یک پوستهٔ مشترک اعمال می‌شود
+  return (
+    <div className={toneBgClass(background) || undefined}>
+      <Variant {...props} />
+    </div>
+  );
 };

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Copy, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { Puck, usePuck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
@@ -111,25 +112,27 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
     <>
       <div
         dir="rtl"
-        className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2"
+        className="mb-3 flex flex-col items-stretch gap-1.5 border-b border-slate-200 pb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
       >
         <span className="min-w-0 truncate text-sm font-bold text-slate-700">{label}</span>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() =>
               dispatch({ type: "duplicate", sourceIndex: selector.index, sourceZone: selector.zone })
             }
-            className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
           >
-            تکثیر
+            <Copy className="size-4" aria-hidden />
+            <span>تکثیر</span>
           </button>
           <button
             type="button"
             onClick={() => dispatch({ type: "remove", index: selector.index, zone: selector.zone })}
-            className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-600 transition hover:bg-red-50 hover:text-red-600"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
           >
-            حذف
+            <Trash2 className="size-4" aria-hidden />
+            <span>حذف</span>
           </button>
         </div>
       </div>

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
+import { toneBgClass, type Tone } from "./shared";
 
 export interface ImageTilesProps {
   /** portrait: عکس عمودی (پوشاک)، square: کارت گرد (سوپرمارکت/گجت)، circle: دایره (آرایشی) */
@@ -12,6 +13,8 @@ export interface ImageTilesProps {
   gap?: "tight" | "normal" | "wide";
   showHeading?: boolean;
   showLabel?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین می‌آید؛
@@ -33,6 +36,7 @@ export const ImageTiles = ({
   gap = "normal",
   showHeading = true,
   showLabel = true,
+  background = "none",
 }: ImageTilesProps) => {
   const { basePath, catalog } = useStore();
   const tiles = catalog.categories.map((c) => ({
@@ -43,7 +47,7 @@ export const ImageTiles = ({
   const gapClass = gapMap[gap] ?? gapMap.normal;
 
   return (
-    <section dir="rtl" className="my-10 flex flex-col gap-6">
+    <section dir="rtl" className={cn("my-10 flex flex-col gap-6", toneBgClass(background))}>
       {showHeading ? (
         <h2 className="text-center font-display text-3xl font-bold md:text-4xl">{HEADING}</h2>
       ) : null}

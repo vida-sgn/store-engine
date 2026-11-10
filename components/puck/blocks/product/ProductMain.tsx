@@ -13,6 +13,7 @@ import { formatNumber } from "@/lib/catalog";
 import { ProductActions } from "./ProductActions";
 import { buildGallery, ProductGallery } from "./ProductGallery";
 import { NeedsContext } from "./shared";
+import { toneBgClass, type Tone } from "../shared";
 import { themeProductMains } from "@/components/themes/product-mains";
 
 export interface ProductMainProps {
@@ -22,6 +23,8 @@ export interface ProductMainProps {
   showPriceChart?: boolean;
   showConsult?: boolean;
   showPriceRequest?: boolean;
+  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
+  background?: "none" | Tone;
 }
 
 const MAX_HIGHLIGHTS = 6;
@@ -245,8 +248,13 @@ const MarketProductMain = ({
 };
 
 /** بخش اصلی صفحه محصول؛ هر تم چیدمان خودش را دارد */
-export const ProductMain = (props: ProductMainProps) => {
+export const ProductMain = ({ background = "none", ...props }: ProductMainProps) => {
   const { themeId } = useStore();
   const Variant = themeProductMains[themeId] ?? MarketProductMain;
-  return <Variant {...props} />;
+  // چیدمان هر تم جداست، پس پس‌زمینه روی یک پوستهٔ مشترک اعمال می‌شود
+  return (
+    <div className={toneBgClass(background) || undefined}>
+      <Variant {...props} />
+    </div>
+  );
 };
