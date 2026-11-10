@@ -9,10 +9,32 @@ import { resolveHref, toneBgClass, type Tone } from "../shared";
 export type ArchHeroProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** شکل قاب عکس */
+  frameShape?: "arch" | "pill" | "rounded";
+  /** جای عکس نسبت به متن */
+  imageSide?: "start" | "end";
+  /** نمایش دکمهٔ دوم */
+  showSecondaryCta?: boolean;
 };
 
+const archFrame = {
+  arch: "rounded-t-full",
+  pill: "rounded-full",
+  rounded: "rounded-[2rem]",
+} as const;
+
+const archColumns = {
+  end: "md:grid-cols-[1.1fr_1fr]",
+  start: "md:grid-cols-[1fr_1.1fr]",
+} as const;
+
 /** بنر گلبرگ: عکس در قاب طاقی کنار تیتر بزرگ و دو دکمه */
-export const ArchHero = ({ background = "none" }: ArchHeroProps) => {
+export const ArchHero = ({
+  background = "none",
+  frameShape = "arch",
+  imageSide = "end",
+  showSecondaryCta = true,
+}: ArchHeroProps) => {
   // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/golbarg/model.jpg";
   const EYEBROW = "روتین پاییزه";
@@ -25,7 +47,14 @@ export const ArchHero = ({ background = "none" }: ArchHeroProps) => {
 
   const { basePath } = useStore();
   return (
-    <section dir="rtl" className={cn("my-6 grid items-center gap-8 overflow-hidden rounded-[2.5rem] bg-[#fbe4e0] p-6 text-[#3a1f2b] md:grid-cols-[1.1fr_1fr] md:p-12", toneBgClass(background))}>
+    <section
+      dir="rtl"
+      className={cn(
+        "my-6 grid items-center gap-8 overflow-hidden rounded-[2.5rem] bg-[#fbe4e0] p-6 text-[#3a1f2b] md:p-12",
+        archColumns[imageSide],
+        toneBgClass(background)
+      )}
+    >
       <div className="flex flex-col gap-4">
         {EYEBROW ? <span className="self-start rounded-full bg-white px-3 py-1 text-xs font-bold text-brand">{EYEBROW}</span> : null}
         <h1 className="font-display text-5xl leading-[1.15] font-bold md:text-7xl">{TITLE}</h1>
@@ -36,14 +65,22 @@ export const ArchHero = ({ background = "none" }: ArchHeroProps) => {
               {CTA_TEXT}
             </Link>
           ) : null}
-          {SECONDARY_TEXT ? (
+          {showSecondaryCta && SECONDARY_TEXT ? (
             <Link href={resolveHref(basePath, SECONDARY_LINK)} className="rounded-full bg-white px-7 py-3.5 text-sm font-bold">
               {SECONDARY_TEXT}
             </Link>
           ) : null}
         </div>
       </div>
-      <img src={IMAGE} alt="" className="mx-auto aspect-[4/5] w-full max-w-sm rounded-t-full object-cover shadow-xl shadow-[#c2185b]/10" />
+      <img
+        src={IMAGE}
+        alt=""
+        className={cn(
+          "mx-auto aspect-[4/5] w-full max-w-sm object-cover shadow-xl shadow-[#c2185b]/10",
+          archFrame[frameShape],
+          imageSide === "start" && "md:order-first"
+        )}
+      />
     </section>
   );
 };
@@ -51,10 +88,26 @@ export const ArchHero = ({ background = "none" }: ArchHeroProps) => {
 export type SkinFinderProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** تعداد ستون گزینه‌ها در دسکتاپ */
+  columns?: 2 | 4;
+  /** چینش محتوا */
+  align?: "start" | "center";
+  /** نمایش توضیح زیر نام هر نوع پوست */
+  showHint?: boolean;
 };
 
+const skinColumns = {
+  2: "md:grid-cols-2",
+  4: "md:grid-cols-4",
+} as const;
+
 /** «پوستت چه نوعی است؟»: میان‌بُر به محصولات مناسب هر نوع پوست */
-export const SkinFinder = ({ background = "none" }: SkinFinderProps) => {
+export const SkinFinder = ({
+  background = "none",
+  columns = 4,
+  align = "center",
+  showHint = true,
+}: SkinFinderProps) => {
   // TODO(backend): عنوان، توضیح و گزینه‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "پوستت چه نوعی است؟";
   const TEXT = "نوع پوستت را انتخاب کن تا محصولاتی را ببینی که برای همان ساخته شده‌اند.";
@@ -68,10 +121,17 @@ export const SkinFinder = ({ background = "none" }: SkinFinderProps) => {
   const { basePath } = useStore();
   if (!OPTIONS.length) return <></>;
   return (
-    <section dir="rtl" className={cn("my-10 flex flex-col items-center gap-5 rounded-[2.5rem] bg-white px-4 py-10 text-center text-[#3a1f2b] ring-1 ring-[#f1d5cf]", toneBgClass(background))}>
+    <section
+      dir="rtl"
+      className={cn(
+        "my-10 flex flex-col gap-5 rounded-[2.5rem] bg-white px-4 py-10 text-[#3a1f2b] ring-1 ring-[#f1d5cf]",
+        align === "center" ? "items-center text-center" : "items-start text-start",
+        toneBgClass(background)
+      )}
+    >
       <h2 className="font-display text-4xl font-bold">{HEADING}</h2>
       {TEXT ? <p className="max-w-lg text-sm leading-7 text-[#8a6b72]">{TEXT}</p> : null}
-      <div className="grid w-full max-w-3xl grid-cols-2 gap-3 md:grid-cols-4">
+      <div className={cn("grid w-full max-w-3xl grid-cols-2 gap-3", skinColumns[columns])}>
         {OPTIONS.map((o, i) => (
           <Link
             key={i}
@@ -79,7 +139,7 @@ export const SkinFinder = ({ background = "none" }: SkinFinderProps) => {
             className="flex flex-col gap-1 rounded-3xl bg-[#fff6f4] p-5 ring-1 ring-[#f1d5cf] transition hover:bg-[#fbe4e0] hover:ring-brand"
           >
             <span className="font-display text-2xl font-bold">{o.label}</span>
-            <span className="text-xs text-[#8a6b72]">{o.hint}</span>
+            {showHint ? <span className="text-xs text-[#8a6b72]">{o.hint}</span> : null}
           </Link>
         ))}
       </div>

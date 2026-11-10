@@ -47,7 +47,7 @@ import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
 import { booleanField } from "./blocks/product/shared";
-import { backgroundField, toneOptions } from "./blocks/shared";
+import { backgroundField, radiusField, toneOptions } from "./blocks/shared";
 import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
@@ -434,68 +434,270 @@ export const puckConfig: Config<Props> = {
     },
     SplitHero: {
       label: "بنر دو پنلی تمام‌قد",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        layout: {
+          type: "radio",
+          label: "چیدمان پنل‌ها",
+          options: [
+            { label: "دو نیمهٔ مساوی", value: "split" },
+            { label: "پنل اول بزرگ‌تر", value: "wideMain" },
+          ],
+        },
+        contentAlign: {
+          type: "radio",
+          label: "چینش متن",
+          options: [
+            { label: "راست‌چین", value: "start" },
+            { label: "وسط‌چین", value: "center" },
+          ],
+        },
+        height: {
+          type: "radio",
+          label: "ارتفاع پنل‌ها",
+          options: [
+            { label: "معمولی", value: "md" },
+            { label: "بلند", value: "lg" },
+          ],
+        },
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", layout: "split", contentAlign: "start", height: "md" },
       render: SplitHero,
     },
     Marquee: {
       label: "نوار متن یک‌خطی",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        size: {
+          type: "radio",
+          label: "اندازهٔ متن",
+          options: [
+            { label: "کوچک", value: "sm" },
+            { label: "متوسط", value: "md" },
+            { label: "بزرگ", value: "lg" },
+          ],
+        },
+        padding: {
+          type: "radio",
+          label: "فاصلهٔ عمودی",
+          options: [
+            { label: "کم", value: "sm" },
+            { label: "معمولی", value: "md" },
+            { label: "زیاد", value: "lg" },
+          ],
+        },
+        separator: {
+          type: "radio",
+          label: "جداکنندهٔ عبارت‌ها",
+          options: [
+            { label: "نقطه (·)", value: "dot" },
+            { label: "ستاره (★)", value: "star" },
+            { label: "خط تیره (—)", value: "dash" },
+          ],
+        },
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", size: "md", padding: "md", separator: "dot" },
       render: Marquee,
     },
     Lookbook: {
       label: "استایل با کالاهای خریدنی",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        imageSide: {
+          type: "radio",
+          label: "جای عکس استایل",
+          options: [
+            { label: "سمت راست", value: "start" },
+            { label: "سمت چپ", value: "end" },
+          ],
+        },
+        columns: {
+          type: "select",
+          label: "تعداد کالاها",
+          options: [
+            { label: "۲", value: 2 },
+            { label: "۳", value: 3 },
+          ],
+        },
+        showPrice: booleanField("نمایش قیمت"),
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", imageSide: "start", columns: 2, showPrice: true },
       render: Lookbook,
     },
     BentoHero: {
       label: "بنر کاشی‌ای نامتقارن",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        mainSide: {
+          type: "radio",
+          label: "جای کاشی اصلی",
+          options: [
+            { label: "شروع ردیف", value: "start" },
+            { label: "پایان ردیف", value: "end" },
+          ],
+        },
+        gap: {
+          type: "radio",
+          label: "فاصلهٔ کاشی‌ها",
+          options: [
+            { label: "کم", value: "sm" },
+            { label: "معمولی", value: "md" },
+            { label: "زیاد", value: "lg" },
+          ],
+        },
+        radius: radiusField,
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", mainSide: "start", gap: "md", radius: "lg" },
       render: BentoHero,
     },
     DealsRail: {
       label: "ریل پیشنهاد با شمارنده",
-      fields: { limit: limitField(), background: backgroundField },
-      defaultProps: { limit: 8, background: "none" },
+      fields: {
+        limit: limitField(),
+        columns: {
+          type: "select",
+          label: "تعداد کارت در نما",
+          options: [
+            { label: "۲", value: 2 },
+            { label: "۳", value: 3 },
+            { label: "۴", value: 4 },
+          ],
+        },
+        showBadge: booleanField("نمایش شمارندهٔ زمان"),
+        background: backgroundField,
+      },
+      defaultProps: { limit: 8, background: "none", columns: 4, showBadge: true },
       render: DealsRail,
     },
     FeatureBanner: {
       label: "معرفی محصول با ویژگی‌ها",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        imageSide: {
+          type: "radio",
+          label: "جای عکس محصول",
+          options: [
+            { label: "سمت راست", value: "start" },
+            { label: "سمت چپ", value: "end" },
+          ],
+        },
+        radius: radiusField,
+        showPoints: booleanField("نمایش فهرست ویژگی‌ها"),
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", imageSide: "end", radius: "lg", showPoints: true },
       render: FeatureBanner,
     },
     ArticleCards: {
       label: "کارت‌های مقاله و راهنما",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        columns: {
+          type: "select",
+          label: "تعداد ستون‌ها",
+          options: [
+            { label: "۲", value: 2 },
+            { label: "۳", value: 3 },
+          ],
+        },
+        showTag: booleanField("نمایش برچسب مقاله"),
+        radius: radiusField,
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", columns: 3, showTag: true, radius: "md" },
       render: ArticleCards,
     },
     ArchHero: {
       label: "بنر طاقی با تیتر بزرگ",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        frameShape: {
+          type: "radio",
+          label: "شکل قاب عکس",
+          options: [
+            { label: "طاقی", value: "arch" },
+            { label: "بیضی", value: "pill" },
+            { label: "گوشه‌گرد", value: "rounded" },
+          ],
+        },
+        imageSide: {
+          type: "radio",
+          label: "جای عکس",
+          options: [
+            { label: "سمت راست", value: "start" },
+            { label: "سمت چپ", value: "end" },
+          ],
+        },
+        showSecondaryCta: booleanField("نمایش دکمهٔ دوم"),
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", frameShape: "arch", imageSide: "end", showSecondaryCta: true },
       render: ArchHero,
     },
     SkinFinder: {
       label: "میان‌بُر انتخاب نوع پوست",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        columns: {
+          type: "select",
+          label: "تعداد ستون گزینه‌ها",
+          options: [
+            { label: "۲", value: 2 },
+            { label: "۴", value: 4 },
+          ],
+        },
+        align: {
+          type: "radio",
+          label: "چینش محتوا",
+          options: [
+            { label: "راست‌چین", value: "start" },
+            { label: "وسط‌چین", value: "center" },
+          ],
+        },
+        showHint: booleanField("نمایش توضیح هر گزینه"),
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", columns: 4, align: "center", showHint: true },
       render: SkinFinder,
     },
     PhotoHero: {
       label: "بنر تصویری با جستجو",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        height: {
+          type: "radio",
+          label: "ارتفاع بنر",
+          options: [
+            { label: "کوتاه", value: "sm" },
+            { label: "معمولی", value: "md" },
+            { label: "بلند", value: "lg" },
+          ],
+        },
+        align: {
+          type: "radio",
+          label: "چینش محتوا",
+          options: [
+            { label: "راست‌چین", value: "start" },
+            { label: "وسط‌چین", value: "center" },
+          ],
+        },
+        showSearch: booleanField("نمایش نوار جستجو"),
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", height: "md", align: "start", showSearch: true },
       render: PhotoHero,
     },
     BundleCard: {
       label: "بسته کالاهای مکمل",
-      fields: { background: backgroundField },
-      defaultProps: { background: "none" },
+      fields: {
+        layout: {
+          type: "radio",
+          label: "چیدمان",
+          options: [
+            { label: "کنار هم", value: "split" },
+            { label: "زیر هم", value: "stacked" },
+          ],
+        },
+        radius: radiusField,
+        showImages: booleanField("نمایش تصویرها"),
+        background: backgroundField,
+      },
+      defaultProps: { background: "none", layout: "split", radius: "xl", showImages: true },
       render: BundleCard,
     },
     CartPage: {
@@ -1513,28 +1715,39 @@ export const puckConfig: Config<Props> = {
 };
 
 
+/** دسته‌های مشترک بین همهٔ تم‌ها، به ترتیب نمایش */
+const SHARED_CATEGORY_KEYS = ["storefront", "general", "product", "listing", "customer", "tiles"] as const;
+
+/** چهار دستهٔ صنفی؛ هیچ‌کدام هرگز حذف نمی‌شوند تا گروه انگلیسی «Other» ساخته نشود */
+const INDUSTRY_CATEGORY_KEYS = ["terme", "pixel", "golbarg", "sabzineh"] as const;
+
 /**
- * فیلتر هوشمند دسته‌بندی بلوک‌ها بر اساس تم فعال فروشگاه:
- * بلوک‌های اختصاصی تم فعال را در بالاترین بخش پنل قرار می‌دهد و بلوک‌های اختصاصی سایر تم‌ها را مخفی می‌کند.
+ * چیدمان دسته‌بندی بلوک‌ها بر اساس تم فعال فروشگاه:
+ * - تم صنفی فعال اول می‌آید، بعد دسته‌های مشترک، بعد سه دستهٔ صنفی دیگر.
+ * - در تم «بازار» دسته‌های مشترک اول می‌آیند و بعد هر چهار دستهٔ صنفی.
+ * هیچ دسته‌ای حذف نمی‌شود: هر ۴۲ کامپوننت در یک دستهٔ دیده‌شدنی هستند، پس Puck
+ * هرگز گروه پیش‌فرض «Other» را رندر نمی‌کند.
  */
 export function getPuckConfigForTheme(themeId: ThemeId = "market"): Config<Props> {
-  const themeSpecificCategories: ThemeId[] = ["terme", "pixel", "golbarg", "sabzineh"];
   const baseCategories = puckConfig.categories ?? {};
-  const filteredCategories: NonNullable<Config<Props>["categories"]> = {};
+  const activeIndustry = INDUSTRY_CATEGORY_KEYS.find((key) => key === themeId);
+  const otherIndustries = INDUSTRY_CATEGORY_KEYS.filter((key) => key !== activeIndustry);
 
-  // ۱. اگر تم فعال بلوک اختصاصی دارد، دسته‌بندی خودش را اول از همه بگذار
-  if (themeId !== "market" && baseCategories[themeId]) {
-    filteredCategories[themeId] = baseCategories[themeId];
+  const order: string[] = activeIndustry
+    ? [activeIndustry, ...SHARED_CATEGORY_KEYS, ...otherIndustries]
+    : [...SHARED_CATEGORY_KEYS, ...INDUSTRY_CATEGORY_KEYS];
+
+  const orderedCategories: NonNullable<Config<Props>["categories"]> = {};
+  for (const key of order) {
+    if (baseCategories[key]) orderedCategories[key] = baseCategories[key];
   }
-
-  // ۲. دسته‌بندی‌های عمومی را اضافه کن و دسته‌بندی سایر تم‌ها را مخفی کن
+  // هر دستهٔ تازه‌ای که بعداً اضافه شود، در پایان می‌آید تا هیچ کامپوننتی بی‌دسته نماند
   for (const [key, value] of Object.entries(baseCategories)) {
-    if (themeSpecificCategories.includes(key as ThemeId)) continue;
-    filteredCategories[key] = value;
+    if (!orderedCategories[key]) orderedCategories[key] = value;
   }
 
   return {
     ...puckConfig,
-    categories: filteredCategories,
+    categories: orderedCategories,
   };
 }

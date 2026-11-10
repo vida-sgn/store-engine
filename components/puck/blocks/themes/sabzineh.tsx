@@ -6,15 +6,32 @@ import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
-import { toneBgClass, type Tone } from "../shared";
+import { radiusClass, toneBgClass, type RadiusToken, type Tone } from "../shared";
 
 export type PhotoHeroProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** ارتفاع بنر */
+  height?: "sm" | "md" | "lg";
+  /** چینش محتوا */
+  align?: "start" | "center";
+  /** نمایش نوار جستجو */
+  showSearch?: boolean;
 };
 
+const photoHeroHeight = {
+  sm: "py-8 md:py-12",
+  md: "py-12 md:py-20",
+  lg: "py-16 md:py-28",
+} as const;
+
 /** بنر عکس‌دار سبزینه با جستجوی بزرگ وسطش؛ در سوپرمارکت مشتری بیشتر جستجو می‌کند تا مرور */
-export const PhotoHero = ({ background = "none" }: PhotoHeroProps) => {
+export const PhotoHero = ({
+  background = "none",
+  height = "md",
+  align = "start",
+  showSearch = true,
+}: PhotoHeroProps) => {
   // TODO(backend): تصویر، برچسب، عنوان و متن راهنمای جستجو بعداً از پنل مدیریت و API خوانده می‌شوند
   const IMAGE = "/demo/sabzineh/veg-hero.jpg";
   const BADGE = "زودترین ارسال: امروز ۱۸ تا ۲۰";
@@ -27,20 +44,40 @@ export const PhotoHero = ({ background = "none" }: PhotoHeroProps) => {
     <section dir="rtl" className={cn("relative my-6 overflow-hidden rounded-[2rem] text-white", toneBgClass(background))}>
       <img src={IMAGE} alt="" className="absolute inset-0 size-full object-cover" />
       <span className="absolute inset-0 bg-gradient-to-l from-[#17301f]/90 via-[#17301f]/60 to-transparent" />
-      <div className="relative flex max-w-xl flex-col gap-4 p-6 py-12 md:p-12 md:py-20">
+      <div
+        className={cn(
+          "relative flex max-w-xl flex-col gap-4 p-6 md:p-12",
+          photoHeroHeight[height],
+          align === "center" ? "mx-auto items-center text-center" : ""
+        )}
+      >
         {BADGE ? (
-          <span className="flex items-center gap-1.5 self-start rounded-full bg-[#f5c84c] px-3 py-1.5 text-xs font-bold text-[#17301f]">
+          <span
+            className={cn(
+              "flex items-center gap-1.5 rounded-full bg-[#f5c84c] px-3 py-1.5 text-xs font-bold text-[#17301f]",
+              align === "center" ? "self-center" : "self-start"
+            )}
+          >
             <Clock className="size-4" />
             {BADGE}
           </span>
         ) : null}
         <h1 className="font-display text-5xl leading-tight md:text-6xl">{TITLE}</h1>
         {TEXT ? <p className="text-[15px] leading-8 text-white/85">{TEXT}</p> : null}
-        <form action={`${basePath}/search`} role="search" className="mt-2 flex h-14 items-center gap-2 rounded-full bg-white p-1.5 ps-5 text-[#17301f]">
-          <Search className="size-5 shrink-0 text-[#5f7a66]" />
-          <input name="q" type="search" placeholder={SEARCH_PLACEHOLDER} aria-label="جستجو" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-          <button type="submit" className="h-full rounded-full bg-brand px-5 text-sm font-bold text-white">جستجو</button>
-        </form>
+        {showSearch ? (
+          <form
+            action={`${basePath}/search`}
+            role="search"
+            className={cn(
+              "mt-2 flex h-14 items-center gap-2 rounded-full bg-white p-1.5 ps-5 text-[#17301f]",
+              align === "center" ? "w-full text-start" : ""
+            )}
+          >
+            <Search className="size-5 shrink-0 text-[#5f7a66]" />
+            <input name="q" type="search" placeholder={SEARCH_PLACEHOLDER} aria-label="جستجو" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+            <button type="submit" className="h-full rounded-full bg-brand px-5 text-sm font-bold text-white">جستجو</button>
+          </form>
+        ) : null}
       </div>
     </section>
   );
@@ -49,10 +86,26 @@ export const PhotoHero = ({ background = "none" }: PhotoHeroProps) => {
 export type BundleCardProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** چینش تصویر و متن */
+  layout?: "split" | "stacked";
+  /** گردی گوشه‌ها */
+  radius?: RadiusToken;
+  /** نمایش تصویر بسته و بندانگشتی کالاها */
+  showImages?: boolean;
 };
 
+const bundleLayout = {
+  split: "md:grid-cols-[1fr_1.3fr]",
+  stacked: "md:grid-cols-1",
+} as const;
+
 /** بسته آماده: چند کالای مکمل با یک دکمه به سبد اضافه می‌شوند */
-export const BundleCard = ({ background = "none" }: BundleCardProps) => {
+export const BundleCard = ({
+  background = "none",
+  layout = "split",
+  radius = "xl",
+  showImages = true,
+}: BundleCardProps) => {
   // TODO(backend): تصویر، عنوان، متن و کالاهای این بسته بعداً از پنل مدیریت و API خوانده می‌شوند
   const IMAGE = "/demo/sabzineh/bread.jpg";
   const TITLE = "بسته صبحانه";
@@ -72,15 +125,23 @@ export const BundleCard = ({ background = "none" }: BundleCardProps) => {
   const allIn = products.every((p) => (lines[p.id] ?? 0) > 0);
 
   return (
-    <section dir="rtl" className={cn("my-8 grid overflow-hidden rounded-[2rem] bg-[#fff5d6] text-[#17301f] md:grid-cols-[1fr_1.3fr]", toneBgClass(background))}>
-      <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover" />
+    <section
+      dir="rtl"
+      className={cn(
+        "my-8 grid overflow-hidden bg-[#fff5d6] text-[#17301f]",
+        radiusClass[radius],
+        bundleLayout[layout],
+        toneBgClass(background)
+      )}
+    >
+      {showImages ? <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover" /> : null}
       <div className="flex flex-col gap-4 p-6 md:p-8">
         <h2 className="font-display text-4xl">{TITLE}</h2>
         {TEXT ? <p className="text-sm leading-7 text-[#3d5a44]">{TEXT}</p> : null}
         <ul className="flex flex-wrap gap-2">
           {products.map((p) => (
             <li key={p.id} className="flex items-center gap-2 rounded-full bg-white py-1 ps-1 pe-3 text-xs">
-              <img src={p.image} alt="" className="size-8 rounded-full object-cover" />
+              {showImages ? <img src={p.image} alt="" className="size-8 rounded-full object-cover" /> : null}
               {p.title}
             </li>
           ))}

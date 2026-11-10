@@ -46,6 +46,28 @@ export const backgroundField = {
 };
 
 /**
+ * مقیاس مشترک گردی گوشه‌ها برای بلاک‌های تم.
+ * کلاس‌ها همه لیترال‌اند (نام کلاس هرگز در زمان اجرا ساخته نمی‌شود).
+ */
+export const radiusClass = {
+  md: "rounded-2xl",
+  lg: "rounded-3xl",
+  xl: "rounded-[2rem]",
+} as const;
+
+export type RadiusToken = keyof typeof radiusClass;
+
+export const radiusField = {
+  type: "radio" as const,
+  label: "گردی گوشه‌ها",
+  options: [
+    { label: "متوسط", value: "md" as const },
+    { label: "زیاد", value: "lg" as const },
+    { label: "خیلی زیاد", value: "xl" as const },
+  ],
+};
+
+/**
  * لینک‌های واردشده در ادیتور می‌توانند نسبی باشند (مثل `category/lighting`)
  * تا یک چیدمان برای هر فروشگاه و هر دامنه‌ای درست کار کند.
  */

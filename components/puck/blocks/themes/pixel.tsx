@@ -8,15 +8,32 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { discountPercent, formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { resolveHref, toneBgClass, tones, type Tone } from "../shared";
+import { radiusClass, resolveHref, toneBgClass, tones, type RadiusToken, type Tone } from "../shared";
 
 export type BentoHeroProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** جای کاشی بزرگ معرفی محصول */
+  mainSide?: "start" | "end";
+  /** فاصلهٔ بین کاشی‌ها */
+  gap?: "sm" | "md" | "lg";
+  /** گردی گوشه کاشی‌ها */
+  radius?: RadiusToken;
 };
 
+const bentoGap = {
+  sm: "gap-2",
+  md: "gap-3",
+  lg: "gap-5",
+} as const;
+
 /** بنر کاشی‌ای پیکسل: یک کاشی بزرگ معرفی محصول و چند کاشی کوچک دسته‌ها */
-export const BentoHero = ({ background = "none" }: BentoHeroProps) => {
+export const BentoHero = ({
+  background = "none",
+  mainSide = "start",
+  gap = "md",
+  radius = "lg",
+}: BentoHeroProps) => {
   // TODO(backend): کاشی‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
   const TILES = [
     {
@@ -36,14 +53,19 @@ export const BentoHero = ({ background = "none" }: BentoHeroProps) => {
   const { basePath } = useStore();
   if (!TILES.length) return <></>;
   return (
-    <section dir="rtl" className={cn("my-6 grid gap-3 text-slate-100 md:grid-cols-4 md:grid-rows-2", toneBgClass(background))}>
+    <section
+      dir="rtl"
+      className={cn("my-6 grid text-slate-100 md:grid-cols-4 md:grid-rows-2", bentoGap[gap], toneBgClass(background))}
+    >
       {TILES.slice(0, 5).map((t, i) => (
         <Link
           key={i}
           href={resolveHref(basePath, t.link)}
           className={cn(
-            "group relative flex min-h-44 flex-col justify-end overflow-hidden rounded-3xl bg-surface p-5 ring-1 ring-white/10",
-            i === 0 && "min-h-[360px] md:col-span-2 md:row-span-2 md:min-h-[460px] md:p-8"
+            "group relative flex min-h-44 flex-col justify-end overflow-hidden bg-surface p-5 ring-1 ring-white/10",
+            radiusClass[radius],
+            i === 0 && "min-h-[360px] md:col-span-2 md:row-span-2 md:min-h-[460px] md:p-8",
+            i === 0 && mainSide === "end" && "md:col-start-3"
           )}
         >
           <img src={t.image} alt="" className="absolute inset-0 size-full object-cover opacity-80 transition duration-700 group-hover:scale-105" />
@@ -86,10 +108,25 @@ export interface DealsRailProps {
   limit?: number;
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** تعداد کارت‌های هم‌زمان در ریل (کارت‌ها پهن‌تر/باریک‌تر می‌شوند) */
+  columns?: 2 | 3 | 4;
+  /** نمایش شمارندهٔ زمان باقی‌مانده */
+  showBadge?: boolean;
 }
 
+const dealsCardWidth = {
+  2: "w-72 shrink-0 snap-start md:w-80",
+  3: "w-60 shrink-0 snap-start md:w-64",
+  4: "w-48 shrink-0 snap-start md:w-56",
+} as const;
+
 /** ریل پیشنهادهای امروز با شمارنده؛ کالاهای تخفیف‌دار کاتالوگ */
-export const DealsRail = ({ limit = 8, background = "none" }: DealsRailProps) => {
+export const DealsRail = ({
+  limit = 8,
+  background = "none",
+  columns = 4,
+  showBadge = true,
+}: DealsRailProps) => {
   // TODO(backend): عنوان واقعی این ریل بعداً از پنل مدیریت و API خوانده می‌شود
   const HEADING = "پیشنهادهای امروز";
 
@@ -115,18 +152,20 @@ export const DealsRail = ({ limit = 8, background = "none" }: DealsRailProps) =>
           <Zap className="size-6 text-brand-ink" />
           {HEADING}
         </h2>
-        <div dir="ltr" className="flex items-center gap-1.5" aria-label="زمان باقی‌مانده">
-          {parts.map((p, i) => (
-            <span key={i} className="flex items-center gap-1.5">
-              {i > 0 ? <span className="text-slate-500">:</span> : null}
-              <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-[#0b0f17] px-1.5 font-bold text-brand-ink tabular-nums ring-1 ring-white/10">{p}</span>
-            </span>
-          ))}
-        </div>
+        {showBadge ? (
+          <div dir="ltr" className="flex items-center gap-1.5" aria-label="زمان باقی‌مانده">
+            {parts.map((p, i) => (
+              <span key={i} className="flex items-center gap-1.5">
+                {i > 0 ? <span className="text-slate-500">:</span> : null}
+                <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-[#0b0f17] px-1.5 font-bold text-brand-ink tabular-nums ring-1 ring-white/10">{p}</span>
+              </span>
+            ))}
+          </div>
+        ) : null}
       </div>
       <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-1">
         {deals.map((p) => (
-          <ProductCard key={p.id} product={p} className="w-48 shrink-0 snap-start md:w-56" />
+          <ProductCard key={p.id} product={p} className={dealsCardWidth[columns]} />
         ))}
         <Link href={`${basePath}/category/all?sort=discount`} className="grid w-36 shrink-0 place-items-center rounded-2xl text-sm font-bold text-brand-ink ring-1 ring-white/10">
           همه پیشنهادها
@@ -139,10 +178,21 @@ export const DealsRail = ({ limit = 8, background = "none" }: DealsRailProps) =>
 export type FeatureBannerProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** جای عکس محصول */
+  imageSide?: "start" | "end";
+  /** گردی گوشه‌ها */
+  radius?: RadiusToken;
+  /** نمایش فهرست ویژگی‌ها */
+  showPoints?: boolean;
 };
 
 /** بنر معرفی یک محصول شاخص با فهرست ویژگی‌ها */
-export const FeatureBanner = ({ background = "none" }: FeatureBannerProps) => {
+export const FeatureBanner = ({
+  background = "none",
+  imageSide = "end",
+  radius = "lg",
+  showPoints = true,
+}: FeatureBannerProps) => {
   // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const IMAGE = "/demo/pixel/watch.jpg";
   const EYEBROW = "معرفی ویژه";
@@ -157,7 +207,8 @@ export const FeatureBanner = ({ background = "none" }: FeatureBannerProps) => {
     <section
       dir="rtl"
       className={cn(
-        "my-8 grid overflow-hidden rounded-3xl bg-surface text-slate-100 ring-1 ring-white/10 md:grid-cols-2",
+        "my-8 grid overflow-hidden bg-surface text-slate-100 ring-1 ring-white/10 md:grid-cols-2",
+        radiusClass[radius],
         // کارت تیره با متن روشن است؛ با پالت، رنگ متن هم عوض می‌شود تا خوانا بماند
         background !== "none" && tones[background]
       )}
@@ -165,7 +216,7 @@ export const FeatureBanner = ({ background = "none" }: FeatureBannerProps) => {
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
         {EYEBROW ? <span className="text-xs font-bold text-brand-ink">{EYEBROW}</span> : null}
         <h2 className="font-display text-3xl leading-tight font-bold md:text-4xl">{TITLE}</h2>
-        {lines.length ? (
+        {showPoints && lines.length ? (
           <ul className="grid grid-cols-2 gap-2">
             {lines.map((l, i) => (
               <li key={i} className="rounded-xl bg-white/[0.05] px-3 py-2.5 text-sm ring-1 ring-white/10">{l}</li>
@@ -179,7 +230,11 @@ export const FeatureBanner = ({ background = "none" }: FeatureBannerProps) => {
           </Link>
         ) : null}
       </div>
-      <img src={IMAGE} alt="" className="h-full min-h-72 w-full object-cover max-md:order-first" />
+      <img
+        src={IMAGE}
+        alt=""
+        className={cn("h-full min-h-72 w-full object-cover max-md:order-first", imageSide === "start" && "md:order-first")}
+      />
     </section>
   );
 };
@@ -187,10 +242,26 @@ export const FeatureBanner = ({ background = "none" }: FeatureBannerProps) => {
 export type ArticleCardsProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** تعداد ستون کارت‌ها در دسکتاپ */
+  columns?: 2 | 3;
+  /** نمایش برچسب دسته روی کارت */
+  showTag?: boolean;
+  /** گردی گوشه کارت‌ها */
+  radius?: RadiusToken;
 };
 
+const articleColumns = {
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-3",
+} as const;
+
 /** کارت‌های راهنمای خرید و مقاله؛ برای فروشگاه‌هایی که مشتری قبل از خرید تحقیق می‌کند */
-export const ArticleCards = ({ background = "none" }: ArticleCardsProps) => {
+export const ArticleCards = ({
+  background = "none",
+  columns = 3,
+  showTag = true,
+  radius = "md",
+}: ArticleCardsProps) => {
   // TODO(backend): عنوان و مقاله‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "راهنمای خرید";
   const ITEMS = [
@@ -211,12 +282,16 @@ export const ArticleCards = ({ background = "none" }: ArticleCardsProps) => {
       )}
     >
       {HEADING ? <h2 className="font-display text-2xl font-bold">{HEADING}</h2> : null}
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className={cn("grid gap-3", articleColumns[columns])}>
         {ITEMS.map((a, i) => (
-          <Link key={i} href={resolveHref(basePath, a.link)} className="group flex flex-col overflow-hidden rounded-2xl bg-surface text-slate-100 ring-1 ring-white/10">
+          <Link
+            key={i}
+            href={resolveHref(basePath, a.link)}
+            className={cn("group flex flex-col overflow-hidden bg-surface text-slate-100 ring-1 ring-white/10", radiusClass[radius])}
+          >
             <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-500 group-hover:scale-105" />
             <span className="flex flex-col gap-1.5 p-4">
-              {a.tag ? <span className="text-xs text-brand-ink">{a.tag}</span> : null}
+              {showTag && a.tag ? <span className="text-xs text-brand-ink">{a.tag}</span> : null}
               <span className="leading-7 font-bold">{a.title}</span>
             </span>
           </Link>
