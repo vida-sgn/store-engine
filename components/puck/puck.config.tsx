@@ -281,25 +281,13 @@ export const puckConfig: Config<Props> = {
       title: "کاشی‌ها و ستون‌ها",
       components: ["ImageTiles", "TextColumns"],
     },
-    terme: {
-      title: "پوشاک",
-      components: ["SplitHero", "Marquee", "Lookbook"],
-    },
-    pixel: {
-      title: "گجت",
-      components: ["BentoHero", "DealsRail", "FeatureBanner", "ArticleCards"],
-    },
-    golbarg: {
-      title: "آرایشی",
-      components: ["ArchHero", "SkinFinder"],
-    },
-    sabzineh: {
-      title: "سوپرمارکت",
-      components: ["PhotoHero", "BundleCard"],
-    },
     general: {
       title: "محتوا و عمومی",
       components: ["Container", "Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "Video", "GoogleMaps", "RichText", "Hero", "Features"],
+    },
+    sections: {
+      title: "المان‌های پایه",
+      components: ["SplitHero", "Marquee", "Lookbook", "BentoHero", "DealsRail", "FeatureBanner", "ArticleCards", "ArchHero", "SkinFinder", "PhotoHero", "BundleCard"],
     },
   },
   components: {
@@ -1714,40 +1702,16 @@ export const puckConfig: Config<Props> = {
   },
 };
 
-
-/** دسته‌های مشترک بین همهٔ تم‌ها، به ترتیب نمایش */
-const SHARED_CATEGORY_KEYS = ["storefront", "general", "product", "listing", "customer", "tiles"] as const;
-
-/** چهار دستهٔ صنفی؛ هیچ‌کدام هرگز حذف نمی‌شوند تا گروه انگلیسی «Other» ساخته نشود */
-const INDUSTRY_CATEGORY_KEYS = ["terme", "pixel", "golbarg", "sabzineh"] as const;
-
 /**
- * چیدمان دسته‌بندی بلوک‌ها بر اساس تم فعال فروشگاه:
- * - تم صنفی فعال اول می‌آید، بعد دسته‌های مشترک، بعد سه دستهٔ صنفی دیگر.
- * - در تم «بازار» دسته‌های مشترک اول می‌آیند و بعد هر چهار دستهٔ صنفی.
- * هیچ دسته‌ای حذف نمی‌شود: هر ۴۲ کامپوننت در یک دستهٔ دیده‌شدنی هستند، پس Puck
+ * دسته‌بندی بلوک‌ها دیگر به تم فروشگاه وابسته نیست: همهٔ ۴۲ کامپوننت در دسته‌های
+ * ثابتِ `categories` فهرست شده‌اند (از جمله ۱۱ بلاک تم در «المان‌های پایه»)، پس Puck
  * هرگز گروه پیش‌فرض «Other» را رندر نمی‌کند.
+ *
+ * این تابع برای سازگاری با فراخوانی‌های موجود (صفحه‌ساز و تست‌ها) باقی مانده و
+ * پیکربندی را بدون تغییر برمی‌گرداند؛ `_themeId` عمداً استفاده نمی‌شود.
  */
-export function getPuckConfigForTheme(themeId: ThemeId = "market"): Config<Props> {
-  const baseCategories = puckConfig.categories ?? {};
-  const activeIndustry = INDUSTRY_CATEGORY_KEYS.find((key) => key === themeId);
-  const otherIndustries = INDUSTRY_CATEGORY_KEYS.filter((key) => key !== activeIndustry);
-
-  const order: string[] = activeIndustry
-    ? [activeIndustry, ...SHARED_CATEGORY_KEYS, ...otherIndustries]
-    : [...SHARED_CATEGORY_KEYS, ...INDUSTRY_CATEGORY_KEYS];
-
-  const orderedCategories: NonNullable<Config<Props>["categories"]> = {};
-  for (const key of order) {
-    if (baseCategories[key]) orderedCategories[key] = baseCategories[key];
-  }
-  // هر دستهٔ تازه‌ای که بعداً اضافه شود، در پایان می‌آید تا هیچ کامپوننتی بی‌دسته نماند
-  for (const [key, value] of Object.entries(baseCategories)) {
-    if (!orderedCategories[key]) orderedCategories[key] = value;
-  }
-
-  return {
-    ...puckConfig,
-    categories: orderedCategories,
-  };
+export function getPuckConfigForTheme(_themeId: ThemeId = "market"): Config<Props> {
+  // همهٔ تم‌ها یک فهرست دسته‌بندی مشترک دارند؛ پارامتر فقط برای سازگاری امضا نگه داشته شده است
+  void _themeId;
+  return puckConfig;
 }
