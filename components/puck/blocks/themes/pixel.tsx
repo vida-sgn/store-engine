@@ -8,7 +8,7 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { discountPercent, formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { radiusClass, resolveHref, toneBgClass, tones, type RadiusToken, type Tone } from "../shared";
+import { radiusClass, resolveHref, toneSurface, type RadiusToken, type Tone } from "../shared";
 
 export type BentoHeroProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
@@ -51,18 +51,20 @@ export const BentoHero = ({
   ];
 
   const { basePath } = useStore();
+  const surf = toneSurface(background);
   if (!TILES.length) return <></>;
   return (
     <section
       dir="rtl"
-      className={cn("my-6 grid text-slate-100 md:grid-cols-4 md:grid-rows-2", bentoGap[gap], toneBgClass(background))}
+      className={cn("my-6 grid md:grid-cols-4 md:grid-rows-2", bentoGap[gap], surf && [surf.bg, surf.base])}
     >
       {TILES.slice(0, 5).map((t, i) => (
         <Link
           key={i}
           href={resolveHref(basePath, t.link)}
           className={cn(
-            "group relative flex min-h-44 flex-col justify-end overflow-hidden bg-surface p-5 ring-1 ring-white/10",
+            // کاشی‌ها روی عکس با گرادیان تیره می‌نشینند؛ متنشان همیشه روشن است، مستقل از تن بلاک
+            "group relative flex min-h-44 flex-col justify-end overflow-hidden bg-surface p-5 text-white ring-1 ring-ink/10",
             radiusClass[radius],
             i === 0 && "min-h-[360px] md:col-span-2 md:row-span-2 md:min-h-[460px] md:p-8",
             i === 0 && mainSide === "end" && "md:col-start-3"
@@ -75,7 +77,7 @@ export const BentoHero = ({
             <span className={cn("font-display font-bold", i === 0 ? "text-3xl md:text-5xl md:leading-tight" : "text-lg")}>{t.title}</span>
             {i === 0 && t.text ? <span className="max-w-md text-sm leading-7 text-slate-300">{t.text}</span> : null}
             {t.ctaText ? (
-              <span className={cn("mt-2 flex items-center gap-1.5 self-start text-sm font-bold", i === 0 && "rounded-xl bg-brand px-5 py-3 text-white")}>
+              <span className={cn("mt-2 flex items-center gap-1.5 self-start text-sm font-bold", i === 0 && "rounded-xl bg-brand px-5 py-3 text-on-brand")}>
                 {t.ctaText}
                 <ArrowLeft className="size-4" />
               </span>
@@ -132,6 +134,7 @@ export const DealsRail = ({
 
   const { basePath, catalog } = useStore();
   const left = useSecondsToMidnight();
+  const surf = toneSurface(background);
   const deals = catalog.products.filter((p) => discountPercent(p) > 0 && p.stock > 0).slice(0, limit);
   if (!deals.length) return <></>;
   const parts = left === null ? ["--", "--", "--"] : [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60].map((n) => formatNumber(n).padStart(2, "۰"));
@@ -140,23 +143,23 @@ export const DealsRail = ({
     <section
       dir="rtl"
       className={cn(
-        "my-8 flex flex-col gap-4 rounded-3xl p-4 ring-1 ring-white/10 md:p-6",
-        // گرادیان روی رنگ پس‌زمینه می‌افتد؛ با پالت، جای گرادیان را رنگ می‌گیرد
-        background === "none"
-          ? "bg-gradient-to-l from-brand/25 via-surface to-surface text-slate-100"
-          : tones[background]
+        "my-8 flex flex-col gap-4 rounded-3xl p-4 md:p-6",
+        // گرادیان روی رنگ پس‌زمینه می‌افتد؛ با پالت، جای گرادیان را رنگ می‌گیرد و متن هم با آن عوض می‌شود
+        surf ? [surf.bg, surf.base] : "bg-gradient-to-l from-brand/25 via-surface to-surface text-ink ring-1 ring-ink/10"
       )}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
-          <Zap className="size-6 text-brand-ink" />
+          <Zap className={cn("size-6", surf ? surf.accent : "text-brand-ink-text")} />
           {HEADING}
         </h2>
         {showBadge ? (
           <div dir="ltr" className="flex items-center gap-1.5" aria-label="زمان باقی‌مانده">
             {parts.map((p, i) => (
               <span key={i} className="flex items-center gap-1.5">
-                {i > 0 ? <span className="text-slate-500">:</span> : null}
+                {/* جداکننده روی گرادیان برند می‌نشیند؛ رنگش را از سطح بلاک به ارث می‌برد تا هم روی
+                    گرادیان روشن (تم‌های روشن) و هم تیره (پیکسل) خوانا بماند */}
+                {i > 0 ? <span className={surf ? surf.muted : undefined}>:</span> : null}
                 <span className="grid h-9 min-w-9 place-items-center rounded-lg bg-[#0b0f17] px-1.5 font-bold text-brand-ink tabular-nums ring-1 ring-white/10">{p}</span>
               </span>
             ))}
@@ -167,7 +170,15 @@ export const DealsRail = ({
         {deals.map((p) => (
           <ProductCard key={p.id} product={p} className={dealsCardWidth[columns]} />
         ))}
-        <Link href={`${basePath}/category/all?sort=discount`} className="grid w-36 shrink-0 place-items-center rounded-2xl text-sm font-bold text-brand-ink ring-1 ring-white/10">
+        <Link
+          href={`${basePath}/category/all?sort=discount`}
+          className={cn(
+            "grid w-36 shrink-0 place-items-center rounded-2xl text-sm font-bold",
+            // بدون پالت، لینک روی گرادیان برند می‌نشیند و هیچ اکسنت ثابتی روی آن خوانا نیست؛
+            // پس مثل کارت‌های کنارش روی سطح تم می‌نشیند
+            surf ? [surf.accent, "ring-1 ring-black/10"] : "bg-surface text-brand-ink-text ring-1 ring-ink/10"
+          )}
+        >
           همه تخفیف‌ها
         </Link>
       </div>
@@ -202,29 +213,30 @@ export const FeatureBanner = ({
   const LINK = "product/5";
 
   const { basePath } = useStore();
+  const surf = toneSurface(background);
   const lines = POINTS.split("\n").map((l) => l.trim()).filter(Boolean);
   return (
     <section
       dir="rtl"
       className={cn(
-        "my-8 grid overflow-hidden bg-surface text-slate-100 ring-1 ring-white/10 md:grid-cols-2",
+        "my-8 grid overflow-hidden md:grid-cols-2",
         radiusClass[radius],
         // کارت تیره با متن روشن است؛ با پالت، رنگ متن هم عوض می‌شود تا خوانا بماند
-        background !== "none" && tones[background]
+        surf ? [surf.bg, surf.base] : "bg-surface text-ink ring-1 ring-ink/10"
       )}
     >
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
-        {EYEBROW ? <span className="text-xs font-bold text-brand-ink">{EYEBROW}</span> : null}
+        {EYEBROW ? <span className={cn("text-xs font-bold", surf ? surf.accent : "text-brand-ink-text")}>{EYEBROW}</span> : null}
         <h2 className="font-display text-3xl leading-tight font-bold md:text-4xl">{TITLE}</h2>
         {showPoints && lines.length ? (
           <ul className="grid grid-cols-2 gap-2">
             {lines.map((l, i) => (
-              <li key={i} className="rounded-xl bg-white/[0.05] px-3 py-2.5 text-sm ring-1 ring-white/10">{l}</li>
+              <li key={i} className={cn("rounded-xl px-3 py-2.5 text-sm", surf ? "bg-white ring-1 ring-black/10" : "bg-ink/[0.06] ring-1 ring-ink/10")}>{l}</li>
             ))}
           </ul>
         ) : null}
         {CTA_TEXT ? (
-          <Link href={resolveHref(basePath, LINK)} className="mt-2 flex items-center gap-1.5 self-start rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white">
+          <Link href={resolveHref(basePath, LINK)} className="mt-2 flex items-center gap-1.5 self-start rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand">
             {CTA_TEXT}
             <ArrowLeft className="size-4" />
           </Link>
@@ -271,14 +283,15 @@ export const ArticleCards = ({
   ];
 
   const { basePath } = useStore();
+  const surf = toneSurface(background);
   if (!ITEMS.length) return <></>;
   return (
     <section
       dir="rtl"
       className={cn(
-        "my-8 flex flex-col gap-4 text-slate-100",
+        "my-8 flex flex-col gap-4",
         // عنوان روی پس‌زمینهٔ بلاک می‌نشیند؛ با پالت، تیره می‌شود (کارت‌ها رنگ متن خودشان را دارند)
-        background !== "none" && tones[background]
+        surf ? [surf.bg, surf.base] : "text-ink"
       )}
     >
       {HEADING ? <h2 className="font-display text-2xl font-bold">{HEADING}</h2> : null}
@@ -287,11 +300,16 @@ export const ArticleCards = ({
           <Link
             key={i}
             href={resolveHref(basePath, a.link)}
-            className={cn("group flex flex-col overflow-hidden bg-surface text-slate-100 ring-1 ring-white/10", radiusClass[radius])}
+            className={cn(
+              "group flex flex-col overflow-hidden ring-1",
+              // کارت روی سطح خودش می‌نشیند؛ با تن، سطح کارت روشن می‌شود تا متن و برچسبش خوانا بماند
+              surf ? "bg-white text-zinc-900 ring-black/10" : "bg-surface text-ink ring-ink/10",
+              radiusClass[radius]
+            )}
           >
             <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover object-center transition duration-500 group-hover:scale-105" />
             <span className="flex flex-col gap-1.5 p-4">
-              {showTag && a.tag ? <span className="text-xs text-brand-ink">{a.tag}</span> : null}
+              {showTag && a.tag ? <span className={cn("text-xs", surf ? surf.accent : "text-brand-ink-text")}>{a.tag}</span> : null}
               <span className="leading-7 font-bold">{a.title}</span>
             </span>
           </Link>

@@ -2,7 +2,7 @@
 
 import { DropZone } from "@measured/puck";
 import { cn } from "@/lib/utils";
-import { tones, type Tone } from "./shared";
+import { toneSurface, type Tone } from "./shared";
 
 export type ContainerDirection = "column" | "row";
 export type ContainerGap = "sm" | "md" | "lg";
@@ -68,14 +68,11 @@ const radiusClass: Record<ContainerRadius, string> = {
   lg: "rounded-2xl",
 };
 
-/** از پالت مشترک فقط کلاس پس‌زمینه را برمی‌داریم؛ دقیقاً مثل toneText در Divider که text-* را برمی‌داشت */
-const bgClass = (background: ContainerBackground) =>
-  background === "none"
-    ? ""
-    : tones[background]
-        .split(" ")
-        .filter((c) => c.startsWith("bg-"))
-        .join(" ");
+/** از پالت مشترک هم پس‌زمینه و هم رنگ متن را برمی‌داریم؛ بچه‌ها رنگ خوانا را به ارث می‌برند */
+const surfaceClasses = (background: ContainerBackground) => {
+  const surf = toneSurface(background);
+  return surf ? [surf.bg, surf.base] : undefined;
+};
 
 /**
  * کانتینر؛ معادل «Container» المنتور.
@@ -102,7 +99,7 @@ export const Container = ({
   return (
     <Tag
       dir="rtl"
-      className={cn("my-4 w-full", widthClass[contentWidth], bgClass(background), radiusClass[radius])}
+      className={cn("my-4 w-full", widthClass[contentWidth], surfaceClasses(background), radiusClass[radius])}
       style={{ minHeight }}
     >
       <DropZone

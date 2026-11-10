@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { ProductSource } from "@/lib/catalog";
 
 /** تم‌های رنگی روشن برای بنرها؛ تصویر محصول با mix-blend-multiply روی آن‌ها بی‌زمینه دیده می‌شود */
@@ -29,6 +30,10 @@ export const toneOptions: { label: string; value: Tone }[] = [
  * از پالت مشترک فقط کلاس پس‌زمینه را برمی‌داریم (همان الگوی `bgClass` کانتینر).
  * «بدون رنگ» رشتهٔ خالی می‌دهد، پس بلاک دقیقاً مثل قبل رندر می‌شود.
  * کلاس‌ها همه لیترال‌اند تا Tailwind واقعاً تولیدشان کند.
+ *
+ * ⚠️ فقط وقتی از این تابع استفاده کنید که بلاک رنگ متن خودش را صریح و تیره تعیین می‌کند
+ * (مثل ArchHero و BundleCard). برای بقیه `toneSurface` را ببینید: پس‌زمینهٔ روشن بدون
+ * عوض‌شدن رنگ متن، متن را ناخوانا می‌کند.
  */
 export const toneBgClass = (background: Tone | "none" | undefined) =>
   !background || background === "none"
@@ -37,6 +42,50 @@ export const toneBgClass = (background: Tone | "none" | undefined) =>
         .split(" ")
         .filter((c) => c.startsWith("bg-"))
         .join(" ");
+
+/** کلاس پس‌زمینهٔ هر تن؛ لیترال و مستقل تا هیچ کلاسی در زمان اجرا ساخته نشود */
+export const toneBg = {
+  rose: "bg-rose-50",
+  sky: "bg-sky-50",
+  amber: "bg-amber-50",
+  emerald: "bg-emerald-50",
+  violet: "bg-violet-50",
+  zinc: "bg-zinc-100",
+} as const;
+
+/**
+ * رنگ متنِ هم‌خانوادهٔ هر تن روی همان پس‌زمینهٔ روشن.
+ * پایه/کم‌رنگ/تأکید هر سه ≥ ۴٫۵ روی `bg-*-50` و `bg-zinc-100` هستند.
+ */
+export const toneInk = {
+  rose: { base: "text-rose-950", muted: "text-rose-800", accent: "text-rose-700" },
+  sky: { base: "text-sky-950", muted: "text-sky-800", accent: "text-sky-700" },
+  amber: { base: "text-amber-950", muted: "text-amber-800", accent: "text-amber-700" },
+  emerald: { base: "text-emerald-950", muted: "text-emerald-800", accent: "text-emerald-700" },
+  violet: { base: "text-violet-950", muted: "text-violet-800", accent: "text-violet-700" },
+  zinc: { base: "text-zinc-900", muted: "text-zinc-700", accent: "text-zinc-800" },
+} as const;
+
+export type ToneSurface = { bg: string; base: string; muted: string; accent: string };
+
+/** آیا این مقدار یکی از تن‌های پالت است؟ (برای بلاک‌هایی که گزینه‌های اضافه مثل white/surface دارند) */
+export function isTone(value: unknown): value is Tone {
+  return typeof value === "string" && value in toneBg;
+}
+
+/**
+ * سطح رنگی یک بلاک: پس‌زمینه و رنگ متن همیشه با هم عوض می‌شوند.
+ * «بدون رنگ» → null تا بلاک دقیقاً مثل قبل (رنگ خودش) رندر شود.
+ *
+ * الگوی مصرف:
+ *   const surf = toneSurface(background);
+ *   <section className={cn("...", surf ? surf.bg : "bg-surface", surf ? surf.base : "text-ink")}>
+ */
+export function toneSurface(background: Tone | "none" | undefined): ToneSurface | null {
+  if (!background || background === "none") return null;
+  return { bg: toneBg[background], ...toneInk[background] };
+}
+
 
 /** فیلد مشترک «رنگ پس‌زمینه» برای بلاک‌هایی که تنظیم پس‌زمینه نداشتند */
 export const backgroundField = {
@@ -88,11 +137,14 @@ export function SectionHeader({
   subtitle,
   href,
   linkLabel = "مشاهده همه",
+  accent,
 }: {
   title: string;
   subtitle?: string;
   href?: string;
   linkLabel?: string;
+  /** رنگ لینک وقتی بلاک پس‌زمینهٔ رنگی دارد (از toneSurface می‌آید) */
+  accent?: string;
 }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
@@ -100,10 +152,10 @@ export function SectionHeader({
         <h2 className="relative ps-3 font-display text-lg font-black before:absolute before:inset-y-1 before:right-0 before:w-1 before:rounded-full before:bg-brand md:text-xl">
           {title}
         </h2>
-        {subtitle ? <p className="mt-1 ps-3 text-xs text-zinc-500 md:text-sm">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1 ps-3 text-xs text-zinc-600 md:text-sm">{subtitle}</p> : null}
       </div>
       {href ? (
-        <Link href={href} className="flex shrink-0 items-center gap-0.5 text-sm font-medium text-brand hover:underline">
+        <Link href={href} className={cn("flex shrink-0 items-center gap-0.5 text-sm font-medium hover:underline", accent ?? "text-brand-text")}>
           {linkLabel}
           <ChevronLeft className="size-4" />
         </Link>

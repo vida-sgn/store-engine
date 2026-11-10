@@ -13,7 +13,7 @@ import {
   type SortKey,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { toneBgClass, type Tone } from "./shared";
+import { toneSurface, type Tone } from "./shared";
 import { themeListings } from "@/components/themes/listings";
 
 export interface ProductListingProps {
@@ -66,7 +66,7 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
 
   return (
     <section dir="rtl" className="my-4">
-      <nav aria-label="مسیر" className="mb-3 flex items-center gap-1 text-xs text-zinc-500">
+      <nav aria-label="مسیر" className="mb-3 flex items-center gap-1 text-xs text-zinc-600">
         <Link href={basePath} className="hover:text-brand">خانه</Link>
         <ChevronLeft className="size-3.5" />
         <span className="text-zinc-800">{title}</span>
@@ -81,7 +81,7 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
                 className={cn(
                   "block rounded-full border px-4 py-1.5 text-xs font-medium transition",
                   c.slug === categorySlug
-                    ? "border-brand bg-brand text-white"
+                    ? "border-brand bg-brand text-on-brand"
                     : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300"
                 )}
               >
@@ -96,7 +96,7 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
         <div className="mb-4 flex flex-col gap-3 border-b border-zinc-100 pb-4 md:flex-row md:items-center md:justify-between">
           <h1 className="text-lg font-black text-zinc-900">
             {title}
-            <span className="ms-2 text-sm font-normal text-zinc-500">{formatNumber(list.length)} کالا</span>
+            <span className="ms-2 text-sm font-normal text-zinc-600">{formatNumber(list.length)} کالا</span>
           </h1>
           <div className="flex items-center gap-2 overflow-x-auto text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <span className="shrink-0 font-bold text-zinc-700">مرتب‌سازی:</span>
@@ -106,7 +106,7 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
                 href={hrefWith({ sort: option.value })}
                 className={cn(
                   "shrink-0 rounded-lg px-2.5 py-1.5 transition",
-                  option.value === sort ? "bg-brand/10 font-bold text-brand" : "text-zinc-500 hover:text-zinc-800"
+                  option.value === sort ? "bg-brand/10 font-bold text-brand-text" : "text-zinc-600 hover:text-zinc-800"
                 )}
               >
                 {option.label}
@@ -139,8 +139,8 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
             <p className="font-bold text-zinc-800">
               {isSearch && !query.trim() ? "عبارتی برای جستجو وارد کنید" : EMPTY_TITLE}
             </p>
-            <p className="text-sm text-zinc-500">املای عبارت را بررسی کنید یا از دسته‌بندی‌ها کمک بگیرید.</p>
-            <Link href={`${basePath}/category/all`} className="mt-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">
+            <p className="text-sm text-zinc-600">املای عبارت را بررسی کنید یا از دسته‌بندی‌ها کمک بگیرید.</p>
+            <Link href={`${basePath}/category/all`} className="mt-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-on-brand">
               مشاهده همه کالاها
             </Link>
           </div>
@@ -154,10 +154,15 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
 export const ProductListing = ({ background = "none", ...props }: ProductListingProps) => {
   const { themeId } = useStore();
   const Variant = themeListings[themeId] ?? MarketListing;
-  // چیدمان هر تم جداست، پس پس‌زمینه روی یک پوستهٔ مشترک اعمال می‌شود
+  const surf = toneSurface(background);
+  // چیدمان هر تم جداست و رنگ متنش را خودش تعیین می‌کند؛ پس تن به‌صورت قاب دور صفحه می‌آید
+  // و محتوا روی سطح صفحهٔ خودش (bg-page) می‌ماند تا روی هر تمی خوانا باشد.
+  if (!surf) return <Variant {...props} />;
   return (
-    <div className={toneBgClass(background) || undefined}>
-      <Variant {...props} />
+    <div className={cn("rounded-3xl p-3 md:p-5", surf.bg)}>
+      <div className="rounded-2xl bg-page p-3 md:p-4">
+        <Variant {...props} />
+      </div>
     </div>
   );
 };

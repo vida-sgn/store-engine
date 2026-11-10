@@ -28,8 +28,8 @@ export function PixelProductCard({ product, className }: CardProps) {
             className={cn("aspect-square w-full object-cover transition duration-500 group-hover:scale-105", product.stock <= 0 && "opacity-40 grayscale")}
           />
         </Link>
-        {off ? <span className="absolute top-2 right-2 rounded-lg bg-brand-ink px-2 py-1 text-[11px] font-black text-[#0b0f17]">٪{formatNumber(off)}−</span> : null}
-        {!off && product.isNew ? <span className="absolute top-2 right-2 rounded-lg bg-brand px-2 py-1 text-[11px] font-bold text-white">جدید</span> : null}
+        {off ? <span className="absolute top-2 right-2 rounded-lg bg-brand-ink px-2 py-1 text-[11px] font-black text-on-brand-ink">٪{formatNumber(off)}−</span> : null}
+        {!off && product.isNew ? <span className="absolute top-2 right-2 rounded-lg bg-brand px-2 py-1 text-[11px] font-bold text-on-brand">جدید</span> : null}
         <button
           type="button"
           onClick={() => compare.toggle(product.id)}
@@ -60,10 +60,10 @@ export function PixelProductCard({ product, className }: CardProps) {
       </Link>
       <div className="mt-auto flex items-end justify-between gap-2">
         {product.stock <= 0 ? (
-          <span className="text-sm text-slate-500">ناموجود</span>
+          <span className="text-sm text-slate-400">ناموجود</span>
         ) : (
           <div className="flex flex-col">
-            {product.compareAt ? <s className="text-xs text-slate-500">{formatNumber(product.compareAt)}</s> : null}
+            {product.compareAt ? <s className="text-xs text-slate-400">{formatNumber(product.compareAt)}</s> : null}
             <strong className="text-[15px]">
               {formatNumber(product.price)} <span className="text-xs font-normal text-slate-400">تومان</span>
             </strong>

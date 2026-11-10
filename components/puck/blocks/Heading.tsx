@@ -30,8 +30,15 @@ const sizeClass: Record<HeadingSize, string> = {
   xxl: "text-5xl",
 };
 
-/** از پالت مشترک فقط کلاس رنگ متن را برمی‌داریم؛ هر tone همیشه «bg-… text-…» است */
-const toneText = (tone: Tone) => tones[tone].split(" ").filter((c) => c.startsWith("text-")).join(" ");
+/**
+ * از پالت مشترک فقط کلاس رنگ متن را برمی‌داریم؛ هر tone همیشه «bg-… text-…» است.
+ *
+ * تنِ «خاکستری» رنگ خنثی و پیش‌فرض است، پس رنگش را از والد می‌گیرد (`text-inherit`):
+ * روی زمینهٔ روشن همان مشکی می‌شود، و روی تم تیره یا داخل کانتینر رنگی، رنگ خوانای
+ * همان سطح. رنگ ثابت zinc-900 روی تم تیره متن را ناخوانا می‌کرد (۱٫۰۸ روی #0b0f17).
+ */
+const toneText = (tone: Tone) =>
+  tone === "zinc" ? "text-inherit" : tones[tone].split(" ").filter((c) => c.startsWith("text-")).join(" ");
 
 /**
  * تیتر/سربرگ مستقل؛ معادل «Heading» المنتور.

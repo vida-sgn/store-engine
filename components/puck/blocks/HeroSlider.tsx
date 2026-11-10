@@ -178,7 +178,7 @@ function Slide({ slide, href, active }: { slide: HeroSlide; href: string; active
           <Link
             href={href}
             tabIndex={active ? 0 : -1}
-            className="mt-1 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white shadow-sm shadow-brand/30 transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-sm"
+            className="mt-1 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-on-brand shadow-sm shadow-brand/30 transition hover:brightness-110 sm:px-6 sm:py-3 sm:text-sm"
           >
             {slide.buttonText}
           </Link>

@@ -47,7 +47,7 @@ export function PixelListing() {
 
   return (
     <section className="my-6 flex flex-col gap-5 text-slate-100">
-      <nav aria-label="مسیر" className="flex gap-1.5 text-xs text-slate-500">
+      <nav aria-label="مسیر" className="flex gap-1.5 text-xs text-slate-400">
         <Link href={basePath} className="hover:text-slate-200">خانه</Link>›<span className="text-slate-300">{title}</span>
       </nav>
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -147,7 +147,7 @@ function SpecRow({ product }: { product: Product }) {
           <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
             {product.specs.slice(0, 4).map(([k, v], i) => (
               <div key={i} className="flex gap-2">
-                <dt className="text-slate-500">{k}:</dt>
+                <dt className="text-slate-400">{k}:</dt>
                 <dd className="text-slate-300">{v}</dd>
               </div>
             ))}
@@ -160,7 +160,7 @@ function SpecRow({ product }: { product: Product }) {
         </label>
       </div>
       <div className="flex shrink-0 flex-col items-end gap-1 max-md:hidden">
-        {product.compareAt ? <s className="text-xs text-slate-500">{formatNumber(product.compareAt)}</s> : null}
+        {product.compareAt ? <s className="text-xs text-slate-400">{formatNumber(product.compareAt)}</s> : null}
         <strong className="text-lg">{product.stock > 0 ? `${formatNumber(product.price)} تومان` : "ناموجود"}</strong>
         <Link href={href} className="mt-1 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">مشاهده و خرید</Link>
       </div>

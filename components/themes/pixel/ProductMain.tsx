@@ -42,7 +42,7 @@ export function PixelProductMain() {
 
   return (
     <section className="my-6 flex flex-col gap-6 text-slate-100">
-      <nav aria-label="مسیر" className="flex gap-1.5 text-xs text-slate-500">
+      <nav aria-label="مسیر" className="flex gap-1.5 text-xs text-slate-400">
         <Link href={basePath} className="hover:text-slate-200">خانه</Link>›
         {category ? <Link href={`${basePath}/category/${category.slug}`} className="hover:text-slate-200">{category.title}</Link> : null}
       </nav>
@@ -120,7 +120,7 @@ export function PixelProductMain() {
             <div className="grid grid-cols-2 gap-2">
               {keySpecs.map(([k, v], i) => (
                 <div key={i} className="flex flex-col gap-0.5 rounded-xl bg-surface p-3 ring-1 ring-white/10">
-                  <span className="text-[11px] text-slate-500">{k}</span>
+                  <span className="text-[11px] text-slate-400">{k}</span>
                   <span className="text-sm font-bold">{v}</span>
                 </div>
               ))}
@@ -156,7 +156,7 @@ export function PixelProductMain() {
               <div className="flex flex-col items-end gap-1">
                 {product.compareAt && !variants[variant]?.price ? (
                   <span className="flex items-center gap-2 text-sm">
-                    <s className="text-slate-500">{formatNumber(product.compareAt)}</s>
+                    <s className="text-slate-400">{formatNumber(product.compareAt)}</s>
                     <span className="rounded-md bg-brand-ink px-1.5 text-xs font-black text-[#0b0f17]">٪{formatNumber(off)}</span>
                   </span>
                 ) : null}
@@ -218,7 +218,7 @@ export function PixelProductMain() {
               <dl className="flex flex-col text-sm">
                 {specs.map(([k, v], i) => (
                   <div key={i} className="flex gap-4 border-b border-white/5 py-3 last:border-0">
-                    <dt className="w-32 shrink-0 text-slate-500">{k}</dt>
+                    <dt className="w-32 shrink-0 text-slate-400">{k}</dt>
                     <dd className="text-slate-200">{v}</dd>
                   </div>
                 ))}

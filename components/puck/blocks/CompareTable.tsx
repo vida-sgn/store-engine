@@ -96,7 +96,7 @@ export const CompareTable = ({ showHeading = true, background = "none" }: Compar
                   <th className="border-s border-zinc-100 p-3 align-middle">
                     <Link
                       href={`${basePath}/category/${items[0].product.categories[0] ?? "all"}`}
-                      className="mx-auto flex size-28 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-zinc-200 text-xs font-normal text-zinc-500 hover:border-brand hover:text-brand"
+                      className="mx-auto flex size-28 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed border-zinc-200 text-xs font-normal text-zinc-600 hover:border-brand hover:text-brand"
                     >
                       <Plus className="size-6" /> افزودن کالا
                     </Link>
@@ -107,7 +107,7 @@ export const CompareTable = ({ showHeading = true, background = "none" }: Compar
             <tbody>
               {rows.map((row, r) => (
                 <tr key={row.key} className={cn(r % 2 === 0 && "bg-zinc-50/70")}>
-                  <th scope="row" className="p-3 text-start text-xs font-normal text-zinc-500">{row.key}</th>
+                  <th scope="row" className="p-3 text-start text-xs font-normal text-zinc-600">{row.key}</th>
                   {row.values.map((value, i) => (
                     <td key={i} className="border-s border-zinc-100 p-3 text-center text-[13px] font-medium text-zinc-800">{value}</td>
                   ))}
@@ -116,13 +116,13 @@ export const CompareTable = ({ showHeading = true, background = "none" }: Compar
               ))}
             </tbody>
           </table>
-          {!rows.length ? <p className="py-6 text-center text-sm text-zinc-500">مشخصات این کالاها تفاوتی ندارد.</p> : null}
+          {!rows.length ? <p className="py-6 text-center text-sm text-zinc-600">مشخصات این کالاها تفاوتی ندارد.</p> : null}
         </div>
       ) : (
         <div className="flex flex-col items-center gap-3 py-14 text-center">
           <GitCompareArrows className="size-14 text-zinc-200" />
-          <p className="text-sm text-zinc-500">هنوز کالایی برای مقایسه انتخاب نکرده‌اید. در صفحه هر کالا دکمه «افزودن به مقایسه» را بزنید.</p>
-          <Link href={`${basePath}/category/all`} className="mt-1 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">
+          <p className="text-sm text-zinc-600">هنوز کالایی برای مقایسه انتخاب نکرده‌اید. در صفحه هر کالا دکمه «افزودن به مقایسه» را بزنید.</p>
+          <Link href={`${basePath}/category/all`} className="mt-1 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-on-brand">
             مشاهده کالاها
           </Link>
         </div>

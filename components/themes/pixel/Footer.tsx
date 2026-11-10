@@ -51,7 +51,7 @@ export function PixelFooter({ title, basePath, shopSlug }: { title: string; base
             <Link href={`${basePath}/contact`} className="hover:text-white">تماس با ما</Link>
           </div>
         </div>
-        <span className="border-t border-white/10 pt-5 text-xs text-slate-500">© {title}. همه حقوق محفوظ است.</span>
+        <span className="border-t border-white/10 pt-5 text-xs text-slate-400">© {title}. همه حقوق محفوظ است.</span>
       </div>
     </footer>
   );

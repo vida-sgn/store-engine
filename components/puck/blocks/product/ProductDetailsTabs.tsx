@@ -111,7 +111,7 @@ export const ProductDetailsTabs = ({
             href={`#${tab.id}`}
             className={cn(
               "relative shrink-0 px-3 py-4 text-sm font-bold transition",
-              active === tab.id ? "text-brand after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand" : "text-zinc-500 hover:text-zinc-800"
+              active === tab.id ? "text-brand-text after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand" : "text-zinc-500 hover:text-zinc-800"
             )}
           >
             {tab.label}
@@ -167,7 +167,7 @@ export const ProductDetailsTabs = ({
               </div>
               <Link
                 href={`${basePath}/account`}
-                className="flex items-center gap-1.5 rounded-xl border border-brand px-4 py-2.5 text-sm font-bold text-brand transition hover:bg-brand hover:text-white"
+                className="flex items-center gap-1.5 rounded-xl border border-brand px-4 py-2.5 text-sm font-bold text-brand-text transition hover:bg-brand hover:text-on-brand"
               >
                 <Star className="size-4" /> ثبت دیدگاه
               </Link>

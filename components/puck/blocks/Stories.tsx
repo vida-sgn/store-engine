@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { aparatEmbedUrl } from "@/lib/video";
 import { cn } from "@/lib/utils";
-import { resolveHref, toneBgClass, type Tone } from "./shared";
+import { resolveHref, toneSurface, type Tone } from "./shared";
 
 export interface StorySlide {
   /** آدرس تصویر؛ اگر videoHash پر باشد پوستر ویدئو است */
@@ -359,7 +359,7 @@ function Viewer({
               <Link
                 href={resolveHref(basePath, slide.link)}
                 onClick={onClose}
-                className="rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-brand/30"
+                className="rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-on-brand shadow-lg shadow-brand/30"
               >
                 {slide.linkText || "مشاهده"}
               </Link>
@@ -440,9 +440,11 @@ export const Stories = ({
   const gp = gapMap[gap] ?? gapMap.normal;
   const isCircle = shape === "circle";
   const ringGradient = ringGradients[ringTone] ?? ringGradients.rose;
+  // عنوان استوری روی زمینهٔ خود بلاک می‌نشیند؛ رنگش از تم می‌آید تا روی زمینهٔ تیره هم خوانا باشد
+  const surf = toneSurface(background);
 
   return (
-    <section dir="rtl" className={cn("my-4", toneBgClass(background))}>
+    <section dir="rtl" className={cn("my-4", surf && [surf.bg, surf.base])}>
       <h2 className="sr-only">استوری‌ها</h2>
       <ul className={cn("flex overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", gp)}>
         {stories.map((story, i) => {
@@ -480,7 +482,7 @@ export const Stories = ({
                   </span>
                 </span>
                 {showTitle ? (
-                  <span className={cn("line-clamp-2 text-center leading-4", sz.title, isSeen ? "text-zinc-500" : "font-medium text-zinc-800")}>
+                  <span className={cn("line-clamp-2 text-center leading-4", sz.title, surf ? (isSeen ? surf.muted : surf.base) : isSeen ? "text-ink/70" : "font-medium text-ink")}>
                     {story.title}
                   </span>
                 ) : null}

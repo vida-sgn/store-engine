@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { tones, type Tone } from "./shared";
+import { toneSurface, type Tone } from "./shared";
 
 export interface HeroProps {
   align?: "center" | "start";
@@ -20,14 +20,15 @@ export const Hero = ({ align = "center", background = "none" }: HeroProps) => {
   const IMAGE_URL = "";
 
   const isStart = align === "start";
+  // بنر پیش‌فرض تیره با متن روشن است؛ با پالت، هم پس‌زمینه و هم رنگ متن عوض می‌شود
+  const surf = toneSurface(background);
 
   return (
     <section
       dir="rtl"
       className={cn(
-        "relative my-6 overflow-hidden rounded-3xl bg-brand-ink text-white",
-        // بنر پیش‌فرض تیره با متن سفید است؛ با پالت روشن، متن هم باید تیره شود (مثل کانتینر)
-        background !== "none" && tones[background]
+        "relative my-6 overflow-hidden rounded-3xl",
+        surf ? [surf.bg, surf.base] : "bg-brand-ink text-on-brand-ink"
       )}
     >
       {IMAGE_URL ? (
@@ -48,13 +49,13 @@ export const Hero = ({ align = "center", background = "none" }: HeroProps) => {
         <h1 className="max-w-2xl text-3xl font-extrabold leading-snug sm:text-5xl">
           {TITLE}
         </h1>
-        <p className="max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
+        <p className={cn("max-w-xl text-base leading-8 sm:text-lg", surf ? surf.muted : "text-on-brand-ink/80")}>
           {SUBTITLE}
         </p>
         {BUTTON_TEXT ? (
           <Link
             href={BUTTON_LINK || "#"}
-            className="mt-2 rounded-xl bg-brand px-8 py-3 font-semibold transition hover:brightness-110"
+            className="mt-2 rounded-xl bg-brand px-8 py-3 font-semibold text-on-brand transition hover:brightness-110"
           >
             {BUTTON_TEXT}
           </Link>

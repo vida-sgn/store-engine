@@ -133,7 +133,7 @@ export function PixelCartPage({ showHeading = true }: CartPageVariantProps) {
           <Link href={`${basePath}/checkout`} className="grid h-12 place-items-center rounded-xl bg-brand font-bold text-white shadow-lg shadow-brand/30">
             تأیید و ادامه خرید
           </Link>
-          <span className="text-center text-xs text-slate-500">ضمانت اصالت و سلامت فیزیکی همه کالاها</span>
+          <span className="text-center text-xs text-slate-400">ضمانت اصالت و سلامت فیزیکی همه کالاها</span>
         </aside>
       </div>
     </section>

@@ -38,7 +38,7 @@ export function TermeProductCard({ product, className }: CardProps) {
           <Heart className={cn("size-[18px]", fav && "fill-current")} strokeWidth={1.5} />
         </button>
         {product.isNew ? <span className="absolute top-3 right-3 bg-white px-2 py-1 text-[11px] font-bold">جدید</span> : null}
-        {off ? <span className="absolute right-3 bottom-3 bg-brand-ink px-2 py-1 text-[11px] font-bold text-white">٪{formatNumber(off)} حراج</span> : null}
+        {off ? <span className="absolute right-3 bottom-3 bg-brand-ink px-2 py-1 text-[11px] font-bold text-on-brand-ink">٪{formatNumber(off)} حراج</span> : null}
       </div>
       {product.colors?.length ? (
         <div className="flex gap-1.5" aria-label={`${formatNumber(product.colors.length)} رنگ`}>
@@ -52,11 +52,11 @@ export function TermeProductCard({ product, className }: CardProps) {
       </Link>
       <div className="flex items-baseline gap-2 text-sm">
         {product.stock <= 0 ? (
-          <span className="text-stone-400">ناموجود</span>
+          <span className="text-stone-600">ناموجود</span>
         ) : (
           <>
             <strong>{formatNumber(product.price)} تومان</strong>
-            {product.compareAt ? <s className="text-xs text-stone-400">{formatNumber(product.compareAt)}</s> : null}
+            {product.compareAt ? <s className="text-xs text-stone-600">{formatNumber(product.compareAt)}</s> : null}
           </>
         )}
       </div>

@@ -51,7 +51,7 @@ function PriceRequestButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white shadow-sm shadow-brand/30 transition hover:brightness-110"
+      className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-bold text-on-brand shadow-sm shadow-brand/30 transition hover:brightness-110"
     >
       <Tag className="size-5" /> درخواست قیمت و موجودی
     </button>
@@ -159,7 +159,7 @@ const MarketProductMain = ({
 
         <aside className="flex flex-col gap-4 rounded-2xl border border-zinc-200 bg-zinc-50/60 p-4 md:col-span-2 lg:col-span-1 lg:self-start">
           <div className="flex items-center gap-3 border-b border-zinc-200 pb-4">
-            <span className="grid size-10 place-items-center rounded-xl bg-brand/10 text-brand">
+            <span className="grid size-10 place-items-center rounded-xl bg-brand/10 text-brand-text">
               <Store className="size-5" />
             </span>
             <div className="flex flex-col">

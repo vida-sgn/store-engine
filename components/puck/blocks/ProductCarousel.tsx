@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, sourceHref, type Tone } from "./shared";
+import { SectionHeader, isTone, sourceHref, toneSurface, type Tone } from "./shared";
 
 export interface ProductCarouselProps {
   productGroup?: ProductSource;
@@ -67,13 +67,16 @@ export const ProductCarousel = ({
   const meta = GROUP_META[group] ?? FALLBACK_META;
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
   const bgClass = bgMap[bgTone] ?? bgMap.white;
+  // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
+  const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
   return (
-    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, bgClass)}>
+    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}>
       <SectionHeader
         title={meta.heading}
         subtitle={showSubtitle ? meta.subtitle : undefined}
         href={showAllLink ? sourceHref(basePath, group) : undefined}
+        accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
       />
       <ScrollRow>
         {products.map((product) => (

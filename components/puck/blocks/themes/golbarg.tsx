@@ -61,7 +61,7 @@ export const ArchHero = ({
         {TEXT ? <p className="max-w-md text-[15px] leading-8 text-[#6b4f57]">{TEXT}</p> : null}
         <div className="mt-2 flex flex-wrap gap-2">
           {CTA_TEXT ? (
-            <Link href={resolveHref(basePath, LINK)} className="rounded-full bg-brand px-7 py-3.5 text-sm font-bold text-white">
+            <Link href={resolveHref(basePath, LINK)} className="rounded-full bg-brand px-7 py-3.5 text-sm font-bold text-on-brand">
               {CTA_TEXT}
             </Link>
           ) : null}
@@ -130,7 +130,7 @@ export const SkinFinder = ({
       )}
     >
       <h2 className="font-display text-4xl font-bold">{HEADING}</h2>
-      {TEXT ? <p className="max-w-lg text-sm leading-7 text-[#8a6b72]">{TEXT}</p> : null}
+      {TEXT ? <p className="max-w-lg text-sm leading-7 text-[#7a5b62]">{TEXT}</p> : null}
       <div className={cn("grid w-full max-w-3xl grid-cols-2 gap-3", skinColumns[columns])}>
         {OPTIONS.map((o, i) => (
           <Link
@@ -139,7 +139,7 @@ export const SkinFinder = ({
             className="flex flex-col gap-1 rounded-3xl bg-[#fff6f4] p-5 ring-1 ring-[#f1d5cf] transition hover:bg-[#fbe4e0] hover:ring-brand"
           >
             <span className="font-display text-2xl font-bold">{o.label}</span>
-            {showHint ? <span className="text-xs text-[#8a6b72]">{o.hint}</span> : null}
+            {showHint ? <span className="text-xs text-[#7a5b62]">{o.hint}</span> : null}
           </Link>
         ))}
       </div>

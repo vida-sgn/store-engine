@@ -4,7 +4,7 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, sourceHref, type Tone } from "./shared";
+import { SectionHeader, isTone, sourceHref, toneSurface, type Tone } from "./shared";
 
 export interface ProductGridProps {
   productGroup?: ProductSource;
@@ -83,16 +83,18 @@ export const ProductGrid = ({
   const meta = GROUP_META[group] ?? FALLBACK_META;
   const gapClass = gapMap[gap] ?? gapMap.normal;
   const bgClass = bgMap[bgTone] ?? bgMap.transparent;
+  // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
+  const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
 
   return (
     <section
       dir="rtl"
       id="products"
-      className={cn("my-6", radiusClass, bgClass, bgTone !== "transparent" ? "p-4 md:p-6" : undefined)}
+      className={cn("my-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass, bgTone !== "transparent" ? "p-4 md:p-6" : undefined)}
     >
       {showHeading ? (
-        <SectionHeader title={meta.heading} href={showAllLink ? sourceHref(basePath, group) : undefined} />
+        <SectionHeader title={meta.heading} href={showAllLink ? sourceHref(basePath, group) : undefined} accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)} />
       ) : null}
       <div className={cn("grid", gapClass, gridCols[columns] ?? gridCols[4])}>
         {products.map((product) => (

@@ -2,7 +2,7 @@
 
 import { BadgeCheck, CreditCard, Gift, Headset, RotateCcw, ShieldCheck, Truck, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Tone } from "./shared";
+import { isTone, toneSurface, type Tone } from "./shared";
 
 export const serviceIcons = {
   truck: Truck,
@@ -86,9 +86,11 @@ export const ServiceBar = ({
   const gapClass = gapMap[gap] ?? gapMap.normal;
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
   const bgClass = bgMap[bgTone] ?? bgMap.white;
+  // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
+  const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
   return (
-    <section dir="rtl" className={cn("my-4 px-4 py-5", radiusClass, bgClass)}>
+    <section dir="rtl" className={cn("my-4 px-4 py-5", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}>
       <ul
         className={cn(
           "flex snap-x overflow-x-auto [scrollbar-width:none] md:justify-around [&::-webkit-scrollbar]:hidden",
@@ -99,7 +101,7 @@ export const ServiceBar = ({
           const Icon = serviceIcons[item.icon] ?? BadgeCheck;
           return (
             <li key={i} className="flex w-24 shrink-0 snap-start flex-col items-center gap-2 text-center md:w-auto md:flex-row md:text-start">
-              <span className={cn("grid place-items-center rounded-2xl bg-brand/10 text-brand", sz.box)}>
+              <span className={cn("grid place-items-center rounded-2xl bg-brand/10 text-brand-text", sz.box)}>
                 <Icon className={sz.icon} />
               </span>
               {showTitle ? (

@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useProductPage } from "@/components/storefront/page-data";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { SectionHeader, type Tone } from "../shared";
+import { SectionHeader, isTone, toneSurface, type Tone } from "../shared";
 import { NeedsContext } from "./shared";
 
 export interface RelatedProductsProps {
@@ -54,13 +54,16 @@ export const RelatedProducts = ({
 
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
   const bgClass = bgMap[bgTone] ?? bgMap.surface;
+  // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
+  const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
   return (
-    <section dir="rtl" className={cn("my-4 p-4 md:p-6", radiusClass, bgClass)}>
+    <section dir="rtl" className={cn("my-4 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}>
       {showHeading ? (
         <SectionHeader
           title={HEADING}
           href={showAllLink && category ? `${basePath}/category/${category}` : undefined}
+          accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
         />
       ) : null}
       <ScrollRow>

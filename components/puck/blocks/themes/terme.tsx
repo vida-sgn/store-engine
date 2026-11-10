@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { resolveHref, toneBgClass, tones, type Tone } from "../shared";
+import { resolveHref, toneBgClass, toneSurface, type Tone } from "../shared";
 
 export type SplitHeroProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
@@ -123,16 +123,17 @@ export const Marquee = ({
   const TEXT = "کالکشن پاییزه · بافت دست‌دوز · پالتوی پشمی · ارسال رایگان بالای سه میلیون";
   const phrases = TEXT.split("·").map((part) => part.trim()).filter(Boolean);
   const line = phrases.join(` ${marqueeSeparator[separator]} `);
+  const surf = toneSurface(background);
 
   return (
     <div
       dir="rtl"
       className={cn(
-        "-mx-4 overflow-hidden bg-[#111] text-center font-display whitespace-nowrap text-stone-100 md:mx-0",
+        "-mx-4 overflow-hidden text-center font-display whitespace-nowrap md:mx-0",
         marqueeSize[size],
         marqueePadding[padding],
-        // نوار مشکی با متن روشن است؛ با پالت، رنگ متن هم باید عوض شود تا خوانا بماند
-        background !== "none" && tones[background]
+        // نوار مشکی با متن روشن است؛ با پالت، هم پس‌زمینه و هم رنگ متن عوض می‌شود
+        surf ? [surf.bg, surf.base] : "bg-[#111] text-stone-100"
       )}
     >
       {line}
@@ -183,17 +184,22 @@ export const Lookbook = ({
     .split(/[,،\s]+/)
     .map(Number)
     .flatMap((id) => catalog.getProduct(id) ?? []);
+  const surf = toneSurface(background);
 
   return (
     <section
       dir="rtl"
-      className={cn("my-16 flex flex-col gap-8 md:items-stretch", lookbookRow[imageSide], toneBgClass(background))}
+      className={cn(
+        "my-16 flex flex-col gap-8 md:items-stretch",
+        lookbookRow[imageSide],
+        surf && [surf.bg, surf.base]
+      )}
     >
       <img src={IMAGE} alt="" className="min-h-[360px] w-full object-cover object-center ring-1 ring-black/5 md:w-3/5" />
       <div className="flex flex-col justify-center gap-5 md:flex-1">
-        <span className="text-xs font-bold tracking-wider text-brand-ink">{EYEBROW}</span>
+        <span className={cn("text-xs font-bold tracking-wider", surf ? surf.accent : "text-brand-ink-text")}>{EYEBROW}</span>
         <h2 className="font-display text-4xl leading-snug font-bold md:text-5xl">{TITLE}</h2>
-        {TEXT ? <p className="text-[15px] leading-8 opacity-75">{TEXT}</p> : null}
+        {TEXT ? <p className={cn("text-[15px] leading-8", surf ? surf.muted : "opacity-75")}>{TEXT}</p> : null}
         {products.length ? (
           <div className={cn("grid gap-3", lookbookColumns[columns])}>
             {products.slice(0, columns).map((p) => (

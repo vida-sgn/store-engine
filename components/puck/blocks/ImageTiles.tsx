@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { toneBgClass, type Tone } from "./shared";
+import { toneSurface, type Tone } from "./shared";
 
 export interface ImageTilesProps {
   /** portrait: عکس عمودی (پوشاک)، square: کارت گرد (سوپرمارکت/گجت)، circle: دایره (آرایشی) */
@@ -45,9 +45,10 @@ export const ImageTiles = ({
     href: `${basePath}/category/${c.slug}`,
   }));
   const gapClass = gapMap[gap] ?? gapMap.normal;
+  const surf = toneSurface(background);
 
   return (
-    <section dir="rtl" className={cn("my-10 flex flex-col gap-6", toneBgClass(background))}>
+    <section dir="rtl" className={cn("my-10 flex flex-col gap-6", surf && [surf.bg, surf.base])}>
       {showHeading ? (
         <h2 className="text-center font-display text-3xl font-bold md:text-4xl">{HEADING}</h2>
       ) : null}

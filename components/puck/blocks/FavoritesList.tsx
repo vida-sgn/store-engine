@@ -32,7 +32,7 @@ export const FavoritesList = ({ showHeading = true, background = "none" }: Favor
         <h1 className="mb-4 flex items-center gap-2 text-lg font-black text-zinc-900">
           <Heart className="size-5 fill-brand text-brand" />
           {HEADING}
-          {products.length ? <span className="text-sm font-normal text-zinc-500">{formatNumber(products.length)} کالا</span> : null}
+          {products.length ? <span className="text-sm font-normal text-zinc-600">{formatNumber(products.length)} کالا</span> : null}
         </h1>
       ) : null}
       {products.length ? (
@@ -44,7 +44,7 @@ export const FavoritesList = ({ showHeading = true, background = "none" }: Favor
                 type="button"
                 onClick={() => favorites.remove(product.id)}
                 aria-label="حذف از علاقه‌مندی‌ها"
-                className="absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-zinc-500 shadow hover:text-brand"
+                className="absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-zinc-600 shadow hover:text-brand"
               >
                 <X className="size-4" />
               </button>
@@ -54,8 +54,8 @@ export const FavoritesList = ({ showHeading = true, background = "none" }: Favor
       ) : (
         <div className="flex flex-col items-center gap-3 py-14 text-center">
           <Heart className="size-14 text-zinc-200" />
-          <p className="text-sm text-zinc-500">{EMPTY_TEXT}</p>
-          <Link href={basePath} className="mt-1 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white">
+          <p className="text-sm text-zinc-600">{EMPTY_TEXT}</p>
+          <Link href={basePath} className="mt-1 rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-on-brand">
             رفتن به فروشگاه
           </Link>
         </div>

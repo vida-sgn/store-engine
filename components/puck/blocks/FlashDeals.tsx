@@ -31,15 +31,16 @@ const radiusMap = {
 
 /**
  * نسخه‌های تیره‌ی تن‌ها تا متن سفید این بلاک روی هر رنگ خوانا بماند؛
- * تن‌های روشن shared عمداً اینجا استفاده نمی‌شوند.
+ * تن‌های روشن shared عمداً اینجا استفاده نمی‌شوند. سایه‌ها ۷۰۰ هستند تا
+ * سفید روی همه‌شان ≥ ۴٫۵ بدهد (روی ۶۰۰ کهربایی/سبز/آبی به ۴٫۵ نمی‌رسید).
  */
 const bgMap: Record<"brand" | Tone, string> = {
   brand: "bg-brand",
-  rose: "bg-rose-600",
-  sky: "bg-sky-600",
-  amber: "bg-amber-600",
-  emerald: "bg-emerald-600",
-  violet: "bg-violet-600",
+  rose: "bg-rose-700",
+  sky: "bg-sky-700",
+  amber: "bg-amber-700",
+  emerald: "bg-emerald-700",
+  violet: "bg-violet-700",
   zinc: "bg-zinc-800",
 };
 
@@ -73,7 +74,7 @@ function Countdown() {
     <div dir="ltr" className="flex items-center gap-1" aria-label="زمان باقی‌مانده">
       {parts.map((part, i) => (
         <span key={i} className="flex items-center gap-1">
-          {i > 0 ? <span className="font-bold text-white/70">:</span> : null}
+          {i > 0 ? <span className="font-bold opacity-90">:</span> : null}
           <span className="grid h-8 min-w-8 place-items-center rounded-lg bg-white px-1 text-sm font-bold text-brand tabular-nums">
             {part}
           </span>
@@ -99,6 +100,8 @@ export const FlashDeals = ({
   const allHref = `${basePath}/category/all?sort=discount`;
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
   const bgClass = bgMap[bgTone] ?? bgMap.brand;
+  // روی برند، رنگ متن از کنتراست برند می‌آید؛ روی تن‌های تیره سفید می‌ماند
+  const onBg = bgTone === "brand" ? "text-on-brand" : "text-white";
 
   return (
     <section
@@ -106,25 +109,26 @@ export const FlashDeals = ({
       dir="rtl"
       className={cn("my-6 scroll-mt-32 overflow-hidden p-3 md:p-4", radiusClass, bgClass)}
     >
-      <div className="flex flex-col gap-3 md:flex-row md:items-stretch">
-        <div className="flex shrink-0 items-center justify-between gap-3 px-2 text-white md:w-44 md:flex-col md:justify-center md:text-center">
+      <div className={cn("flex flex-col gap-3 md:flex-row md:items-stretch", onBg)}>
+        <div className="flex shrink-0 items-center justify-between gap-3 px-2 md:w-44 md:flex-col md:justify-center md:text-center">
           <div className="flex items-center gap-2 md:flex-col">
             <span className="grid size-10 place-items-center rounded-2xl bg-white/15 md:size-14">
               <Zap className="size-6 fill-amber-300 text-amber-300 md:size-8" />
             </span>
             <div>
               <h2 className="text-lg leading-tight font-black md:text-2xl">{HEADING}</h2>
-              {showSubtitle ? <p className="text-[11px] text-white/80 md:mt-1 md:text-xs">{SUBTITLE}</p> : null}
+              {showSubtitle ? <p className="text-[11px] opacity-90 md:mt-1 md:text-xs">{SUBTITLE}</p> : null}
             </div>
           </div>
           {showCountdown ? <Countdown /> : null}
           {showAllLink ? (
-            <Link href={allHref} className="hidden items-center gap-0.5 text-sm font-medium text-white/90 hover:text-white md:flex">
+            <Link href={allHref} className="hidden items-center gap-0.5 text-sm font-medium hover:opacity-90 md:flex">
               مشاهده همه <ChevronLeft className="size-4" />
             </Link>
           ) : null}
         </div>
-        <ScrollRow className="min-w-0 flex-1">
+        {/* کارت‌ها روی سطح صفحه می‌نشینند؛ کارت هر تم برای همان زمینه طراحی شده است */}
+        <ScrollRow className="min-w-0 flex-1 rounded-2xl bg-page p-2">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

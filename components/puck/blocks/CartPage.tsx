@@ -8,7 +8,8 @@ import { useCartSummary } from "@/components/storefront/cart-summary";
 import { useStore } from "@/components/storefront/store-context";
 import { themeCartPages } from "@/components/themes/cart-pages";
 import { formatNumber } from "@/lib/catalog";
-import { toneBgClass, type Tone } from "./shared";
+import { cn } from "@/lib/utils";
+import { toneSurface, type Tone } from "./shared";
 
 export interface CartPageProps {
   showHeading?: boolean;
@@ -29,7 +30,7 @@ function MarketCartPage({ showHeading = true }: CartPageProps) {
   const heading = showHeading ? (
     <h1 className="text-xl font-black text-zinc-900">
       {HEADING}
-      {count > 0 ? <span className="text-sm font-normal text-zinc-500"> ({formatNumber(count)} کالا)</span> : null}
+      {count > 0 ? <span className="text-sm font-normal text-zinc-600"> ({formatNumber(count)} کالا)</span> : null}
     </h1>
   ) : null;
 
@@ -57,10 +58,10 @@ function MarketCartPage({ showHeading = true }: CartPageProps) {
                 <Link href={`${basePath}/product/${product.id}`} className="text-sm leading-7 font-bold text-zinc-800 hover:text-brand">
                   {product.title}
                 </Link>
-                <span className="text-xs text-zinc-500">ضمانت اصالت و سلامت فیزیکی کالا · فروشنده: {shopTitle}</span>
+                <span className="text-xs text-zinc-600">ضمانت اصالت و سلامت فیزیکی کالا · فروشنده: {shopTitle}</span>
                 {itemSaved > 0 ? <span className="text-xs text-brand">{formatNumber(itemSaved)} تومان تخفیف</span> : null}
                 <strong className="mt-auto text-lg">
-                  {formatNumber(line)} <span className="text-xs font-normal text-zinc-500">تومان</span>
+                  {formatNumber(line)} <span className="text-xs font-normal text-zinc-600">تومان</span>
                 </strong>
                 <span className="sr-only">تعداد {formatNumber(qty)}</span>
               </div>
@@ -75,7 +76,7 @@ function MarketCartPage({ showHeading = true }: CartPageProps) {
               <span>جمع سبد خرید</span>
               <span>{formatNumber(total)} تومان</span>
             </div>
-            <Link href={`${basePath}/checkout`} className="flex h-12 items-center justify-center rounded-xl bg-brand font-bold text-white">
+            <Link href={`${basePath}/checkout`} className="flex h-12 items-center justify-center rounded-xl bg-brand font-bold text-on-brand">
               ثبت سفارش
             </Link>
           </div>
@@ -110,7 +111,7 @@ export function EmptyCart({ text, href }: { text: string; href: string }) {
     <section dir="rtl" className="my-10 flex flex-col items-center gap-3 text-center">
       <ShoppingCart className="size-16 opacity-25" />
       <p className="font-bold">{text}</p>
-      <Link href={href} className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white">
+      <Link href={href} className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand">
         رفتن به فروشگاه
       </Link>
     </section>
@@ -121,10 +122,15 @@ export function EmptyCart({ text, href }: { text: string; href: string }) {
 export const CartPage = ({ background = "none", ...props }: CartPageProps) => {
   const { themeId } = useStore();
   const Variant = themeCartPages[themeId] ?? MarketCartPage;
-  // چیدمان هر تم جداست، پس پس‌زمینه روی یک پوستهٔ مشترک اعمال می‌شود
+  const surf = toneSurface(background);
+  // چیدمان هر تم جداست و رنگ متنش را خودش تعیین می‌کند؛ پس تن به‌صورت قاب دور صفحه می‌آید
+  // و محتوا روی سطح صفحهٔ خودش (bg-page) می‌ماند تا روی هر تمی خوانا باشد.
+  if (!surf) return <Variant {...props} />;
   return (
-    <div className={toneBgClass(background) || undefined}>
-      <Variant {...props} />
+    <div className={cn("rounded-3xl p-3 md:p-5", surf.bg)}>
+      <div className="rounded-2xl bg-page p-3 md:p-4">
+        <Variant {...props} />
+      </div>
     </div>
   );
 };

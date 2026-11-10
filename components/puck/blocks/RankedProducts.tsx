@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, type Tone } from "./shared";
+import { SectionHeader, isTone, toneSurface, type Tone } from "./shared";
 
 export interface RankedProductsProps {
   limit?: number;
@@ -51,6 +51,8 @@ export const RankedProducts = ({
 
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
   const bgClass = bgMap[bgTone] ?? bgMap.white;
+  // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
+  const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
   // ستون‌های سه‌تایی؛ روی موبایل افقی اسکرول می‌شوند و روی دسکتاپ کنار هم می‌نشینند
   const columns = Array.from({ length: Math.ceil(products.length / ROWS) }, (_, i) =>
@@ -58,11 +60,12 @@ export const RankedProducts = ({
   );
 
   return (
-    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, bgClass)}>
+    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}>
       {showHeading ? (
         <SectionHeader
           title={HEADING}
           href={showAllLink ? `${basePath}/category/all?sort=bestsellers` : undefined}
+          accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
         />
       ) : null}
       <div className="flex snap-x gap-4 overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden">
@@ -80,7 +83,7 @@ export const RankedProducts = ({
                     loading="lazy"
                     className="size-16 shrink-0 rounded-xl bg-zinc-50 object-contain p-1 mix-blend-multiply"
                   />
-                  <span className="w-6 shrink-0 text-center text-2xl font-black text-brand/80">
+                  <span className={cn("w-6 shrink-0 text-center text-2xl font-black", surf ? surf.accent : "text-brand-on-light")}>
                     {formatNumber(c * ROWS + r + 1)}
                   </span>
                   <span className="line-clamp-2 text-[13px] leading-6 text-zinc-700 group-hover:text-brand">

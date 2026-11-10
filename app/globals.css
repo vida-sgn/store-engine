@@ -7,6 +7,13 @@
 @theme inline {
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
+  /* متن برند روی زمینهٔ صفحه؛ با برند تیره روشن می‌شود (lib/themes → readableBrand) */
+  --color-brand-text: var(--brand-text);
+  --color-brand-ink-text: var(--brand-ink-text);
+  --color-brand-on-light: var(--brand-on-light);
+  /* متن روی دکمهٔ توپر برند و نوار تیره؛ با برند روشن تیره می‌شود (lib/themes → readableOn) */
+  --color-on-brand: var(--on-brand);
+  --color-on-brand-ink: var(--on-brand-ink);
   --color-page: var(--page);
   --color-ink: var(--ink);
   --color-surface: var(--surface);
@@ -57,6 +64,11 @@
 :root {
   --brand: #4f46e5;
   --brand-ink: #1e1b4b;
+  --brand-text: #4f46e5;
+  --brand-ink-text: #1e1b4b;
+  --brand-on-light: #4f46e5;
+  --on-brand: #ffffff;
+  --on-brand-ink: #ffffff;
   --page: #f4f4f5;
   --ink: #18181b;
   --surface: #ffffff;

@@ -75,7 +75,7 @@ export const PhotoHero = ({
           >
             <Search className="size-5 shrink-0 text-[#5f7a66]" />
             <input name="q" type="search" placeholder={SEARCH_PLACEHOLDER} aria-label="جستجو" className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-            <button type="submit" className="h-full rounded-full bg-brand px-5 text-sm font-bold text-white">جستجو</button>
+            <button type="submit" className="h-full rounded-full bg-brand px-5 text-sm font-bold text-on-brand">جستجو</button>
           </form>
         ) : null}
       </div>
@@ -154,7 +154,7 @@ export const BundleCard = ({
             type="button"
             disabled={allIn}
             onClick={() => products.forEach((p) => setQuantity(p.id, Math.max(1, lines[p.id] ?? 0)))}
-            className="min-h-12 rounded-full bg-brand px-6 text-sm font-bold text-white disabled:bg-[#3d5a44]"
+            className="min-h-12 rounded-full bg-brand px-6 text-sm font-bold text-on-brand disabled:bg-[#3d5a44] disabled:text-white"
           >
             {allIn ? "همه در سبد شماست" : CTA_TEXT}
           </button>
