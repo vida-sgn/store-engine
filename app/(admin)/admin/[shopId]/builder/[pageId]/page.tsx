@@ -90,7 +90,20 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
    */
   const body = <div className="pb-36">{children}</div>;
 
-  if (!selectedItem || !selector) return body;
+  // ریشه (صفحه) انتخاب است: تنظیمات کلی صفحه، بدون دکمهٔ تکثیر/حذف
+  if (!selectedItem || !selector) {
+    return (
+      <div className="pb-36">
+        <div dir="rtl" className="mb-3 border-b border-slate-200 pb-2">
+          <span className="block text-sm font-bold text-slate-700">تنظیمات کلی صفحه</span>
+          <span className="mt-1 block text-xs leading-5 text-slate-500">
+            این تنظیمات روی همهٔ بخش‌های همین صفحه اعمال می‌شود.
+          </span>
+        </div>
+        {children}
+      </div>
+    );
+  }
 
   const label = config.components[selectedItem.type]?.label ?? selectedItem.type;
 

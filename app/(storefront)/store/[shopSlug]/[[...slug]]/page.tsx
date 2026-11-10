@@ -117,7 +117,7 @@ export default async function StorefrontPage({ params, searchParams }: Storefron
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 pb-28 md:pb-4">
+    <main className="w-full pb-28 md:pb-4">
       <RenderPuck data={data} pageData={route.pageData} />
     </main>
   );

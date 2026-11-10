@@ -125,6 +125,42 @@ const limitField = (label = "تعداد محصول") => ({ type: "number" as con
 const toneField = { type: "select" as const, label: "رنگ زمینه", options: toneOptions };
 
 /**
+ * تنظیمات کلی صفحه (توکن‌های سراسری) — به سبک Theme settings شاپیفای.
+ * مقادیر در `data.root.props` ذخیره می‌شوند و همهٔ صفحاتی که این کلیدها را ندارند
+ * با همان پیش‌فرض‌های امروزِ سایت رندر می‌شوند: فونت ۱۰۰٪، عرض ۱۲۸۰px، فاصلهٔ ۲۴px.
+ * پس هیچ صفحهٔ منتشرشده‌ای با اضافه‌شدن این پنل جابه‌جا نمی‌شود.
+ */
+const FONT_SCALES = [100, 110, 120, 130, 140, 150];
+const PAGE_WIDTHS = [1000, 1140, 1280, 1440, 1600];
+const DEFAULT_FONT_SCALE = 100;
+const DEFAULT_PAGE_WIDTH = 1280;
+const DEFAULT_SECTION_SPACING = 24;
+
+/** رقم فارسی برای لیبل‌ها؛ مقدارِ ذخیره‌شده همیشه لاتین می‌ماند */
+const faDigits = (value: number | string) =>
+  String(value).replace(/[0-9]/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+
+type RootTokenProps = {
+  children?: ReactNode;
+  title?: string;
+  fontScale?: number | string;
+  pageWidth?: number | string;
+  sectionSpacing?: number | string;
+};
+
+const toNumber = (value: unknown, fallback: number, min: number, max: number) => {
+  const parsed = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(parsed)));
+};
+
+/** «تمام‌عرض» یعنی بدون محدودیت؛ بقیه مقدارها پیکسلی‌اند */
+const pageWidthToCss = (value: RootTokenProps["pageWidth"]) => {
+  if (value === "full") return "none";
+  return `${toNumber(value, DEFAULT_PAGE_WIDTH, 320, 2400)}px`;
+};
+
+/**
  * پوستهٔ ریشهٔ صفحه: سه زون به سبک Section Group در شاپیفای.
  * `children` همان زون ریشهٔ پیشین است، پس «بدنه» دقیقاً همان جایی است که همهٔ
  * محتوای صفحات موجود در آن می‌ماند و هیچ صفحه‌ای جابه‌جا نمی‌شود.
@@ -132,22 +168,97 @@ const toneField = { type: "select" as const, label: "رنگ زمینه", options
  *
  * هر زون در یک div گذاشته شده چون خودِ DropZone در CSS پاک `height: 100%` دارد؛
  * بدون این پوشش، هر سه زون به ارتفاع کامل بوم کشیده می‌شدند و صفحه سه‌برابر می‌شد.
+ *
+ * توکن‌های سراسری با CSS اعمال می‌شوند نه با استایل درون‌خطی:
+ * - «اندازهٔ فونت» باید روی html بنشیند، چون کلاس‌های Tailwind با rem نوشته شده‌اند
+ *   و rem همیشه به فونتِ ریشه حساب می‌شود، نه به والد.
+ * - «فاصلهٔ بخش‌ها» باید `my-*` خودِ بلاک‌ها را خنثی کند. قاعده‌های این تگ در هیچ
+ *   لایه‌ای نیستند، پس از یوتیلیتی‌های Tailwind (که داخل @layer هستند) قوی‌ترند و
+ *   نیازی به !important ندارند. آخرین بخش از خنثی‌سازی مستثناست تا فاصلهٔ پایانی
+ *   صفحه (۱۶px امروز) دست‌نخورده بماند.
  */
-const RootZones: PuckComponent<{ children?: ReactNode }> = ({ children }) => (
-  <>
-    <div>
-      <DropZone zone="header" minEmptyHeight={64} />
-    </div>
-    {children}
-    <div>
-      <DropZone zone="footer" minEmptyHeight={64} />
-    </div>
-  </>
-);
+const RootZones: PuckComponent<RootTokenProps> = ({
+  children,
+  fontScale,
+  pageWidth,
+  sectionSpacing,
+}) => {
+  const scale = toNumber(fontScale, DEFAULT_FONT_SCALE, 80, 200);
+  const gap = toNumber(sectionSpacing, DEFAULT_SECTION_SPACING, 0, 100);
+
+  return (
+    <>
+      <style>{`
+        html { font-size: ${scale}%; }
+        [data-puck-sections] > div > * { margin-top: 0; }
+        [data-puck-sections] > div > * + * { margin-top: ${gap}px; }
+        [data-puck-sections] > div > *:not(:last-child) { margin-bottom: 0; }
+        [data-puck-sections] > div > [data-puck-component] > * { margin-top: 0; }
+        [data-puck-sections] > div > [data-puck-component]:not(:last-child) > * { margin-bottom: 0; }
+      `}</style>
+      {/*
+        قلاب‌ها با data-* است نه className، تا تعداد المان‌های دارای کلاس (معیار تست
+        رگرسیون ظاهری) با قبل یکی بماند.
+      */}
+      <div
+        data-puck-page
+        style={{
+          width: "100%",
+          maxWidth: pageWidthToCss(pageWidth),
+          marginInline: "auto",
+          paddingInline: "1rem",
+        }}
+      >
+        <div>
+          <DropZone zone="header" minEmptyHeight={64} />
+        </div>
+        <div data-puck-sections>{children}</div>
+        <div>
+          <DropZone zone="footer" minEmptyHeight={64} />
+        </div>
+      </div>
+    </>
+  );
+};
 
 export const puckConfig: Config<Props> = {
   root: {
     render: RootZones,
+    /**
+     * `title` پیش‌فرضِ Puck است و اگر اینجا نیاید، با تعریف‌شدن `fields` از پنل حذف می‌شود
+     * و عنوان صفحه دیگر قابل ویرایش نیست؛ پس با لیبل فارسی نگه داشته شده است.
+     * رنگ‌ها عمداً اینجا نیستند: brand/brandInk در استور تم و پنل «رنگ‌ها» می‌مانند.
+     */
+    fields: {
+      title: { type: "text", label: "عنوان صفحه" },
+      fontScale: {
+        type: "select",
+        label: "اندازه فونت",
+        options: FONT_SCALES.map((size) => ({ label: `${faDigits(size)}٪`, value: String(size) })),
+      },
+      pageWidth: {
+        type: "select",
+        label: "عرض صفحه",
+        options: [
+          { label: "تمام‌عرض", value: "full" },
+          ...PAGE_WIDTHS.map((width) => ({
+            label: `${faDigits(width)} پیکسل`,
+            value: String(width),
+          })),
+        ],
+      },
+      sectionSpacing: {
+        type: "number",
+        label: "فاصله بین بخش‌ها",
+        min: 0,
+        max: 100,
+      },
+    },
+    defaultProps: {
+      fontScale: String(DEFAULT_FONT_SCALE),
+      pageWidth: String(DEFAULT_PAGE_WIDTH),
+      sectionSpacing: DEFAULT_SECTION_SPACING,
+    },
   },
   categories: {
     storefront: {
