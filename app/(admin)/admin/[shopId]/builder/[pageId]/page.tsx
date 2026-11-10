@@ -67,12 +67,20 @@ function ThinComponentOverlay({ hover, isSelected }: { hover: boolean; isSelecte
 /**
  * هدر دست‌ساز بالای پنل تنظیمات: نام بلاک انتخاب‌شده و دکمه‌های تکثیر/حذف.
  * وقتی ریشه (صفحه) انتخاب است selectedItem تهی است، پس هدری نشان داده نمی‌شود و
- * پنل دقیقاً مثل قبل می‌ماند.
+ * فقط فیلدهای صفحه با همان فضای خالی انتها نمایش داده می‌شوند.
  */
 function FieldsWithActions({ children }: { children: ReactNode }) {
   const { selectedItem, getSelectorForId, config, dispatch } = usePuck();
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
-  if (!selectedItem || !selector) return <>{children}</>;
+
+  /**
+   * نوار شناور پایین صفحه (fixed، ۴۲px ارتفاع + ۱۶px فاصله از لبه) روی انتهای پنل تنظیمات
+   * می‌افتد و آخرین فیلدها را غیرقابل‌کلیک می‌کند؛ پنل هم ۵۶px پایین‌تر از ویوپورت تمام می‌شود.
+   * این فضای خالی انتهای فیلدها تضمین می‌کند آخرین فیلد همیشه بالای نوار بماند.
+   */
+  const body = <div className="pb-36">{children}</div>;
+
+  if (!selectedItem || !selector) return body;
 
   const label = config.components[selectedItem.type]?.label ?? selectedItem.type;
 
@@ -102,7 +110,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
           </button>
         </div>
       </div>
-      {children}
+      {body}
     </>
   );
 }
