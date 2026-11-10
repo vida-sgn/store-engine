@@ -14,10 +14,20 @@ import { resolveShop, shopTheme, shopThemeVars, type Shop, type ShopTheme } from
 import { themes, type ThemeId } from "@/lib/themes";
 import { ThemeColorFields } from "../../theme/activate-theme";
 
-const emptyData: Data = {
+/**
+ * زون‌های ساختاری سربرگ و پابرگ باید حتی وقتی خالی‌اند در پنل Outline دیده شوند،
+ * ولی Puck زونِ خالیِ بیرون از یک بلاک را ایندکس نمی‌کند؛ پس کلیدشان را در داده تضمین می‌کنیم.
+ * اگر صفحه از قبل این زون‌ها را داشته باشد، مقدار خودش حفظ می‌شود.
+ */
+const withRootZones = (data: Data): Data => ({
+  ...data,
+  zones: { "root:header": [], "root:footer": [], ...(data.zones ?? {}) },
+});
+
+const emptyData: Data = withRootZones({
   content: [],
   root: { props: { title: "صفحه اصلی" } },
-};
+});
 
 function BrandedIframe({
   shop,
@@ -225,7 +235,7 @@ export default function BuilderPage() {
     fetch(`/api/pages/${shopId}/${pageId}`)
       .then(async (res) => (res.ok ? ((await res.json()) as Data) : emptyData))
       .then((data) => {
-        if (!cancelled) setLoaded({ key, data });
+        if (!cancelled) setLoaded({ key, data: withRootZones(data) });
       })
       .catch(() => {
         if (!cancelled) setLoaded({ key, data: emptyData });

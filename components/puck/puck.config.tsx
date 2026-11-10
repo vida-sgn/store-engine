@@ -1,4 +1,5 @@
-import type { Config } from "@measured/puck";
+import { DropZone, type Config, type PuckComponent } from "@measured/puck";
+import type { ReactNode } from "react";
 import { productSourceOptions } from "@/lib/catalog";
 import { Hero } from "./blocks/Hero";
 import { ProductGrid } from "./blocks/ProductGrid";
@@ -123,7 +124,31 @@ const limitField = (label = "تعداد محصول") => ({ type: "number" as con
 
 const toneField = { type: "select" as const, label: "رنگ زمینه", options: toneOptions };
 
+/**
+ * پوستهٔ ریشهٔ صفحه: سه زون به سبک Section Group در شاپیفای.
+ * `children` همان زون ریشهٔ پیشین است، پس «بدنه» دقیقاً همان جایی است که همهٔ
+ * محتوای صفحات موجود در آن می‌ماند و هیچ صفحه‌ای جابه‌جا نمی‌شود.
+ * سربرگ و پابرگ زون‌اند نه بلاک؛ چیزی برای حذف‌کردن ندارند و همیشه وجود دارند.
+ *
+ * هر زون در یک div گذاشته شده چون خودِ DropZone در CSS پاک `height: 100%` دارد؛
+ * بدون این پوشش، هر سه زون به ارتفاع کامل بوم کشیده می‌شدند و صفحه سه‌برابر می‌شد.
+ */
+const RootZones: PuckComponent<{ children?: ReactNode }> = ({ children }) => (
+  <>
+    <div>
+      <DropZone zone="header" minEmptyHeight={64} />
+    </div>
+    {children}
+    <div>
+      <DropZone zone="footer" minEmptyHeight={64} />
+    </div>
+  </>
+);
+
 export const puckConfig: Config<Props> = {
+  root: {
+    render: RootZones,
+  },
   categories: {
     storefront: {
       title: "ویترین فروشگاهی",
