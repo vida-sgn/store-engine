@@ -125,6 +125,26 @@ const limitField = (label = "تعداد محصول") => ({ type: "number" as con
 const toneField = { type: "select" as const, label: "رنگ زمینه", options: toneOptions };
 
 /**
+ * کنترل‌های Puck مقدار خام `data` را می‌گیرند و `defaultProps` فقط هنگام رندر
+ * ادغام می‌شود — همان دلیلی که در دور H برای «تعداد کالاها» پیدا شد. قالب‌های تم
+ * برای بلاک‌ها فقط `{ id }` ذخیره می‌کنند، پس این کنترل‌ها بی‌مقدار می‌مانند:
+ * رادیو هیچ گزینه‌ای را انتخاب‌شده نشان نمی‌دهد و در `<select>` مرورگر بی‌سروصدا
+ * اولین گزینه را نشان می‌دهد (بدون اینکه چیزی وصل باشد). این سه تابع مقدار
+ * خالی/نامعتبر را به پیش‌فرض خودِ کامپوننت برمی‌گردانند و مقدار معتبر را
+ * دست‌نخورده می‌گذارند، تا کنترل پنل با رندر واقعی بلاک یکی باشد.
+ */
+const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
+  typeof value === "string" && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+
+const oneOfNumber = <T extends number>(value: unknown, allowed: readonly T[], fallback: T): T =>
+  typeof value === "number" && (allowed as readonly number[]).includes(value) ? (value as T) : fallback;
+
+const boolOr = (value: unknown, fallback: boolean): boolean => (typeof value === "boolean" ? value : fallback);
+
+/** «بدون رنگ» یا یک tone معتبر می‌ماند؛ بقیه به «بدون رنگ» برمی‌گردد. */
+const backgroundOr = (value: unknown) => (value === "none" || isTone(value) ? value : "none");
+
+/**
  * تنظیمات کلی صفحه (توکن‌های سراسری) — به سبک Theme settings شاپیفای.
  * مقادیر در `data.root.props` ذخیره می‌شوند و همهٔ صفحاتی که این کلیدها را ندارند
  * با همان پیش‌فرض‌های امروزِ سایت رندر می‌شوند: فونت ۱۰۰٪، عرض ۱۲۸۰px، فاصلهٔ ۲۴px.
@@ -482,6 +502,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", layout: "split", contentAlign: "start", height: "md" },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          layout: oneOf(data.props.layout, ["split", "wideMain"] as const, "split"),
+          contentAlign: oneOf(data.props.contentAlign, ["start", "center"] as const, "start"),
+          height: oneOf(data.props.height, ["md", "lg"] as const, "md"),
+        },
+      }),
       render: SplitHero,
     },
     Marquee: {
@@ -517,6 +547,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", size: "md", padding: "md", separator: "dot" },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          size: oneOf(data.props.size, ["sm", "md", "lg"] as const, "md"),
+          padding: oneOf(data.props.padding, ["sm", "md", "lg"] as const, "md"),
+          separator: oneOf(data.props.separator, ["dot", "star", "dash"] as const, "dot"),
+        },
+      }),
       render: Marquee,
     },
     Lookbook: {
@@ -591,6 +631,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", mainSide: "start", gap: "md", radius: "lg" },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          mainSide: oneOf(data.props.mainSide, ["start", "end"] as const, "start"),
+          gap: oneOf(data.props.gap, ["sm", "md", "lg"] as const, "md"),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "lg"),
+        },
+      }),
       render: BentoHero,
     },
     DealsRail: {
@@ -610,6 +660,20 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { limit: 8, background: "none", columns: 4, showBadge: true },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          /**
+           * `limit` فیلد عددی است (۳ تا ۲۴) نه انتخابی؛ پس هر عدد معتبرِ ذخیره‌شده
+           * باید دست‌نخورده بماند و فقط مقدار خالی/غیرعددی با پیش‌فرض پر شود.
+           */
+          limit: typeof data.props.limit === "number" && Number.isFinite(data.props.limit) ? data.props.limit : 8,
+          background: backgroundOr(data.props.background),
+          columns: oneOfNumber(data.props.columns, [2, 3, 4] as const, 4),
+          showBadge: boolOr(data.props.showBadge, true),
+        },
+      }),
       render: DealsRail,
     },
     FeatureBanner: {
@@ -628,6 +692,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", imageSide: "end", radius: "lg", showPoints: true },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          imageSide: oneOf(data.props.imageSide, ["start", "end"] as const, "end"),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "lg"),
+          showPoints: boolOr(data.props.showPoints, true),
+        },
+      }),
       render: FeatureBanner,
     },
     ArticleCards: {
@@ -646,6 +720,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", columns: 3, showTag: true, radius: "md" },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          columns: oneOfNumber(data.props.columns, [2, 3] as const, 3),
+          showTag: boolOr(data.props.showTag, true),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "md"),
+        },
+      }),
       render: ArticleCards,
     },
     ArchHero: {
@@ -672,6 +756,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", frameShape: "arch", imageSide: "end", showSecondaryCta: true },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          frameShape: oneOf(data.props.frameShape, ["arch", "pill", "rounded"] as const, "arch"),
+          imageSide: oneOf(data.props.imageSide, ["start", "end"] as const, "end"),
+          showSecondaryCta: boolOr(data.props.showSecondaryCta, true),
+        },
+      }),
       render: ArchHero,
     },
     SkinFinder: {
@@ -697,6 +791,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", columns: 4, align: "center", showHint: true },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          columns: oneOfNumber(data.props.columns, [2, 4] as const, 4),
+          align: oneOf(data.props.align, ["start", "center"] as const, "center"),
+          showHint: boolOr(data.props.showHint, true),
+        },
+      }),
       render: SkinFinder,
     },
     PhotoHero: {
@@ -723,6 +827,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", height: "md", align: "start", showSearch: true },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          height: oneOf(data.props.height, ["sm", "md", "lg"] as const, "md"),
+          align: oneOf(data.props.align, ["start", "center"] as const, "start"),
+          showSearch: boolOr(data.props.showSearch, true),
+        },
+      }),
       render: PhotoHero,
     },
     BundleCard: {
@@ -741,6 +855,16 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { background: "none", layout: "split", radius: "xl", showImages: true },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          layout: oneOf(data.props.layout, ["split", "stacked"] as const, "split"),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "xl"),
+          showImages: boolOr(data.props.showImages, true),
+        },
+      }),
       render: BundleCard,
     },
     CartPage: {
