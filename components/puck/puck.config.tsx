@@ -47,7 +47,7 @@ import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
 import { booleanField } from "./blocks/product/shared";
-import { backgroundField, radiusField, toneOptions } from "./blocks/shared";
+import { backgroundField, radiusField, sectionFontField, sectionWeightField, toneOptions } from "./blocks/shared";
 import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
@@ -401,8 +401,19 @@ export const puckConfig: Config<Props> = {
         showHeading: booleanField("نمایش عنوان"),
         showLabel: booleanField("نمایش نام دسته"),
         background: backgroundField,
+        font: sectionFontField,
+        weight: sectionWeightField,
       },
-      defaultProps: { shape: "portrait", columns: 4, gap: "normal", showHeading: true, showLabel: true, background: "none" },
+      defaultProps: {
+        shape: "portrait",
+        columns: 4,
+        gap: "normal",
+        showHeading: true,
+        showLabel: true,
+        background: "none",
+        font: "display",
+        weight: "bold",
+      },
       render: ImageTiles,
     },
     TextColumns: {
@@ -790,6 +801,8 @@ export const puckConfig: Config<Props> = {
         },
         showHeading: booleanField("نمایش عنوان"),
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
+        font: sectionFontField,
+        weight: sectionWeightField,
       },
       defaultProps: {
         limit: 12,
@@ -797,6 +810,8 @@ export const puckConfig: Config<Props> = {
         bgTone: "surface",
         showHeading: true,
         showAllLink: true,
+        font: "display",
+        weight: "black",
       },
       render: RelatedProducts,
     },
@@ -1552,8 +1567,18 @@ export const puckConfig: Config<Props> = {
             { label: "گرد", value: "lg" },
           ],
         },
+        font: sectionFontField,
+        weight: sectionWeightField,
       },
-      defaultProps: { variant: "circles", size: "medium", gap: "normal", showTitle: true, radius: "lg" },
+      defaultProps: {
+        variant: "circles",
+        size: "medium",
+        gap: "normal",
+        showTitle: true,
+        radius: "lg",
+        font: "display",
+        weight: "black",
+      },
       render: CategoryStrip,
     },
     FlashDeals: {
@@ -1607,6 +1632,8 @@ export const puckConfig: Config<Props> = {
         },
         showSubtitle: booleanField("نمایش زیرعنوان"),
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
+        font: sectionFontField,
+        weight: sectionWeightField,
       },
       defaultProps: {
         productGroup: "bestsellers",
@@ -1615,6 +1642,8 @@ export const puckConfig: Config<Props> = {
         bgTone: "white",
         showSubtitle: true,
         showAllLink: true,
+        font: "display",
+        weight: "black",
       },
       render: ProductCarousel,
     },
@@ -1637,6 +1666,8 @@ export const puckConfig: Config<Props> = {
         },
         showHeading: booleanField("نمایش عنوان"),
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
+        font: sectionFontField,
+        weight: sectionWeightField,
       },
       defaultProps: {
         limit: 12,
@@ -1644,6 +1675,8 @@ export const puckConfig: Config<Props> = {
         bgTone: "white",
         showHeading: true,
         showAllLink: true,
+        font: "display",
+        weight: "black",
       },
       render: RankedProducts,
     },
@@ -1780,6 +1813,8 @@ export const puckConfig: Config<Props> = {
             { label: "گرد", value: "lg" },
           ],
         },
+        font: sectionFontField,
+        weight: sectionWeightField,
       },
       defaultProps: {
         productGroup: "newest",
@@ -1790,6 +1825,8 @@ export const puckConfig: Config<Props> = {
         radius: "lg",
         showHeading: true,
         showAllLink: true,
+        font: "display",
+        weight: "black",
       },
       render: ProductGrid,
     },

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
 
-import { SectionHeader } from "./shared";
+import { SectionHeader, type SectionFont, type SectionWeight } from "./shared";
 
 export interface CategoryStripProps {
   variant?: "circles" | "tiles";
@@ -13,6 +13,10 @@ export interface CategoryStripProps {
   gap?: "tight" | "normal" | "wide";
   showTitle?: boolean;
   radius?: "md" | "lg";
+  /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
+  font?: SectionFont;
+  /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
+  weight?: SectionWeight;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
@@ -61,6 +65,8 @@ export const CategoryStrip = ({
   gap = "normal",
   showTitle = true,
   radius = "lg",
+  font = "display",
+  weight = "black",
 }: CategoryStripProps) => {
   const { basePath, catalog } = useStore();
   const { categories, categoryCover } = catalog;
@@ -71,7 +77,7 @@ export const CategoryStrip = ({
 
     return (
       <section dir="rtl" className={cn("my-4 bg-white p-4 md:p-6", radiusClass)}>
-        <SectionHeader title={HEADING} />
+        <SectionHeader title={HEADING} font={font} weight={weight} />
         <div className={cn("grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9", tileGapClass)}>
           {categories.map((category) => (
             <Link

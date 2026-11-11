@@ -132,12 +132,53 @@ export function sourceHref(basePath: string, source: ProductSource): string {
   return `${basePath}/category/all?sort=${sort ?? "newest"}`;
 }
 
+/**
+ * فونت و وزن تیتر بخش‌ها؛ کلاس‌ها لیترال‌اند تا Tailwind همیشه تولیدشان کند.
+ * پیش‌فرض‌ها همان چیزی است که تیتر از قبل با آن رندر می‌شد (`font-display font-black`).
+ */
+export const sectionFontClass = {
+  sans: "font-sans",
+  display: "font-display",
+} as const;
+
+export type SectionFont = keyof typeof sectionFontClass;
+
+export const sectionWeightClass = {
+  medium: "font-semibold",
+  bold: "font-bold",
+  black: "font-black",
+} as const;
+
+export type SectionWeight = keyof typeof sectionWeightClass;
+
+/** فیلدهای مشترک Puck برای فونت/وزن تیتر؛ در puck.config برای هر بلاک تکرار می‌شوند */
+export const sectionFontField = {
+  type: "radio" as const,
+  label: "فونت تیتر",
+  options: [
+    { label: "معمولی", value: "sans" as const },
+    { label: "نمایشی", value: "display" as const },
+  ],
+};
+
+export const sectionWeightField = {
+  type: "radio" as const,
+  label: "وزن تیتر",
+  options: [
+    { label: "متوسط", value: "medium" as const },
+    { label: "پررنگ", value: "bold" as const },
+    { label: "خیلی پررنگ", value: "black" as const },
+  ],
+};
+
 export function SectionHeader({
   title,
   subtitle,
   href,
   linkLabel = "مشاهده همه",
   accent,
+  font = "display",
+  weight = "black",
 }: {
   title: string;
   subtitle?: string;
@@ -145,11 +186,21 @@ export function SectionHeader({
   linkLabel?: string;
   /** رنگ لینک وقتی بلاک پس‌زمینهٔ رنگی دارد (از toneSurface می‌آید) */
   accent?: string;
+  /** فونت تیتر؛ پیش‌فرض همان فونت نمایشی تم است */
+  font?: SectionFont;
+  /** وزن تیتر؛ پیش‌فرض همان `font-black` قبلی است */
+  weight?: SectionWeight;
 }) {
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        <h2 className="relative ps-3 font-display text-lg font-black before:absolute before:inset-y-1 before:right-0 before:w-1 before:rounded-full before:bg-brand md:text-xl">
+        <h2
+          className={cn(
+            "relative ps-3 text-lg before:absolute before:inset-y-1 before:right-0 before:w-1 before:rounded-full before:bg-brand md:text-xl",
+            sectionFontClass[font],
+            sectionWeightClass[weight]
+          )}
+        >
           {title}
         </h2>
         {subtitle ? <p className="mt-1 ps-3 text-xs text-zinc-600 md:text-sm">{subtitle}</p> : null}

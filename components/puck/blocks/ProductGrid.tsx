@@ -4,7 +4,7 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, sourceHref, toneSurface, type Tone } from "./shared";
+import { SectionHeader, isTone, sourceHref, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 
 export interface ProductGridProps {
   productGroup?: ProductSource;
@@ -15,6 +15,10 @@ export interface ProductGridProps {
   radius?: "md" | "lg";
   showHeading?: boolean;
   showAllLink?: boolean;
+  /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
+  font?: SectionFont;
+  /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
+  weight?: SectionWeight;
   /**
    * منسوخ (legacy): فقط برای صفحه‌های قدیمی ذخیره‌شده در Puck که هنوز `source` دارند
    * و `productGroup` ندارند. این پراپ در puck.config.tsx فیلد ندارد.
@@ -72,6 +76,8 @@ export const ProductGrid = ({
   radius = "lg",
   showHeading = true,
   showAllLink = true,
+  font = "display",
+  weight = "black",
   source,
 }: ProductGridProps) => {
   const { basePath, catalog } = useStore();
@@ -94,7 +100,13 @@ export const ProductGrid = ({
       className={cn("my-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass, bgTone !== "transparent" ? "p-4 md:p-6" : undefined)}
     >
       {showHeading ? (
-        <SectionHeader title={meta.heading} href={showAllLink ? sourceHref(basePath, group) : undefined} accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)} />
+        <SectionHeader
+          title={meta.heading}
+          href={showAllLink ? sourceHref(basePath, group) : undefined}
+          accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+          font={font}
+          weight={weight}
+        />
       ) : null}
       <div className={cn("grid", gapClass, gridCols[columns] ?? gridCols[4])}>
         {products.map((product) => (

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, toneSurface, type Tone } from "./shared";
+import { SectionHeader, isTone, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 
 export interface RankedProductsProps {
   limit?: number;
@@ -13,6 +13,10 @@ export interface RankedProductsProps {
   bgTone?: "white" | Tone;
   showHeading?: boolean;
   showAllLink?: boolean;
+  /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
+  font?: SectionFont;
+  /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
+  weight?: SectionWeight;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
@@ -43,6 +47,8 @@ export const RankedProducts = ({
   bgTone = "white",
   showHeading = true,
   showAllLink = true,
+  font = "display",
+  weight = "black",
 }: RankedProductsProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
@@ -66,6 +72,8 @@ export const RankedProducts = ({
           title={HEADING}
           href={showAllLink ? `${basePath}/category/all?sort=bestsellers` : undefined}
           accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+          font={font}
+          weight={weight}
         />
       ) : null}
       <div className="flex snap-x gap-4 overflow-x-auto [scrollbar-width:none] lg:grid lg:grid-cols-4 lg:overflow-visible [&::-webkit-scrollbar]:hidden">

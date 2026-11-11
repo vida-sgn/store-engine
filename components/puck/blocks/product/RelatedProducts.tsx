@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useProductPageOrSample } from "./sample";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, toneSurface, type Tone } from "../shared";
+import { SectionHeader, isTone, toneSurface, type SectionFont, type SectionWeight, type Tone } from "../shared";
 import { NeedsContext, type PuckEditProps } from "./shared";
 
 export interface RelatedProductsProps {
@@ -14,6 +14,10 @@ export interface RelatedProductsProps {
   bgTone?: "surface" | "white" | Tone;
   showHeading?: boolean;
   showAllLink?: boolean;
+  /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
+  font?: SectionFont;
+  /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
+  weight?: SectionWeight;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
@@ -43,6 +47,8 @@ export const RelatedProducts = ({
   bgTone = "surface",
   showHeading = true,
   showAllLink = true,
+  font = "display",
+  weight = "black",
   puck,
 }: RelatedProductsProps & PuckEditProps) => {
   const page = useProductPageOrSample(Boolean(puck?.isEditing));
@@ -65,6 +71,8 @@ export const RelatedProducts = ({
           title={HEADING}
           href={showAllLink && category ? `${basePath}/category/${category}` : undefined}
           accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+          font={font}
+          weight={weight}
         />
       ) : null}
       <ScrollRow wrap={Boolean(puck?.isEditing)}>

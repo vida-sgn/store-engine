@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { toneSurface, type Tone } from "./shared";
+import { sectionFontClass, sectionWeightClass, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 
 export interface ImageTilesProps {
   /** portrait: عکس عمودی (پوشاک)، square: کارت گرد (سوپرمارکت/گجت)، circle: دایره (آرایشی) */
@@ -15,6 +15,10 @@ export interface ImageTilesProps {
   showLabel?: boolean;
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone;
+  /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
+  font?: SectionFont;
+  /** وزن تیتر بخش؛ پیش‌فرض `font-bold` (همان تیتر قبلی) */
+  weight?: SectionWeight;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین می‌آید؛
@@ -37,6 +41,8 @@ export const ImageTiles = ({
   showHeading = true,
   showLabel = true,
   background = "none",
+  font = "display",
+  weight = "bold",
 }: ImageTilesProps) => {
   const { basePath, catalog } = useStore();
   const tiles = catalog.categories.map((c) => ({
@@ -50,7 +56,15 @@ export const ImageTiles = ({
   return (
     <section dir="rtl" className={cn("my-10 flex flex-col gap-6", surf && [surf.bg, surf.base])}>
       {showHeading ? (
-        <h2 className="text-center font-display text-xl font-bold tracking-tight text-balance sm:text-2xl">{HEADING}</h2>
+        <h2
+          className={cn(
+            "text-center text-xl tracking-tight text-balance sm:text-2xl",
+            sectionFontClass[font],
+            sectionWeightClass[weight]
+          )}
+        >
+          {HEADING}
+        </h2>
       ) : null}
       <div
         className={cn(

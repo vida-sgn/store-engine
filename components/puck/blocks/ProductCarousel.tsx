@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, sourceHref, toneSurface, type Tone } from "./shared";
+import { SectionHeader, isTone, sourceHref, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 import type { PuckEditProps } from "./product/shared";
 
 export interface ProductCarouselProps {
@@ -15,6 +15,10 @@ export interface ProductCarouselProps {
   bgTone?: "white" | Tone;
   showSubtitle?: boolean;
   showAllLink?: boolean;
+  /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
+  font?: SectionFont;
+  /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
+  weight?: SectionWeight;
   /**
    * منسوخ (legacy): فقط برای صفحه‌های قدیمی ذخیره‌شده در Puck که هنوز `source` دارند
    * و `productGroup` ندارند. این پراپ در puck.config.tsx فیلد ندارد و باید حذف بماند.
@@ -57,6 +61,8 @@ export const ProductCarousel = ({
   bgTone = "white",
   showSubtitle = true,
   showAllLink = true,
+  font = "display",
+  weight = "black",
   source,
   puck,
 }: ProductCarouselProps & PuckEditProps) => {
@@ -79,6 +85,8 @@ export const ProductCarousel = ({
         subtitle={showSubtitle ? meta.subtitle : undefined}
         href={showAllLink ? sourceHref(basePath, group) : undefined}
         accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+        font={font}
+        weight={weight}
       />
       <ScrollRow wrap={Boolean(puck?.isEditing)}>
         {products.map((product) => (
