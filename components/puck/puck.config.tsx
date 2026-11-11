@@ -161,6 +161,24 @@ const pageWidthToCss = (value: RootTokenProps["pageWidth"]) => {
 };
 
 /**
+ * برچسب ساختاری زون‌ها (هدر / بدنه / فوتر) روی بوم ادیتور.
+ *
+ * فقط وقتی رندر می‌شود که `puck.isEditing` روشن باشد؛ `<Render>` فروشگاه همین
+ * پراپ را `false` می‌دهد، پس در سایت هیچ اثری از این برچسب‌ها نمی‌ماند.
+ * `pointer-events-none` است تا کلیک برای انتخاب زون از روی آن رد شود و
+ * `aria-hidden` تا صفحه‌خوان آن را به‌عنوان محتوا نخواند.
+ */
+const ZoneLabel = ({ text }: { text: string }) => (
+  <div aria-hidden className="pointer-events-none flex select-none items-center gap-2 py-1.5">
+    <span className="h-0 flex-1 border-t border-dashed border-zinc-300" />
+    <span className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap text-zinc-500">
+      {text}
+    </span>
+    <span className="h-0 flex-1 border-t border-dashed border-zinc-300" />
+  </div>
+);
+
+/**
  * پوستهٔ ریشهٔ صفحه: سه زون به سبک Section Group در شاپیفای.
  * `children` همان زون ریشهٔ پیشین است، پس «بدنه» دقیقاً همان جایی است که همهٔ
  * محتوای صفحات موجود در آن می‌ماند و هیچ صفحه‌ای جابه‌جا نمی‌شود.
@@ -182,9 +200,12 @@ const RootZones: PuckComponent<RootTokenProps> = ({
   fontScale,
   pageWidth,
   sectionSpacing,
+  puck,
 }) => {
   const scale = toNumber(fontScale, DEFAULT_FONT_SCALE, 80, 200);
   const gap = toNumber(sectionSpacing, DEFAULT_SECTION_SPACING, 0, 100);
+  /** در ادیتور برچسب زون‌ها اضافه می‌شوند؛ در فروشگاه خروجی دقیقاً مثل قبل است */
+  const editing = Boolean(puck?.isEditing);
 
   return (
     <>
@@ -210,10 +231,13 @@ const RootZones: PuckComponent<RootTokenProps> = ({
         }}
       >
         <div>
+          {editing ? <ZoneLabel text="ناحیه هدر (سربرگ)" /> : null}
           <DropZone zone="header" minEmptyHeight={64} />
         </div>
+        {editing ? <ZoneLabel text="ناحیه بدنه اصلی صفحه" /> : null}
         <div data-puck-sections>{children}</div>
         <div>
+          {editing ? <ZoneLabel text="ناحیه فوتر (پاورقی)" /> : null}
           <DropZone zone="footer" minEmptyHeight={64} />
         </div>
       </div>
@@ -261,33 +285,30 @@ export const puckConfig: Config<Props> = {
     },
   },
   categories: {
+    /**
+     * پنج گروه بر اساس «جای استفاده» در صفحه، نه صنف یا تم فروشگاه؛ ترتیب شماره‌دار
+     * همان ترتیبی است که کاربر از بالا به پایین صفحه می‌سازد. هر ۴۲ کامپوننت ثبت‌شده
+     * دقیقاً یک بار در همین پنج گروه آمده‌اند (بدون گروه «سایر»).
+     */
+    hero_banners: {
+      title: "۱. بنرها و اسلایدرهای بالا (Hero)",
+      components: ["HeroSlider", "Hero", "SplitHero", "BentoHero", "ArchHero", "PhotoHero", "PromoBanners"],
+    },
     storefront: {
-      title: "ویترین فروشگاهی",
-      components: ["Stories", "HeroSlider", "CategoryStrip", "FlashDeals", "ProductCarousel", "RankedProducts", "PromoBanners", "ServiceBar"],
+      title: "۲. ویترین کالاها و تخفیف‌ها",
+      components: ["FlashDeals", "DealsRail", "ProductCarousel", "ProductGrid", "RankedProducts", "BundleCard", "Lookbook"],
     },
-    product: {
-      title: "صفحه محصول",
-      components: ["ProductMain", "ProductDetailsTabs", "RelatedProducts"],
-    },
-    listing: {
-      title: "صفحه دسته‌بندی و جستجو",
-      components: ["ProductListing", "ProductGrid"],
-    },
-    customer: {
-      title: "سبد، علاقه‌مندی‌ها و مقایسه",
-      components: ["CartPage", "FavoritesList", "CompareTable"],
-    },
-    tiles: {
-      title: "کاشی‌ها و ستون‌ها",
-      components: ["ImageTiles", "TextColumns"],
+    categories_stories: {
+      title: "۳. دسته‌بندی، استوری و خدمات",
+      components: ["Stories", "CategoryStrip", "ImageTiles", "SkinFinder", "ServiceBar", "Features", "FeatureBanner", "ArticleCards", "Marquee"],
     },
     general: {
-      title: "محتوا و عمومی",
-      components: ["Container", "Heading", "Button", "Divider", "Spacer", "Image", "TextEditor", "Icon", "Video", "GoogleMaps", "RichText", "Hero", "Features"],
+      title: "۴. ابزارهای پایه و چیدمان (المنتور)",
+      components: ["Container", "Heading", "TextEditor", "Button", "Image", "Video", "Icon", "Divider", "Spacer", "GoogleMaps", "RichText", "TextColumns"],
     },
-    sections: {
-      title: "المان‌های پایه",
-      components: ["SplitHero", "Marquee", "Lookbook", "BentoHero", "DealsRail", "FeatureBanner", "ArticleCards", "ArchHero", "SkinFinder", "PhotoHero", "BundleCard"],
+    internal_pages: {
+      title: "۵. اختصاصی صفحات داخلی (محصول / دسته / سبد)",
+      components: ["ProductMain", "ProductDetailsTabs", "RelatedProducts", "ProductListing", "CartPage", "FavoritesList", "CompareTable"],
     },
   },
   components: {
@@ -1731,9 +1752,9 @@ export const puckConfig: Config<Props> = {
 };
 
 /**
- * دسته‌بندی بلوک‌ها دیگر به تم فروشگاه وابسته نیست: همهٔ ۴۲ کامپوننت در دسته‌های
- * ثابتِ `categories` فهرست شده‌اند (از جمله ۱۱ بلاک تم در «المان‌های پایه»)، پس Puck
- * هرگز گروه پیش‌فرض «Other» را رندر نمی‌کند.
+ * دسته‌بندی بلوک‌ها دیگر به تم فروشگاه وابسته نیست: همهٔ ۴۲ کامپوننت در پنج دستهٔ
+ * ثابتِ `categories` فهرست شده‌اند (بنرها، ویترین، دسته‌بندی و خدمات، ابزارهای پایه،
+ * صفحات داخلی)، پس Puck هرگز گروه پیش‌فرض «Other» را رندر نمی‌کند.
  *
  * این تابع برای سازگاری با فراخوانی‌های موجود (صفحه‌ساز و تست‌ها) باقی مانده و
  * پیکربندی را بدون تغییر برمی‌گرداند؛ `_themeId` عمداً استفاده نمی‌شود.

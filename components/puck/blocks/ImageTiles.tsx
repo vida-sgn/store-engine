@@ -50,7 +50,7 @@ export const ImageTiles = ({
   return (
     <section dir="rtl" className={cn("my-10 flex flex-col gap-6", surf && [surf.bg, surf.base])}>
       {showHeading ? (
-        <h2 className="text-center font-display text-3xl font-bold md:text-4xl">{HEADING}</h2>
+        <h2 className="text-center font-display text-xl font-bold tracking-tight text-balance sm:text-2xl">{HEADING}</h2>
       ) : null}
       <div
         className={cn(
@@ -64,7 +64,7 @@ export const ImageTiles = ({
           <Link key={i} href={t.href} className="group flex flex-col items-center gap-3 text-center">
             <span
               className={cn(
-                "block w-full overflow-hidden",
+                "block w-full overflow-hidden transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_10px_28px_rgb(0_0_0/0.10)]",
                 shape === "portrait" && "aspect-[3/4]",
                 shape === "square" && "aspect-square rounded-2xl",
                 shape === "circle" && "aspect-square rounded-full ring-4 ring-black/5"
@@ -76,7 +76,11 @@ export const ImageTiles = ({
                 <span className="block size-full bg-zinc-200" />
               )}
             </span>
-            {showLabel ? <span className="text-sm font-bold md:text-[15px]">{t.label}</span> : null}
+            {showLabel ? (
+              <span className="line-clamp-2 text-sm leading-6 font-semibold text-balance transition-colors duration-200 group-hover:text-brand md:text-[15px]">
+                {t.label}
+              </span>
+            ) : null}
           </Link>
         ))}
       </div>

@@ -253,11 +253,23 @@ export const HeroSlider = ({
 
   const heightClass = heightMap[size] ?? heightMap.medium;
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  /**
+   * ستون کناری فقط وقتی در شبکه هست که واقعاً کارتی رندر شود؛ وگرنه ستون ۳۰۰px
+   * خالی می‌ماند و اسلایدر با یک شکاف بی‌دلیل باریک می‌شود (حالت `showSideCards: false`).
+   */
+  const hasSideCards = Boolean(showSideCards && sideCards.length);
+  /** با پس‌زمینه، بلاک قاب می‌گیرد تا زمینهٔ بیرونی و اسلایدها به هم نچسبند */
+  const framed = background !== "none";
 
   return (
     <section
       dir="rtl"
-      className={cn("my-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_300px]", toneBgClass(background))}
+      className={cn(
+        "my-4 grid gap-3",
+        hasSideCards ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "grid-cols-1",
+        framed && "rounded-3xl p-4",
+        toneBgClass(background)
+      )}
     >
       <div
         className={cn(
@@ -315,7 +327,7 @@ export const HeroSlider = ({
         ) : null}
       </div>
 
-      {showSideCards && sideCards.length ? (
+      {hasSideCards ? (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:grid-rows-2">
           {sideCards.slice(0, 2).map((card, i) => (
             <Link
