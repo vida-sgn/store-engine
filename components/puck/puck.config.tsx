@@ -531,17 +531,28 @@ export const puckConfig: Config<Props> = {
           ],
         },
         columns: {
-          type: "select",
+          type: "radio",
           label: "تعداد کالاها",
           options: [
-            { label: "۲", value: 2 },
-            { label: "۳", value: 3 },
+            { label: "۲ کالا", value: 2 },
+            { label: "۳ کالا", value: 3 },
           ],
         },
         showPrice: booleanField("نمایش قیمت"),
         background: backgroundField,
       },
       defaultProps: { background: "none", imageSide: "start", columns: 2, showPrice: true },
+      /**
+       * قالب تم برای این بلاک فقط `id` را ذخیره می‌کند و صفحه‌های قدیمی ممکن است
+       * `columns: 1` داشته باشند. Puck مقدار خام props را به فیلد می‌دهد (نه
+       * defaultProps)، پس بدون این نرمال‌سازی رادیو «تعداد کالاها» هیچ گزینه‌ای را
+       * انتخاب‌شده نشان نمی‌داد در حالی که بلاک دو کارت رندر می‌کرد. حالا مقدار
+       * همیشه ۲ یا ۳ است و با چیزی که رندر می‌شود یکی است.
+       */
+      resolveData: (data) => ({
+        ...data,
+        props: { ...data.props, columns: data.props.columns === 3 ? 3 : 2 },
+      }),
       render: Lookbook,
     },
     BentoHero: {

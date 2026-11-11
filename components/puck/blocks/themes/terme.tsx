@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
-import { formatNumber } from "@/lib/catalog";
+import { formatNumber, getCatalog } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { resolveHref, toneBgClass, toneSurface, type Tone } from "../shared";
 
@@ -175,22 +175,29 @@ export const Lookbook = ({
   const TITLE = "لایه‌لایه، برای سردترین روزها";
   const TEXT = "کت پشمی خوش‌دوخت، بافت نرم زیرش و کیفی که همه‌جا همراهت است؛ ترکیبی ساده که هر سال دوباره مد می‌شود.";
   /** شناسه کالاهای این استایل، با ویرگول */
-  const PRODUCT_IDS = "2,9";
+  const PRODUCT_IDS = "2,9,7";
   const CTA_TEXT = "همین استایل را بخرید";
   const LINK = "category/coats";
 
-  const { basePath, catalog } = useStore();
+  const { basePath } = useStore();
+  /**
+   * کالاهای این استایل از کاتالوگ همین تم می‌آیند، نه از کاتالوگ فروشگاهی که بلاک
+   * در آن گذاشته شده؛ وگرنه روی فروشگاه‌های دیگر (و در پیش‌نمایش ادیتور که کاتالوگ
+   * فعال ندارد و به `mosalasCatalog` می‌افتد) همان شناسه‌ها به کالاهای بی‌ربط
+   * می‌رسید و زیر «کت پشمی خوش‌دوخت» یک دستگاه میکرودرم دیده می‌شد.
+   */
+  const lookbookCatalog = getCatalog("terme");
   /**
    * «تعداد کالاها» هم تعداد ستون‌های شبکه است و هم تعداد کارت‌ها.
-   * لیست نمونهٔ بالا فقط دو کالا دارد؛ اگر از تعداد انتخاب‌شده کمتر باشد از
-   * کاتالوگ فروشگاه (به‌ترتیب تازه‌ترین‌ها) تکمیل می‌شود تا تنظیم تعداد واقعاً
-   * اثر کند و قیمت/نام هر کارت هم رندر شود.
+   * مقدار ذخیره‌شدهٔ قدیمی ممکن است ۱ باشد؛ هر چیزی جز ۳ به‌صورت ۲ رفتار می‌کند تا
+   * هرگز یک کارت تنها در شبکهٔ دوستونی رندر نشود.
    */
+  const columnCount = columns === 3 ? 3 : 2;
   const picked = PRODUCT_IDS.split(/[,،\s]+/)
     .map(Number)
-    .flatMap((id) => catalog.getProduct(id) ?? []);
-  const fillers = catalog.getProducts("newest", 24).filter((p) => !picked.some((x) => x.id === p.id));
-  const products = [...picked, ...fillers].slice(0, columns);
+    .flatMap((id) => lookbookCatalog.getProduct(id) ?? []);
+  const fillers = lookbookCatalog.getProducts("newest", 24).filter((p) => !picked.some((x) => x.id === p.id));
+  const products = [...picked, ...fillers].slice(0, columnCount);
   const surf = toneSurface(background);
 
   return (
@@ -202,24 +209,35 @@ export const Lookbook = ({
         surf && [surf.bg, surf.base]
       )}
     >
-      <img src={IMAGE} alt="" className="min-h-[360px] w-full object-cover object-center ring-1 ring-black/5 md:w-3/5" />
-      <div className="flex flex-col justify-center gap-5 md:flex-1">
+      <img
+        src={IMAGE}
+        alt=""
+        className="min-h-[360px] w-full rounded-3xl object-cover object-center ring-1 ring-black/5 md:w-1/2"
+      />
+      <div className="flex flex-col items-start justify-center gap-5 p-4 text-right md:flex-1 md:p-6">
         <span className={cn("text-xs font-bold tracking-wider", surf ? surf.accent : "text-brand-ink-text")}>{EYEBROW}</span>
         <h2 className="font-display text-4xl leading-snug font-bold md:text-5xl">{TITLE}</h2>
         {TEXT ? <p className={cn("text-[15px] leading-8", surf ? surf.muted : "opacity-75")}>{TEXT}</p> : null}
         {products.length ? (
-          <div className={cn("grid gap-3", lookbookColumns[columns])}>
+          <div className={cn("grid w-full gap-3", lookbookColumns[columnCount])}>
             {products.map((p) => (
-              <Link key={p.id} href={`${basePath}/product/${p.id}`} className="flex flex-col gap-2">
-                <img src={p.image} alt={p.title} className="aspect-square w-full object-cover object-center" />
-                <span className="text-[13px]">{p.title}</span>
-                {showPrice ? <strong className="text-[13px]">{formatNumber(p.price)} تومان</strong> : null}
+              <Link
+                key={p.id}
+                href={`${basePath}/product/${p.id}`}
+                className="flex flex-col gap-2 rounded-2xl bg-black/[0.03] p-2.5 text-right ring-1 ring-black/10 transition hover:ring-black/25"
+              >
+                <img src={p.image} alt={p.title} className="aspect-square w-full rounded-xl object-cover object-center" />
+                <span className="line-clamp-1 text-xs font-medium">{p.title}</span>
+                {showPrice ? <strong className="text-xs font-bold">{formatNumber(p.price)} تومان</strong> : null}
               </Link>
             ))}
           </div>
         ) : null}
         {CTA_TEXT ? (
-          <Link href={resolveHref(basePath, LINK)} className="self-start border-b border-current pb-0.5 text-sm font-bold">
+          <Link
+            href={resolveHref(basePath, LINK)}
+            className="self-start rounded-full border border-current px-5 py-2.5 text-sm font-bold transition hover:opacity-75"
+          >
             {CTA_TEXT}
           </Link>
         ) : null}
