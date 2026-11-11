@@ -73,7 +73,7 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
       </nav>
 
       {showCategoryChips && !isSearch ? (
-        <ul className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul className="mb-4 flex flex-wrap items-center gap-2">
           {[{ slug: "all", title: "همه کالاها" }, ...categories].map((c) => (
             <li key={c.slug} className="shrink-0">
               <Link
@@ -93,19 +93,19 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
       ) : null}
 
       <div className="rounded-3xl bg-white p-3 md:p-5">
-        <div className="mb-4 flex flex-col gap-3 border-b border-zinc-100 pb-4 md:flex-row md:items-center md:justify-between">
-          <h1 className="text-lg font-black text-zinc-900">
-            {title}
-            <span className="ms-2 text-sm font-normal text-zinc-600">{formatNumber(list.length)} کالا</span>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-zinc-100 pb-4">
+          <h1 className="flex flex-wrap items-baseline gap-x-2 text-lg leading-7 font-black text-zinc-900">
+            <span>{title}</span>
+            <span className="text-sm font-normal whitespace-nowrap text-zinc-600">{formatNumber(list.length)} کالا</span>
           </h1>
-          <div className="flex items-center gap-2 overflow-x-auto text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <span className="shrink-0 font-bold text-zinc-700">مرتب‌سازی:</span>
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-1 text-xs">
+            <span className="shrink-0 font-bold whitespace-nowrap text-zinc-700">مرتب‌سازی:</span>
             {sortOptions.map((option) => (
               <Link
                 key={option.value}
                 href={hrefWith({ sort: option.value })}
                 className={cn(
-                  "shrink-0 rounded-lg px-2.5 py-1.5 transition",
+                  "shrink-0 rounded-lg px-2.5 py-1.5 whitespace-nowrap transition",
                   option.value === sort ? "bg-brand/10 font-bold text-brand-text" : "text-zinc-600 hover:text-zinc-800"
                 )}
               >
@@ -115,7 +115,7 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
             <span className="mx-1 h-4 w-px shrink-0 bg-zinc-200" />
             <Link
               href={hrefWith({ available: !availableOnly })}
-              className="flex shrink-0 items-center gap-2 text-zinc-600"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap py-1 text-zinc-600 hover:text-zinc-800"
               role="switch"
               aria-checked={availableOnly}
             >

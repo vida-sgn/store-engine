@@ -9,9 +9,26 @@ import { useComparePage } from "@/components/storefront/page-data";
 import { AddToCart } from "@/components/storefront/product-card";
 import { Price } from "@/components/storefront/price";
 import { useStore } from "@/components/storefront/store-context";
+import { formatNumber, type Product } from "@/lib/catalog";
 import { COMPARE_LIMIT, useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
+import type { PuckEditProps } from "./product/shared";
 import { toneBgClass, type Tone } from "./shared";
+
+/**
+ * مشخصات نمونهٔ ادیتور: اگر کالا مشخصات فنی واقعی دارد همان‌ها، وگرنه چند ردیف از
+ * فیلدهای واقعی خودِ کالا (دسته، قیمت، موجودی) تا جدول در بوم ادیتور پر دیده شود.
+ * این دادهٔ نمونه فقط در ادیتور ساخته می‌شود و روی فروشگاه هیچ اثری ندارد.
+ */
+const sampleSpecsFor = (product: Product, categoryTitle: string): [string, string][] => {
+  if (product.specs?.length) return product.specs;
+  const rows: [string, string][] = [];
+  if (product.brand) rows.push(["برند", product.brand]);
+  rows.push(["دسته‌بندی", categoryTitle]);
+  rows.push(["قیمت", `${formatNumber(product.price)} تومان`]);
+  rows.push(["موجودی", product.stock > 0 ? `${formatNumber(product.stock)} عدد` : "ناموجود"]);
+  return rows;
+};
 
 export interface CompareTableProps {
   showHeading?: boolean;
@@ -19,17 +36,33 @@ export interface CompareTableProps {
   background?: "none" | Tone;
 }
 
-/** مقایسه مشخصات فنی کالاها کنار هم؛ کالاها از دکمه «افزودن به مقایسه» صفحه محصول می‌آیند */
-export const CompareTable = ({ showHeading = true, background = "none" }: CompareTableProps) => {
+/**
+ * مقایسه مشخصات فنی کالاها کنار هم؛ کالاها از دکمه «افزودن به مقایسه» صفحه محصول می‌آیند.
+ *
+ * فهرست مقایسه هم در حافظهٔ مرورگر/آدرس است و داخل بوم ادیتور خالی می‌ماند؛ پس در
+ * ادیتور و فقط وقتی فهرست واقعی خالی است، سه کالای اول کاتالوگ با مشخصات خودشان
+ * به‌عنوان نمونه نشان داده می‌شوند. در فروشگاه (`!puck?.isEditing`) رفتار قبلی
+ * دست‌نخورده است.
+ */
+export const CompareTable = ({ showHeading = true, background = "none", puck }: CompareTableProps & PuckEditProps) => {
   // TODO(backend): عنوان واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
   const HEADING = "مقایسه کالاها";
 
   const page = useComparePage();
   const router = useRouter();
-  const { shopSlug, basePath } = useStore();
+  const { shopSlug, basePath, catalog } = useStore();
   const compare = useProductList(shopSlug, "compare");
   const [onlyDiff, setOnlyDiff] = useState(false);
-  const items = page?.items ?? [];
+  const realItems = page?.items ?? [];
+  /** نمونهٔ ادیتور: سه کالای اول کاتالوگ با مشخصات فنی خودشان */
+  const isSample = Boolean(puck?.isEditing) && !realItems.length;
+  const sampleItems = isSample
+    ? catalog.products.slice(0, 3).map((product) => {
+        const category = catalog.categories.find((c) => product.categories.includes(c.slug));
+        return { product, specs: sampleSpecsFor(product, category?.title ?? "—") };
+      })
+    : [];
+  const items = realItems.length ? realItems : sampleItems;
 
   // اگر آدرس بدون ids باز شد ولی مشتری کالایی برای مقایسه دارد، همان‌ها را نشان بده
   const idsKey = compare.ids.join(",");
@@ -38,6 +71,7 @@ export const CompareTable = ({ showHeading = true, background = "none" }: Compar
   }, [page, idsKey, basePath, router]);
 
   const remove = (id: number) => {
+    if (isSample) return;
     compare.remove(id);
     const next = items.map((i) => i.product.id).filter((x) => x !== id);
     router.replace(`${basePath}/compare${next.length ? `?ids=${next.join(",")}` : ""}`);
@@ -75,14 +109,16 @@ export const CompareTable = ({ showHeading = true, background = "none" }: Compar
                 {items.map(({ product }) => (
                   <th key={product.id} className="border-s border-zinc-100 p-3 align-top font-normal">
                     <div className="relative flex flex-col items-center gap-2 text-center">
-                      <button
-                        type="button"
-                        onClick={() => remove(product.id)}
-                        aria-label="حذف از مقایسه"
-                        className="absolute top-0 left-0 rounded-full p-1 text-zinc-400 hover:bg-zinc-100 hover:text-brand"
-                      >
-                        <X className="size-4" />
-                      </button>
+                      {isSample ? null : (
+                        <button
+                          type="button"
+                          onClick={() => remove(product.id)}
+                          aria-label="حذف از مقایسه"
+                          className="absolute top-0 left-0 rounded-full p-1 text-zinc-400 hover:bg-zinc-100 hover:text-brand"
+                        >
+                          <X className="size-4" />
+                        </button>
+                      )}
                       <img src={product.image} alt="" className="size-28 object-contain mix-blend-multiply" />
                       <Link href={`${basePath}/product/${product.id}`} className="line-clamp-2 min-h-11 text-[13px] leading-[22px] text-zinc-700 hover:text-brand">
                         {product.title}
@@ -92,7 +128,7 @@ export const CompareTable = ({ showHeading = true, background = "none" }: Compar
                     </div>
                   </th>
                 ))}
-                {items.length < COMPARE_LIMIT ? (
+                {items.length < COMPARE_LIMIT && !isSample ? (
                   <th className="border-s border-zinc-100 p-3 align-middle">
                     <Link
                       href={`${basePath}/category/${items[0].product.categories[0] ?? "all"}`}
@@ -111,7 +147,7 @@ export const CompareTable = ({ showHeading = true, background = "none" }: Compar
                   {row.values.map((value, i) => (
                     <td key={i} className="border-s border-zinc-100 p-3 text-center text-[13px] font-medium text-zinc-800">{value}</td>
                   ))}
-                  {items.length < COMPARE_LIMIT ? <td className="border-s border-zinc-100" /> : null}
+                  {items.length < COMPARE_LIMIT && !isSample ? <td className="border-s border-zinc-100" /> : null}
                 </tr>
               ))}
             </tbody>

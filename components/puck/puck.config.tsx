@@ -925,6 +925,25 @@ export const puckConfig: Config<Props> = {
             { label: "زیاد", value: "lg" },
           ],
         },
+        padding: {
+          type: "select",
+          label: "فاصله داخلی",
+          options: [
+            { label: "بدون فاصله", value: "none" },
+            { label: "کم", value: "sm" },
+            { label: "معمولی", value: "md" },
+            { label: "زیاد", value: "lg" },
+          ],
+        },
+        frame: {
+          type: "select",
+          label: "کادر و سایه",
+          options: [
+            { label: "بدون کادر", value: "none" },
+            { label: "خط دور ظریف", value: "bordered" },
+            { label: "سایه‌دار", value: "elevated" },
+          ],
+        },
         tag: {
           type: "select",
           label: "تگ HTML",
@@ -945,6 +964,8 @@ export const puckConfig: Config<Props> = {
         alignItems: "stretch",
         background: "none",
         radius: "none",
+        padding: "none",
+        frame: "none",
         tag: "div",
       },
       render: Container,
@@ -988,8 +1009,25 @@ export const puckConfig: Config<Props> = {
           ],
         },
         tone: { type: "select", label: "رنگ متن", options: toneOptions },
+        font: {
+          type: "select",
+          label: "فونت",
+          options: [
+            { label: "فونت متن", value: "sans" },
+            { label: "فونت تیتر تم", value: "display" },
+          ],
+        },
+        weight: {
+          type: "select",
+          label: "وزن فونت",
+          options: [
+            { label: "متوسط", value: "medium" },
+            { label: "ضخیم", value: "bold" },
+            { label: "خیلی ضخیم", value: "black" },
+          ],
+        },
       },
-      defaultProps: { align: "center", size: "medium", tag: "h2", tone: "zinc" },
+      defaultProps: { align: "center", size: "medium", tag: "h2", tone: "zinc", font: "display", weight: "bold" },
       render: Heading,
     },
     Button: {
@@ -1234,14 +1272,21 @@ export const puckConfig: Config<Props> = {
           ],
         },
         tone: { type: "select", label: "رنگ متن", options: toneOptions },
-        dropCap: booleanField("حرف اول بزرگ"),
-        dropCapStyle: {
+        size: {
           type: "select",
-          label: "استایل حرف اول",
+          label: "اندازه متن",
           options: [
-            { label: "ساده", value: "simple" },
-            { label: "کادردار (Stacked)", value: "stacked" },
-            { label: "قاب‌دار (Framed)", value: "framed" },
+            { label: "کوچک", value: "sm" },
+            { label: "معمولی", value: "md" },
+            { label: "بزرگ", value: "lg" },
+          ],
+        },
+        font: {
+          type: "select",
+          label: "فونت",
+          options: [
+            { label: "فونت متن", value: "sans" },
+            { label: "فونت تیتر تم", value: "display" },
           ],
         },
         columns: {
@@ -1266,8 +1311,8 @@ export const puckConfig: Config<Props> = {
       defaultProps: {
         align: "start",
         tone: "zinc",
-        dropCap: false,
-        dropCapStyle: "simple",
+        size: "md",
+        font: "sans",
         columns: 1,
         gap: "md",
       },

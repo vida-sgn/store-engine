@@ -129,16 +129,26 @@ export const Divider = ({
   icon = "none",
 }: DividerProps) => {
   // TODO(backend): متن وسط جداکننده بعداً از پنل مدیریت و API خوانده می‌شوند
-  const CENTER_TEXT = "جداکننده";
+  const CENTER_TEXT = "پیشنهاد ویژه";
 
-  const Icon = icon === "none" ? null : ICONS[icon];
+  /**
+   * انتخاب آیکون به‌تنهایی هم باید اثر داشته باشد: تا پیش از این اگر `center` روی
+   * «بدون عنصر» می‌ماند، انتخاب آیکون هیچ چیزی را عوض نمی‌کرد. حالا آیکون در دو
+   * حالت وسط خط می‌آید: وقتی `center` روی «آیکون» است، یا وقتی `center` خالی است
+   * ولی کاربر آیکونی انتخاب کرده. با `center = icon` و آیکون خالی، ستاره می‌آید
+   * تا انتخاب «آیکون» هرگز بی‌اثر نماند.
+   */
+  const showIcon = center === "icon" || (center === "none" && icon !== "none");
+  const showText = center === "text";
+  const hasCenter = showIcon || showText;
+  const CenterIcon = showIcon ? ICONS[icon === "none" ? "star" : icon] : null;
+
   const lineClass = cn(
     "flex-1 border-current",
     borderWidthClass(style, weight),
     styleClass[style],
     toneText(tone)
   );
-  const hasCenter = center !== "none";
 
   return (
     <section dir="rtl" className={cn("flex", gapClass[gap], alignClass[align])}>
@@ -147,7 +157,7 @@ export const Divider = ({
         {hasCenter ? (
           <>
             <span className={cn("shrink-0 text-sm font-bold", toneText(tone))}>
-              {center === "icon" && Icon ? <Icon className="size-5" aria-hidden /> : CENTER_TEXT}
+              {CenterIcon ? <CenterIcon className="size-5" aria-hidden /> : CENTER_TEXT}
             </span>
             <div className={lineClass} />
           </>

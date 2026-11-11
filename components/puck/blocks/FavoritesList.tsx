@@ -7,6 +7,7 @@ import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
+import type { PuckEditProps } from "./product/shared";
 import { toneBgClass, type Tone } from "./shared";
 
 export interface FavoritesListProps {
@@ -15,8 +16,15 @@ export interface FavoritesListProps {
   background?: "none" | Tone;
 }
 
-/** کالاهایی که مشتری با دکمه قلب ذخیره کرده (در مرورگر خودش) */
-export const FavoritesList = ({ showHeading = true, background = "none" }: FavoritesListProps) => {
+/**
+ * کالاهایی که مشتری با دکمه قلب ذخیره کرده (در مرورگر خودش).
+ *
+ * فهرست علاقه‌مندی در حافظهٔ مرورگر است و داخل بوم ادیتور همیشه خالی است؛ پس در
+ * ادیتور و فقط وقتی فهرست واقعی خالی است، سه کالای اول کاتالوگ نمونه نشان داده
+ * می‌شود تا طراح بلاک را پر ببیند. در فروشگاه (`!puck?.isEditing`) رفتار قبلی
+ * دست‌نخورده است و فهرست خالی همان حالت خالی قبلی را دارد.
+ */
+export const FavoritesList = ({ showHeading = true, background = "none", puck }: FavoritesListProps & PuckEditProps) => {
   // TODO(backend): عنوان صفحه و متن فهرست خالی بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "علاقه‌مندی‌ها";
   const EMPTY_TEXT = "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.";
@@ -24,7 +32,9 @@ export const FavoritesList = ({ showHeading = true, background = "none" }: Favor
   const { shopSlug, basePath, catalog } = useStore();
   const { getProduct } = catalog;
   const favorites = useProductList(shopSlug, "favorites");
-  const products = favorites.ids.flatMap((id) => getProduct(id) ?? []);
+  const saved = favorites.ids.flatMap((id) => getProduct(id) ?? []);
+  const isSample = Boolean(puck?.isEditing) && !saved.length;
+  const products = saved.length ? saved : isSample ? catalog.products.slice(0, 3) : [];
 
   return (
     <section dir="rtl" className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}>
@@ -40,14 +50,17 @@ export const FavoritesList = ({ showHeading = true, background = "none" }: Favor
           {products.map((product) => (
             <div key={product.id} className="relative">
               <ProductCard product={product} className="ring-1 ring-zinc-100" />
-              <button
-                type="button"
-                onClick={() => favorites.remove(product.id)}
-                aria-label="حذف از علاقه‌مندی‌ها"
-                className="absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-zinc-600 shadow hover:text-brand"
-              >
-                <X className="size-4" />
-              </button>
+              {/* در حالت نمونهٔ ادیتور دکمهٔ حذف معنا ندارد؛ در فروشگاه مثل قبل است */}
+              {isSample ? null : (
+                <button
+                  type="button"
+                  onClick={() => favorites.remove(product.id)}
+                  aria-label="حذف از علاقه‌مندی‌ها"
+                  className="absolute top-2 left-2 grid size-8 place-items-center rounded-full bg-white/90 text-zinc-600 shadow hover:text-brand"
+                >
+                  <X className="size-4" />
+                </button>
+              )}
             </div>
           ))}
         </div>

@@ -12,6 +12,8 @@ export type ContainerAlignItems = "start" | "center" | "end" | "stretch";
 export type ContainerRadius = "none" | "sm" | "md" | "lg";
 export type ContainerTag = "div" | "section" | "header" | "footer";
 export type ContainerBackground = "none" | Tone;
+export type ContainerPadding = "none" | "sm" | "md" | "lg";
+export type ContainerFrame = "none" | "bordered" | "elevated";
 
 export interface ContainerProps {
   /** چیدمان بچه‌ها: ستونی یا سطری */
@@ -27,6 +29,10 @@ export interface ContainerProps {
   /** پس‌زمینه، فقط از پالت مشترک tones (یا بدون پس‌زمینه) */
   background?: ContainerBackground;
   radius?: ContainerRadius;
+  /** فاصله داخلی کادر؛ بدون آن بچه‌ها به لبه می‌چسبند */
+  padding?: ContainerPadding;
+  /** کادر و سایه؛ بدون آن کانتینر از صفحه جدا دیده نمی‌شود */
+  frame?: ContainerFrame;
   /** تگ معنایی HTML */
   tag?: ContainerTag;
 }
@@ -68,6 +74,19 @@ const radiusClass: Record<ContainerRadius, string> = {
   lg: "rounded-2xl",
 };
 
+const paddingClass: Record<ContainerPadding, string> = {
+  none: "",
+  sm: "p-3",
+  md: "p-6",
+  lg: "p-8",
+};
+
+const frameClass: Record<ContainerFrame, string> = {
+  none: "",
+  bordered: "border border-zinc-200/80",
+  elevated: "border border-zinc-200/60 shadow-sm",
+};
+
 /** از پالت مشترک هم پس‌زمینه و هم رنگ متن را برمی‌داریم؛ بچه‌ها رنگ خوانا را به ارث می‌برند */
 const surfaceClasses = (background: ContainerBackground) => {
   const surf = toneSurface(background);
@@ -92,14 +111,29 @@ export const Container = ({
   alignItems = "stretch",
   background = "none",
   radius = "none",
+  padding = "none",
+  frame = "none",
   tag = "div",
 }: ContainerProps) => {
   const Tag = tag;
+  /**
+   * در حالت سطری و ترازِ وسط، بلاک‌های درون‌خطی (دکمه، آیکون، تیتر) باید کنار هم
+   * بنشینند؛ نه اینکه هرکدام کل عرض را بگیرند یا در هم فشرده شوند. `my-4` خودِ این
+   * بلاک‌ها هم داخل ردیف حذف می‌شود تا ردیف تراز بماند.
+   */
+  const inlineRow = direction === "row" && alignItems === "center";
 
   return (
     <Tag
       dir="rtl"
-      className={cn("my-4 w-full", widthClass[contentWidth], surfaceClasses(background), radiusClass[radius])}
+      className={cn(
+        "my-4 w-full",
+        widthClass[contentWidth],
+        surfaceClasses(background),
+        radiusClass[radius],
+        paddingClass[padding],
+        frameClass[frame]
+      )}
       style={{ minHeight }}
     >
       <DropZone
@@ -110,7 +144,9 @@ export const Container = ({
           directionClass[direction],
           gapClass[gap],
           justifyClass[justify],
-          alignItemsClass[alignItems]
+          alignItemsClass[alignItems],
+          direction === "row" && "flex-wrap",
+          inlineRow && "[&>*]:my-0 [&>*]:w-auto [&>*]:shrink-0"
         )}
       />
     </Tag>

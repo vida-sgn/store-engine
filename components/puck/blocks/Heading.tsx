@@ -5,6 +5,8 @@ import { tones, type Tone } from "./shared";
 
 export type HeadingSize = "small" | "medium" | "large" | "xl" | "xxl";
 export type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "div" | "span" | "p";
+export type HeadingFont = "sans" | "display";
+export type HeadingWeight = "medium" | "bold" | "black";
 
 export interface HeadingProps {
   /** راست / وسط / چپ */
@@ -14,6 +16,10 @@ export interface HeadingProps {
   tag?: HeadingTag;
   /** رنگ متن، فقط از پالت مشترک tones */
   tone?: Tone;
+  /** فونت متن یا فونت تیتر تم */
+  font?: HeadingFont;
+  /** وزن فونت */
+  weight?: HeadingWeight;
 }
 
 const alignClass: Record<NonNullable<HeadingProps["align"]>, string> = {
@@ -30,6 +36,17 @@ const sizeClass: Record<HeadingSize, string> = {
   xxl: "text-5xl",
 };
 
+const fontClass: Record<HeadingFont, string> = {
+  sans: "font-sans",
+  display: "font-display",
+};
+
+const weightClass: Record<HeadingWeight, string> = {
+  medium: "font-semibold",
+  bold: "font-bold",
+  black: "font-black",
+};
+
 /**
  * از پالت مشترک فقط کلاس رنگ متن را برمی‌داریم؛ هر tone همیشه «bg-… text-…» است.
  *
@@ -42,11 +59,18 @@ const toneText = (tone: Tone) =>
 
 /**
  * تیتر/سربرگ مستقل؛ معادل «Heading» المنتور.
- * متن و لینکش داده است و در بیلدر فقط ظاهرش (چینش، اندازه، تگ، رنگ) تنظیم می‌شود.
+ * متن و لینکش داده است و در بیلدر فقط ظاهرش (چینش، اندازه، تگ، رنگ، فونت، وزن) تنظیم می‌شود.
  */
-export const Heading = ({ align = "center", size = "medium", tag = "h2", tone = "zinc" }: HeadingProps) => {
+export const Heading = ({
+  align = "center",
+  size = "medium",
+  tag = "h2",
+  tone = "zinc",
+  font = "display",
+  weight = "bold",
+}: HeadingProps) => {
   // TODO(backend): متن و لینک واقعی این تیتر بعداً از پنل مدیریت و API خوانده می‌شوند
-  const TITLE = "عنوان";
+  const TITLE = "عنوان بخش جدید";
   const LINK = "#";
 
   const Tag = tag;
@@ -60,7 +84,9 @@ export const Heading = ({ align = "center", size = "medium", tag = "h2", tone = 
 
   return (
     <section dir="rtl" className={cn("my-4", alignClass[align])}>
-      <Tag className={cn("font-black leading-tight", sizeClass[size], toneText(tone))}>{content}</Tag>
+      <Tag className={cn("leading-tight", sizeClass[size], fontClass[font], weightClass[weight], toneText(tone))}>
+        {content}
+      </Tag>
     </section>
   );
 };
