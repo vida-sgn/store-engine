@@ -47,7 +47,7 @@ import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
 import { booleanField } from "./blocks/product/shared";
-import { backgroundField, radiusField, sectionFontField, sectionWeightField, toneOptions } from "./blocks/shared";
+import { backgroundField, isTone, radiusField, sectionFontField, sectionWeightField, toneOptions } from "./blocks/shared";
 import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
@@ -548,10 +548,22 @@ export const puckConfig: Config<Props> = {
        * defaultProps)، پس بدون این نرمال‌سازی رادیو «تعداد کالاها» هیچ گزینه‌ای را
        * انتخاب‌شده نشان نمی‌داد در حالی که بلاک دو کارت رندر می‌کرد. حالا مقدار
        * همیشه ۲ یا ۳ است و با چیزی که رندر می‌شود یکی است.
+       *
+       * «جای عکس استایل» و «نمایش قیمت» و «رنگ پس‌زمینه» هم دقیقاً همین مشکل را
+       * داشتند: در دادهٔ ذخیره‌شده `undefined` بودند، پس هیچ گزینه‌ای انتخاب‌شده
+       * نبود (و در `<select>` پس‌زمینه، مرورگر به‌جای «انتخاب‌نشده» اولین گزینه را
+       * نشان می‌داد). هر سه مقدار با همان پیش‌فرض کامپوننت پر می‌شوند تا کنترل با
+       * رندر واقعی هم‌خوان باشد و ظاهر بلاک ذره‌ای تغییر نکند.
        */
       resolveData: (data) => ({
         ...data,
-        props: { ...data.props, columns: data.props.columns === 3 ? 3 : 2 },
+        props: {
+          ...data.props,
+          columns: data.props.columns === 3 ? 3 : 2,
+          imageSide: data.props.imageSide === "end" ? "end" : "start",
+          showPrice: typeof data.props.showPrice === "boolean" ? data.props.showPrice : true,
+          background: data.props.background === "none" || isTone(data.props.background) ? data.props.background : "none",
+        },
       }),
       render: Lookbook,
     },
