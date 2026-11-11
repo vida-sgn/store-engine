@@ -6,13 +6,14 @@ import Link from "next/link";
 import { BadgeCheck, ChevronLeft, CreditCard, Headset, PackageCheck, ShieldCheck, Store, Tag, Truck } from "lucide-react";
 import { AddToCart, StockHint } from "@/components/storefront/product-card";
 import { DiscountBadge, Price } from "@/components/storefront/price";
-import { useProductPage } from "@/components/storefront/page-data";
+import { PageDataProvider, useProductPage } from "@/components/storefront/page-data";
 import { RequestDialog } from "@/components/storefront/request-dialog";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { ProductActions } from "./ProductActions";
 import { buildGallery, ProductGallery } from "./ProductGallery";
-import { NeedsContext } from "./shared";
+import { useProductPageOrSample } from "./sample";
+import { NeedsContext, type PuckEditProps } from "./shared";
 import { toneBgClass, type Tone } from "../shared";
 import { themeProductMains } from "@/components/themes/product-mains";
 
@@ -248,13 +249,21 @@ const MarketProductMain = ({
 };
 
 /** بخش اصلی صفحه محصول؛ هر تم چیدمان خودش را دارد */
-export const ProductMain = ({ background = "none", ...props }: ProductMainProps) => {
+export const ProductMain = ({ background = "none", puck, ...props }: ProductMainProps & PuckEditProps) => {
   const { themeId } = useStore();
   const Variant = themeProductMains[themeId] ?? MarketProductMain;
+  /**
+   * محصول از آدرس صفحه محصول خوانده می‌شود (رفتار قبلی، دست‌نخورده)؛ فقط داخل بوم
+   * ادیتور که آدرس محصولی وجود ندارد یک محصول نمونه جای داده می‌شود تا تنظیمات
+   * بلاک در همان‌جا قابل دیدن باشند. چیدمان هر تم هم از همین کانتکست می‌خواند.
+   */
+  const page = useProductPageOrSample(Boolean(puck?.isEditing));
   // چیدمان هر تم جداست، پس پس‌زمینه روی یک پوستهٔ مشترک اعمال می‌شود
   return (
-    <div className={toneBgClass(background) || undefined}>
-      <Variant {...props} />
-    </div>
+    <PageDataProvider value={page}>
+      <div className={toneBgClass(background) || undefined}>
+        <Variant {...props} />
+      </div>
+    </PageDataProvider>
   );
 };

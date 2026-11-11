@@ -6,6 +6,7 @@ import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { SectionHeader, isTone, sourceHref, toneSurface, type Tone } from "./shared";
+import type { PuckEditProps } from "./product/shared";
 
 export interface ProductCarouselProps {
   productGroup?: ProductSource;
@@ -57,7 +58,8 @@ export const ProductCarousel = ({
   showSubtitle = true,
   showAllLink = true,
   source,
-}: ProductCarouselProps) => {
+  puck,
+}: ProductCarouselProps & PuckEditProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
   const group = productGroup ?? source ?? "bestsellers";
@@ -78,7 +80,7 @@ export const ProductCarousel = ({
         href={showAllLink ? sourceHref(basePath, group) : undefined}
         accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
       />
-      <ScrollRow>
+      <ScrollRow wrap={Boolean(puck?.isEditing)}>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" />
         ))}

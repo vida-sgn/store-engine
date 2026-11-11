@@ -4,6 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Heart, Plus, Sparkles } from "lucide-react";
+import { ProductExtras } from "@/components/puck/blocks/product/ProductExtras";
+import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
 import { useCartLine } from "@/components/storefront/add-to-cart";
 import { useProductPage } from "@/components/storefront/page-data";
@@ -16,7 +18,13 @@ import { cn } from "@/lib/utils";
 const ROUTINE = ["skincare", "moisturizer", "sun"];
 
 /** صفحه محصول گلبرگ: گالری گرد، انتخاب حجم و رنگ، ترکیبات کلیدی، نحوه استفاده و روتین پیشنهادی */
-export function GolbargProductMain() {
+export function GolbargProductMain({
+  showThumbnails = true,
+  showHighlights = true,
+  showPriceChart = true,
+  showConsult = true,
+  showPriceRequest = true,
+}: ProductMainProps) {
   // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
   const INSTALLMENTS = 4;
   const DELIVERY_TEXT = "۲ نمونه رایگان به انتخاب شما همراه سفارش";
@@ -49,7 +57,7 @@ export function GolbargProductMain() {
       <div className="grid gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-3 md:flex-row-reverse">
           <img src={images[image]} alt={product.title} className="aspect-[4/5] w-full rounded-[2rem] bg-[#fbe4e0] object-cover md:flex-1" />
-          {images.length > 1 ? (
+          {showThumbnails && images.length > 1 ? (
             <div className="flex gap-2 md:flex-col">
               {images.map((src, i) => (
                 <button key={src + i} type="button" aria-label={`تصویر ${formatNumber(i + 1)}`} aria-pressed={i === image} onClick={() => setImage(i)} className={cn("overflow-hidden rounded-2xl ring-2", i === image ? "ring-brand" : "ring-transparent")}>
@@ -145,6 +153,13 @@ export function GolbargProductMain() {
                 <Heart className={cn("size-5", fav && "fill-brand text-brand")} />
               </button>
             </div>
+            <ProductExtras
+              product={product}
+              priceHistory={page.priceHistory}
+              showConsult={showConsult}
+              showPriceRequest={showPriceRequest}
+              showPriceChart={showPriceChart}
+            />
             <span className="flex items-center gap-1.5 text-xs text-[#8a6b72]">
               <Sparkles className="size-4 text-brand" />
               {DELIVERY_TEXT}
@@ -154,7 +169,7 @@ export function GolbargProductMain() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {details?.highlights.length ? (
+        {showHighlights && details?.highlights.length ? (
           <div className="flex flex-col gap-3 rounded-[1.75rem] bg-white p-6 ring-1 ring-[#f1d5cf]">
             <h2 className="font-display text-2xl font-bold">ترکیبات کلیدی</h2>
             <ul className="flex flex-wrap gap-2">

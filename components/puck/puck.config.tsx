@@ -9,7 +9,7 @@ import { CategoryStrip } from "./blocks/CategoryStrip";
 import { FlashDeals } from "./blocks/FlashDeals";
 import { ProductCarousel } from "./blocks/ProductCarousel";
 import { RankedProducts } from "./blocks/RankedProducts";
-import { PromoBanners } from "./blocks/PromoBanners";
+import { PromoBanners, bannerGroupOptions } from "./blocks/PromoBanners";
 import { ServiceBar } from "./blocks/ServiceBar";
 import { Stories } from "./blocks/Stories";
 import { FavoritesList } from "./blocks/FavoritesList";
@@ -1584,10 +1584,11 @@ export const puckConfig: Config<Props> = {
     PromoBanners: {
       label: "بنرهای تبلیغاتی",
       fields: {
+        // گزینه‌ها از همان جدول اسلات‌های PromoBanners می‌آیند (منبع واحد)
         bannerGroup: {
           type: "select",
           label: "گروه بنر",
-          options: [{ label: "جفت بنر بالا", value: "top_pair" }],
+          options: bannerGroupOptions,
         },
         columns: {
           type: "radio",
@@ -1640,8 +1641,35 @@ export const puckConfig: Config<Props> = {
             { label: "۴", value: 4 },
           ],
         },
+        /**
+         * آیتم‌ها آرایه‌اند تا «افزودن آیتم» ممکن باشد؛ ساختار هر آیتم همان
+         * ایموجی/عنوان/توضیح فعلی است و آیتم تازه با همین ساختار اضافه می‌شود.
+         */
+        items: {
+          type: "array",
+          label: "آیتم‌ها",
+          arrayFields: {
+            emoji: { type: "text", label: "آیکون (ایموجی)" },
+            title: { type: "text", label: "عنوان" },
+            text: { type: "textarea", label: "توضیح" },
+          },
+          defaultItemProps: {
+            emoji: "✨",
+            title: "مزیت جدید",
+            text: "توضیح کوتاه درباره این مزیت",
+          },
+          getItemSummary: (item: { title?: string }) => item?.title || "آیتم بدون عنوان",
+        },
       },
-      defaultProps: { tone: "zinc", columns: 3 },
+      defaultProps: {
+        tone: "zinc",
+        columns: 3,
+        items: [
+          { emoji: "🚚", title: "ارسال سریع", text: "سفارش‌ها حداکثر تا ۲۴ ساعت بعد ارسال می‌شوند" },
+          { emoji: "🛡️", title: "ضمانت اصالت", text: "تمام کالاها اورجینال و دارای گارانتی معتبر هستند" },
+          { emoji: "↩️", title: "بازگشت آسان", text: "تا ۷ روز فرصت دارید سفارش را بدون دلیل پس بدهید" },
+        ],
+      },
       render: Features,
     },
     ProductGrid: {

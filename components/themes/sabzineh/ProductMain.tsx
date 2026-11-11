@@ -4,6 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Clock, Leaf, RefreshCw } from "lucide-react";
+import { ProductExtras } from "@/components/puck/blocks/product/ProductExtras";
+import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
 import { useProductPage } from "@/components/storefront/page-data";
 import { useStore } from "@/components/storefront/store-context";
@@ -12,7 +14,13 @@ import { cn } from "@/lib/utils";
 import { Stepper } from "./Stepper";
 
 /** صفحه محصول سبزینه: عکس بزرگ، انتخاب وزن، شمارنده تعداد، تضمین تازگی و جدول ارزش غذایی */
-export function SabzinehProductMain() {
+export function SabzinehProductMain({
+  showThumbnails = true,
+  showHighlights = true,
+  showPriceChart = true,
+  showConsult = true,
+  showPriceRequest = true,
+}: ProductMainProps) {
   // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
   const GUARANTEE_TEXT = "تضمین تازگی؛ اگر راضی نبودید پولتان را برمی‌گردانیم";
   const DELIVERY_TEXT = "زودترین ارسال: امروز ساعت ۱۸ تا ۲۰";
@@ -39,7 +47,7 @@ export function SabzinehProductMain() {
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-2">
           <img src={images[0]} alt={product.title} className="aspect-square w-full rounded-[2rem] bg-white object-cover" />
-          {images.length > 1 ? (
+          {showThumbnails && images.length > 1 ? (
             <div className="grid grid-cols-4 gap-2">
               {images.slice(1, 5).map((src, i) => (
                 <img key={src + i} src={src} alt="" className="aspect-square w-full rounded-2xl object-cover" />
@@ -105,6 +113,22 @@ export function SabzinehProductMain() {
               </li>
             </ul>
           </div>
+
+          <ProductExtras
+            product={product}
+            priceHistory={page.priceHistory}
+            showConsult={showConsult}
+            showPriceRequest={showPriceRequest}
+            showPriceChart={showPriceChart}
+          />
+
+          {showHighlights && details?.highlights.length ? (
+            <ul className="flex flex-wrap gap-2 text-sm">
+              {details.highlights.map((h, i) => (
+                <li key={i} className="rounded-full bg-[#e6f2e8] px-3 py-1.5">{h}</li>
+              ))}
+            </ul>
+          ) : null}
 
           {details?.summary ? <p className="text-sm leading-7 text-[#3d5a44]">{details.summary}</p> : null}
           {specs.length ? (

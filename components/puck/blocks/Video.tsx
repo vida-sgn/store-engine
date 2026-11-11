@@ -71,7 +71,13 @@ export const Video = ({
   return (
     <section dir="rtl" className={cn("my-4 flex", alignClass[align])}>
       <div className={cn("overflow-hidden rounded-lg bg-zinc-950", widthClass[width], aspectClass[aspect])}>
+        {/*
+          `key={src}` عمدی است: پخش خودکار/بی‌صدا/تکرار/کنترل‌ها فقط در آدرس پلیر
+          اثر می‌گذارند و مرورگر تا وقتی iframe از نو ساخته نشود آن‌ها را اعمال
+          نمی‌کند؛ با عوض‌شدن هر تنظیم، پلیر با تنظیم تازه دوباره بارگذاری می‌شود.
+        */}
         <iframe
+          key={src}
           src={src}
           title="ویدیو"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

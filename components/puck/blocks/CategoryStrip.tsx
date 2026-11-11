@@ -64,7 +64,6 @@ export const CategoryStrip = ({
 }: CategoryStripProps) => {
   const { basePath, catalog } = useStore();
   const { categories, categoryCover } = catalog;
-  // گوشه‌ها فقط روی حالت کاشی معنا دارد؛ حالت دایره‌ای جعبه‌ای ندارد و radius را نادیده می‌گیرد
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
 
   if (variant === "tiles") {
@@ -78,7 +77,10 @@ export const CategoryStrip = ({
             <Link
               key={category.slug}
               href={`${basePath}/category/${category.slug}`}
-              className="group flex flex-col items-center gap-2 rounded-2xl bg-zinc-50 p-3 text-center transition hover:bg-brand/5"
+              className={cn(
+                "group flex flex-col items-center gap-2 bg-zinc-50 p-3 text-center transition hover:bg-brand/5",
+                radiusClass
+              )}
             >
               <img
                 src={categoryCover(category)}
@@ -100,12 +102,15 @@ export const CategoryStrip = ({
   const circleGapClass = circleGapMap[gap] ?? circleGapMap.normal;
 
   return (
-    <section dir="rtl" className="my-4">
+    // حالت دایره‌ای هم یک سطح دارد تا «گوشه‌ها» رویش واقعاً دیده شود؛
+    // justify-center جای justify-between را گرفته چون با justify-between فضای آزاد
+    // بین آیتم‌ها پخش می‌شد و تنظیم «فاصله» هیچ اثری نداشت.
+    <section dir="rtl" className={cn("my-4 bg-white p-4 ring-1 ring-zinc-100 md:p-6", radiusClass)}>
       {/* متن دسترس‌پذیری؛ عنوان بصری این حالت مخفی است */}
       <h2 className="sr-only">{HEADING}</h2>
       <ul
         className={cn(
-          "flex overflow-x-auto px-1 py-2 [scrollbar-width:none] md:justify-between [&::-webkit-scrollbar]:hidden",
+          "flex justify-center overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           circleGapClass
         )}
       >

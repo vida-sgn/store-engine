@@ -180,10 +180,17 @@ export const Lookbook = ({
   const LINK = "category/coats";
 
   const { basePath, catalog } = useStore();
-  const products = PRODUCT_IDS
-    .split(/[,،\s]+/)
+  /**
+   * «تعداد کالاها» هم تعداد ستون‌های شبکه است و هم تعداد کارت‌ها.
+   * لیست نمونهٔ بالا فقط دو کالا دارد؛ اگر از تعداد انتخاب‌شده کمتر باشد از
+   * کاتالوگ فروشگاه (به‌ترتیب تازه‌ترین‌ها) تکمیل می‌شود تا تنظیم تعداد واقعاً
+   * اثر کند و قیمت/نام هر کارت هم رندر شود.
+   */
+  const picked = PRODUCT_IDS.split(/[,،\s]+/)
     .map(Number)
     .flatMap((id) => catalog.getProduct(id) ?? []);
+  const fillers = catalog.getProducts("newest", 24).filter((p) => !picked.some((x) => x.id === p.id));
+  const products = [...picked, ...fillers].slice(0, columns);
   const surf = toneSurface(background);
 
   return (
@@ -202,7 +209,7 @@ export const Lookbook = ({
         {TEXT ? <p className={cn("text-[15px] leading-8", surf ? surf.muted : "opacity-75")}>{TEXT}</p> : null}
         {products.length ? (
           <div className={cn("grid gap-3", lookbookColumns[columns])}>
-            {products.slice(0, columns).map((p) => (
+            {products.map((p) => (
               <Link key={p.id} href={`${basePath}/product/${p.id}`} className="flex flex-col gap-2">
                 <img src={p.image} alt={p.title} className="aspect-square w-full object-cover object-center" />
                 <span className="text-[13px]">{p.title}</span>

@@ -9,6 +9,7 @@ import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import type { Tone } from "./shared";
+import type { PuckEditProps } from "./product/shared";
 
 export interface FlashDealsProps {
   limit?: number;
@@ -91,7 +92,8 @@ export const FlashDeals = ({
   bgTone = "brand",
   showSubtitle = true,
   showAllLink = true,
-}: FlashDealsProps) => {
+  puck,
+}: FlashDealsProps & PuckEditProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
   const products = getProducts("discounted", limit);
@@ -128,7 +130,7 @@ export const FlashDeals = ({
           ) : null}
         </div>
         {/* کارت‌ها روی سطح صفحه می‌نشینند؛ کارت هر تم برای همان زمینه طراحی شده است */}
-        <ScrollRow className="min-w-0 flex-1 rounded-2xl bg-page p-2">
+        <ScrollRow wrap={Boolean(puck?.isEditing)} className="min-w-0 flex-1 rounded-2xl bg-page p-2">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

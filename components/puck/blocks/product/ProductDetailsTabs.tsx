@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MessageSquareText, Star } from "lucide-react";
-import { useProductPage } from "@/components/storefront/page-data";
+import { useProductPageOrSample } from "./sample";
 import { useStore } from "@/components/storefront/store-context";
 import type { ContentBlock } from "@/lib/product-details";
 import { cn } from "@/lib/utils";
-import { NeedsContext } from "./shared";
+import { NeedsContext, type PuckEditProps } from "./shared";
 import { toneBgClass, type Tone } from "../shared";
 
 export interface ProductDetailsTabsProps {
@@ -64,16 +64,23 @@ export const ProductDetailsTabs = ({
   showReviews = true,
   collapseDescription = true,
   background = "none",
-}: ProductDetailsTabsProps) => {
+  puck,
+}: ProductDetailsTabsProps & PuckEditProps) => {
   // TODO(backend): عنوان‌های واقعی این بخش‌ها بعداً از پنل مدیریت و API خوانده می‌شوند
   const DESCRIPTION_TITLE = "معرفی محصول";
   const SPECS_TITLE = "مشخصات فنی";
   const REVIEWS_TITLE = "دیدگاه‌ها";
 
-  const page = useProductPage();
+  const page = useProductPageOrSample(Boolean(puck?.isEditing));
   const { basePath } = useStore();
   const [active, setActive] = useState<SectionId>("description");
-  const [expanded, setExpanded] = useState(!collapseDescription);
+  /**
+   * وضعیت باز/بستهٔ توضیحات بلند.
+   * پیش‌فرض از تنظیم بلاک می‌آید ولی «بازبودن» جدا از آن حساب می‌شود تا عوض‌کردن
+   * تنظیم در ادیتور هم بلافاصله اثر کند (useState فقط بار اول مقدار می‌گیرد).
+   */
+  const [open, setOpen] = useState(false);
+  const expanded = !collapseDescription || open;
 
   // تب فعال با اسکرول همگام می‌شود؛ مثل دیجی‌کالا همه بخش‌ها زیر هم هستند و تب‌ها لنگرند
   useEffect(() => {
@@ -133,7 +140,7 @@ export const ProductDetailsTabs = ({
               </div>
             ) : null}
             {details.content.length && collapseDescription ? (
-              <button type="button" onClick={() => setExpanded((v) => !v)} className="mt-3 text-sm font-bold text-brand">
+              <button type="button" onClick={() => setOpen((v) => !v)} className="mt-3 text-sm font-bold text-brand">
                 {expanded ? "بستن" : "مشاهده بیشتر"}
               </button>
             ) : null}

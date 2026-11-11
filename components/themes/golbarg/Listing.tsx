@@ -9,9 +9,11 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber, sortOptions, sortProducts, type SortKey } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 
 /** فهرست گلبرگ: دایره‌های دسته، کپسول‌های «نگرانی پوست» و کاشی تبلیغ روتین وسط شبکه */
-export function GolbargListing() {
+export function GolbargListing({ columns }: ProductListingProps) {
+  const grid = columns === 5 ? "md:grid-cols-4 xl:grid-cols-5" : "md:grid-cols-4";
   // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
   const EMPTY_TITLE = "محصولی با این مشخصات پیدا نشد";
 
@@ -78,7 +80,7 @@ export function GolbargListing() {
         </label>
       </div>
       {list.length ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        <div className={cn("grid grid-cols-2 gap-3 md:gap-4", grid)}>
           {list.map((p, i) => (
             <Fragment key={p.id}>
               {i === 3 ? <RoutineTile href={`${basePath}/search?q=${encodeURIComponent("پوست")}`} /> : null}

@@ -25,14 +25,25 @@ export interface PromoBannersProps {
 }
 
 /**
- * هر گروه بنر یک مسیر مشخص در json-server دارد. فعلاً فقط «جفت بنر بالا» وجود دارد،
- * ولی کلیدها همان‌جا اضافه می‌شوند تا پراپ bannerGroup واقعاً گروه را انتخاب کند.
+ * اسلات‌های بنر. هر اسلات یک کلید در `/banners` بک‌اند است و همان‌جا اضافه می‌شود؛
+ * این جدول تنها منبع گزینه‌های فیلد «گروه بنر» هم هست تا لیست پنل و رفتار رندر
+ * هیچ‌وقت از هم جدا نشوند.
+ *
+ * `take` فقط برای زمانی است که بک‌اند آن گروه را ندارد (مثل اجرای آفلاین json-server):
+ * همان داده‌های موجود انتخاب می‌شوند، پس انتخاب گروه باز هم اثر واقعی دارد.
  */
 const BANNER_GROUPS = {
-  top_pair: "http://localhost:4000/banners/top_pair",
+  top_pair: { label: "جفت بنر بالا", url: "http://localhost:4000/banners/top_pair", take: 2 },
+  top_single: { label: "بنر تک تمام‌عرض", url: "http://localhost:4000/banners/top_single", take: 1 },
 } as const;
 
-type BannerGroup = keyof typeof BANNER_GROUPS;
+export type BannerGroup = keyof typeof BANNER_GROUPS;
+
+/** گزینه‌های فیلد Puck؛ از همان جدول بالا ساخته می‌شود */
+export const bannerGroupOptions = (Object.keys(BANNER_GROUPS) as BannerGroup[]).map((value) => ({
+  label: BANNER_GROUPS[value].label,
+  value,
+}));
 
 /**
  * json-server نسخه ۱ کلیدهای تودرتوی یک آبجکت را مسیر نمی‌کند و /banners/top_pair را ۴۰۴ می‌دهد؛
@@ -114,9 +125,10 @@ export const PromoBanners = ({
   radius = "lg",
 }: PromoBannersProps) => {
   const { basePath } = useStore();
-  const [banners, setBanners] = useState<BannerItem[]>(SAMPLE_BANNERS);
-
-  const url = BANNER_GROUPS[bannerGroup] ?? BANNER_GROUPS.top_pair;
+  const group = BANNER_GROUPS[bannerGroup] ?? BANNER_GROUPS.top_pair;
+  const url = group.url;
+  // حالت اولیه هم به تعداد همان اسلات است تا رندر سرور و کلاینت یکی باشند
+  const [banners, setBanners] = useState<BannerItem[]>(() => SAMPLE_BANNERS.slice(0, group.take));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -136,11 +148,15 @@ export const PromoBanners = ({
           if (root.ok) data = toBanners(pickGroup(await root.json(), bannerGroup));
         }
 
+        // گروه در بک‌اند نبود: همان داده‌های موجود، به تعداد این اسلات
+        if (!data.length) data = SAMPLE_BANNERS.slice(0, group.take);
+
         // پاسخ خالی یا نامعتبر = همان نمونه‌ها بمانند
         if (!active || !data.length) return;
         setBanners(data);
       } catch {
         // json-server خاموش است یا درخواست لغو شد؛ نمونه‌های پیش‌فرض سر جای خود می‌مانند
+        if (active) setBanners(SAMPLE_BANNERS.slice(0, group.take));
       }
     };
 
@@ -150,7 +166,7 @@ export const PromoBanners = ({
       active = false;
       controller.abort();
     };
-  }, [url, bannerGroup]);
+  }, [url, bannerGroup, group.take]);
 
   if (!banners.length) return <></>;
 

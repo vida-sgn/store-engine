@@ -10,9 +10,11 @@ import { useStore } from "@/components/storefront/store-context";
 import { discountPercent, formatNumber, sortOptions, sortProducts, type Product, type SortKey } from "@/lib/catalog";
 import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
+import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 
 /** فهرست پیکسل: فیلتر ویژگی‌ها، نمای شبکه یا فهرستی با مشخصات فنی و تیک مقایسه */
-export function PixelListing() {
+export function PixelListing({ columns }: ProductListingProps) {
+  const grid = columns === 5 ? "lg:grid-cols-4 xl:grid-cols-5" : "lg:grid-cols-4";
   // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
   const EMPTY_TITLE = "کالایی با این مشخصات پیدا نشد";
 
@@ -113,7 +115,7 @@ export function PixelListing() {
           {!list.length ? (
             <p className="rounded-2xl bg-surface py-16 text-center text-slate-400 ring-1 ring-white/10">{EMPTY_TITLE}</p>
           ) : view === "grid" ? (
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className={cn("grid grid-cols-2 gap-3", grid)}>
               {list.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

@@ -7,11 +7,20 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber, sortOptions, sortProducts, type SortKey } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 
 const PAGE = 9;
 
+/** شبکهٔ کارت‌ها: «ستون‌ها در دسکتاپ» از تنظیم بلاک می‌آید و پیش‌فرض تم سه‌ستونه است */
+const termeGrid = (columns: ProductListingProps["columns"]) =>
+  columns === 4
+    ? "md:grid-cols-3 lg:grid-cols-4"
+    : columns === 5
+      ? "md:grid-cols-3 xl:grid-cols-5"
+      : "md:grid-cols-3";
+
 /** فهرست ترمه: فیلتر کناری سایز/رنگ/موجودی و شبکه سه‌ستونه عکس‌های عمودی */
-export function TermeListing() {
+export function TermeListing({ columns }: ProductListingProps) {
   // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
   const EMPTY_TITLE = "کالایی با این مشخصات پیدا نشد";
 
@@ -136,7 +145,7 @@ export function TermeListing() {
 
         <div className="flex min-w-0 flex-1 flex-col gap-10">
           {list.length ? (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-9 md:grid-cols-3 md:gap-x-4">
+            <div className={cn("grid grid-cols-2 gap-x-3 gap-y-9 md:gap-x-4", termeGrid(columns))}>
               {list.slice(0, shown).map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

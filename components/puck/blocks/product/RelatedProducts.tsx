@@ -2,11 +2,11 @@
 
 import { ProductCard } from "@/components/storefront/product-card";
 import { ScrollRow } from "@/components/storefront/scroll-row";
-import { useProductPage } from "@/components/storefront/page-data";
+import { useProductPageOrSample } from "./sample";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
 import { SectionHeader, isTone, toneSurface, type Tone } from "../shared";
-import { NeedsContext } from "./shared";
+import { NeedsContext, type PuckEditProps } from "./shared";
 
 export interface RelatedProductsProps {
   limit?: number;
@@ -43,8 +43,9 @@ export const RelatedProducts = ({
   bgTone = "surface",
   showHeading = true,
   showAllLink = true,
-}: RelatedProductsProps) => {
-  const page = useProductPage();
+  puck,
+}: RelatedProductsProps & PuckEditProps) => {
+  const page = useProductPageOrSample(Boolean(puck?.isEditing));
   const { basePath } = useStore();
   if (!page) return <NeedsContext label="کالاهای مشابه" />;
 
@@ -66,7 +67,7 @@ export const RelatedProducts = ({
           accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
         />
       ) : null}
-      <ScrollRow>
+      <ScrollRow wrap={Boolean(puck?.isEditing)}>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} className="ring-1 ring-black/5" />
         ))}

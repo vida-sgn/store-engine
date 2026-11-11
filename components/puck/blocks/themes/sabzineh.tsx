@@ -3,7 +3,7 @@
 
 import { Clock, Search } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
-import { formatNumber } from "@/lib/catalog";
+import { formatNumber, getCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
 import { radiusClass, toneBgClass, type RadiusToken, type Tone } from "../shared";
@@ -113,12 +113,17 @@ export const BundleCard = ({
   const PRODUCT_IDS = "5,6,3,4";
   const CTA_TEXT = "افزودن همه به سبد خرید";
 
-  const { shopSlug, catalog } = useStore();
+  const { shopSlug } = useStore();
   const { lines, setQuantity } = useCart(shopSlug);
-  const products = PRODUCT_IDS
-    .split(/[,،\s]+/)
+  /**
+   * بستهٔ صبحانه محتوایش از کاتالوگ همین تم می‌آید، نه از کاتالوگ فروشگاهی که
+   * بلاک در آن گذاشته شده؛ وگرنه روی فروشگاه‌های دیگر همان شناسه‌ها به کالاهای
+   * بی‌ربط (مثلاً پنکه) می‌رسید و داخل «بستهٔ صبحانه» یک کالای اشتباه دیده می‌شد.
+   */
+  const bundleCatalog = getCatalog("sabzineh");
+  const products = PRODUCT_IDS.split(/[,،\s]+/)
     .map(Number)
-    .flatMap((id) => catalog.getProduct(id) ?? [])
+    .flatMap((id) => bundleCatalog.getProduct(id) ?? [])
     .filter((p) => p.stock > 0);
   if (!products.length) return <></>;
   const total = products.reduce((sum, p) => sum + p.price, 0);

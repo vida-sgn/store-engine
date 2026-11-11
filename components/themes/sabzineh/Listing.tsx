@@ -8,9 +8,11 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber, sortOptions, sortProducts, type SortKey } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
+import type { ProductListingProps } from "@/components/puck/blocks/ProductListing";
 
 /** فهرست سبزینه: درخت دسته‌ها کنار صفحه، شبکه کارت‌های افزودن سریع و سبد کوچک چسبان */
-export function SabzinehListing() {
+export function SabzinehListing({ columns }: ProductListingProps) {
+  const grid = columns === 5 ? "sm:grid-cols-3 xl:grid-cols-5" : "sm:grid-cols-3 xl:grid-cols-4";
   // TODO(backend): پیام واقعی نبود کالا بعداً از پنل مدیریت و API خوانده می‌شود
   const EMPTY_TITLE = "کالایی با این مشخصات پیدا نشد";
 
@@ -65,7 +67,7 @@ export function SabzinehListing() {
           </div>
         </div>
         {list.length ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          <div className={cn("grid grid-cols-2 gap-3", grid)}>
             {list.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}

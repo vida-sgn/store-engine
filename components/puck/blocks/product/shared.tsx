@@ -20,3 +20,12 @@ export const booleanField = (label: string) => ({
     { label: "مخفی", value: false },
   ],
 });
+
+/**
+ * پراپی که Puck به هر کامپوننت می‌دهد: در ادیتور `isEditing: true` و در
+ * `<Render>` فروشگاه `false` است. بوم ادیتور یک iframe بدون اسکریپت است و
+ * کامپوننت‌ها با درخت React خود ادیتور رندر می‌شوند، پس تنها راه قابل‌اعتماد
+ * برای فهمیدن «داخل ادیتور هستیم یا نه» همین پراپ است (نه querySelector روی
+ * `[data-puck-entry]` که در سند دیگری است).
+ */
+export type PuckEditProps = { puck?: { isEditing?: boolean } };

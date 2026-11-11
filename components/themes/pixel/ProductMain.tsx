@@ -4,6 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BadgeCheck, GitCompareArrows, Heart, Minus, Plus, ShieldCheck, Truck } from "lucide-react";
+import { ProductExtras } from "@/components/puck/blocks/product/ProductExtras";
+import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
 import { useCartLine } from "@/components/storefront/add-to-cart";
 import { useProductPage } from "@/components/storefront/page-data";
@@ -13,7 +15,13 @@ import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 
 /** صفحه محصول پیکسل: گالری با بندانگشتی، انتخاب پیکربندی و رنگ، کاشی‌های مشخصات و جدول کامل فنی */
-export function PixelProductMain() {
+export function PixelProductMain({
+  showThumbnails = true,
+  showHighlights = true,
+  showPriceChart = true,
+  showConsult = true,
+  showPriceRequest = true,
+}: ProductMainProps) {
   // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
   const INSTALLMENTS = 4;
   const GUARANTEE_TEXT = "۷ روز ضمانت بازگشت در صورت ایراد فنی";
@@ -51,7 +59,7 @@ export function PixelProductMain() {
           <div className="overflow-hidden rounded-3xl bg-surface ring-1 ring-white/10">
             <img src={images[image]} alt={product.title} className="aspect-square w-full object-cover" />
           </div>
-          {images.length > 1 ? (
+          {showThumbnails && images.length > 1 ? (
             <div className="flex gap-2">
               {images.map((src, i) => (
                 <button key={src + i} type="button" aria-label={`تصویر ${formatNumber(i + 1)}`} aria-pressed={i === image} onClick={() => setImage(i)} className={cn("overflow-hidden rounded-xl ring-2", i === image ? "ring-brand" : "ring-white/10")}>
@@ -116,7 +124,7 @@ export function PixelProductMain() {
             </fieldset>
           ) : null}
 
-          {keySpecs.length ? (
+          {showHighlights && keySpecs.length ? (
             <div className="grid grid-cols-2 gap-2">
               {keySpecs.map(([k, v], i) => (
                 <div key={i} className="flex flex-col gap-0.5 rounded-xl bg-surface p-3 ring-1 ring-white/10">
@@ -127,7 +135,7 @@ export function PixelProductMain() {
             </div>
           ) : null}
 
-          {details?.highlights.length ? (
+          {showHighlights && details?.highlights.length ? (
             <ul className="flex flex-col gap-1.5 text-sm text-slate-300">
               {details.highlights.slice(0, 5).map((h, i) => (
                 <li key={i} className="flex gap-2 before:mt-2 before:size-1.5 before:shrink-0 before:rounded-full before:bg-brand-ink">{h}</li>
@@ -192,6 +200,13 @@ export function PixelProductMain() {
           ) : (
             <span className="grid h-12 place-items-center rounded-xl bg-white/[0.06] text-slate-400">ناموجود</span>
           )}
+          <ProductExtras
+            product={product}
+            priceHistory={page.priceHistory}
+            showConsult={showConsult}
+            showPriceRequest={showPriceRequest}
+            showPriceChart={showPriceChart}
+          />
           <div className="flex gap-2">
             <button type="button" onClick={() => compare.toggle(product.id)} aria-pressed={compare.has(product.id)} className={cn("flex h-11 flex-1 items-center justify-center gap-2 rounded-xl text-sm ring-1", compare.has(product.id) ? "text-brand-ink ring-brand-ink" : "text-slate-300 ring-white/10")}>
               <GitCompareArrows className="size-4" />

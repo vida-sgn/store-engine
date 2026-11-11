@@ -28,10 +28,17 @@ function MarketCartPage({ showHeading = true }: CartPageProps) {
 
   // عنوان در سبد خالی هم دیده می‌شود؛ عدد کنارش فقط وقتی کالایی در سبد هست
   const heading = showHeading ? (
-    <h1 className="text-xl font-black text-zinc-900">
-      {HEADING}
-      {count > 0 ? <span className="text-sm font-normal text-zinc-600"> ({formatNumber(count)} کالا)</span> : null}
-    </h1>
+    <div className="flex items-center gap-3">
+      <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand-text">
+        <ShoppingCart className="size-5" />
+      </span>
+      <div className="flex flex-col">
+        <h1 className="font-display text-xl leading-tight font-black text-zinc-900 md:text-2xl">{HEADING}</h1>
+        {count > 0 ? (
+          <span className="text-xs font-medium text-zinc-600">({formatNumber(count)} کالا)</span>
+        ) : null}
+      </div>
+    </div>
   ) : null;
 
   if (!items.length) {

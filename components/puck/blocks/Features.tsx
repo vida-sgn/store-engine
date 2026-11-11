@@ -2,9 +2,20 @@ import React from "react";
 import { cn } from "@/lib/utils";
 import { tones, type Tone } from "./shared";
 
+export type FeatureItem = {
+  emoji: string;
+  title: string;
+  text: string;
+};
+
 export interface FeaturesProps {
   tone?: Tone;
   columns?: 2 | 3 | 4;
+  /**
+   * آیتم‌های مزیت‌ها. وقتی خالی/نباشد، همان سه مزیت ثابت امروز رندر می‌شود
+   * تا صفحه‌های منتشرشدهٔ قبلی دقیقاً مثل قبل بمانند.
+   */
+  items?: FeatureItem[];
 }
 
 const colsMap: Record<2 | 3 | 4, string> = {
@@ -13,16 +24,20 @@ const colsMap: Record<2 | 3 | 4, string> = {
   4: "sm:grid-cols-2 lg:grid-cols-4",
 };
 
-export const Features = ({ tone = "zinc", columns = 3 }: FeaturesProps) => {
-  // TODO(backend): عنوان و آیتم‌های واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شوند
-  const HEADING = "چرا ما؟";
-  const ITEMS = [
-    { emoji: "🚚", title: "ارسال سریع", text: "سفارش‌ها حداکثر تا ۲۴ ساعت بعد ارسال می‌شوند" },
-    { emoji: "🛡️", title: "ضمانت اصالت", text: "تمام کالاها اورجینال و دارای گارانتی معتبر هستند" },
-    { emoji: "↩️", title: "بازگشت آسان", text: "تا ۷ روز فرصت دارید سفارش را بدون دلیل پس بدهید" },
-  ];
+// TODO(backend): عنوان و آیتم‌های واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شوند
+const HEADING = "چرا ما؟";
 
-  if (!ITEMS?.length) return <></>;
+/** سه مزیت پیش‌فرض؛ همان متن‌هایی که بلاک از قبل داشت */
+const DEFAULT_ITEMS: FeatureItem[] = [
+  { emoji: "🚚", title: "ارسال سریع", text: "سفارش‌ها حداکثر تا ۲۴ ساعت بعد ارسال می‌شوند" },
+  { emoji: "🛡️", title: "ضمانت اصالت", text: "تمام کالاها اورجینال و دارای گارانتی معتبر هستند" },
+  { emoji: "↩️", title: "بازگشت آسان", text: "تا ۷ روز فرصت دارید سفارش را بدون دلیل پس بدهید" },
+];
+
+export const Features = ({ tone = "zinc", columns = 3, items }: FeaturesProps) => {
+  const list = items?.length ? items : DEFAULT_ITEMS;
+
+  if (!list.length) return <></>;
 
   return (
     <section className={cn("my-6 rounded-3xl px-4 py-8 md:px-8", tones[tone ?? "zinc"])} dir="rtl">
@@ -32,7 +47,7 @@ export const Features = ({ tone = "zinc", columns = 3 }: FeaturesProps) => {
         </h2>
       ) : null}
       <div className={cn("grid gap-6", colsMap[columns ?? 3] ?? colsMap[3])}>
-        {ITEMS.map((item, index) => (
+        {list.map((item, index) => (
           <div
             key={index}
             className="rounded-2xl bg-white/60 p-6 text-center transition hover:bg-white/80"

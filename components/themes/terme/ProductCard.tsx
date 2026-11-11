@@ -18,7 +18,7 @@ export function TermeProductCard({ product, className }: CardProps) {
   const off = discountPercent(product);
 
   return (
-    <article className={cn("group flex flex-col gap-2 text-[#111]", className)}>
+    <article className={cn("group flex h-full flex-col gap-2 text-[#111]", className)}>
       <div className="relative">
         <Link href={href} className="block overflow-hidden bg-[#f2efe9]">
           <img
@@ -40,17 +40,16 @@ export function TermeProductCard({ product, className }: CardProps) {
         {product.isNew ? <span className="absolute top-3 right-3 bg-white px-2 py-1 text-[11px] font-bold">جدید</span> : null}
         {off ? <span className="absolute right-3 bottom-3 bg-brand-ink px-2 py-1 text-[11px] font-bold text-on-brand-ink">٪{formatNumber(off)} حراج</span> : null}
       </div>
-      {product.colors?.length ? (
-        <div className="flex gap-1.5" aria-label={`${formatNumber(product.colors.length)} رنگ`}>
-          {product.colors.map((c) => (
-            <span key={c.name} title={c.name} className="size-3 rounded-full ring-1 ring-black/10" style={{ background: c.hex }} />
-          ))}
-        </div>
-      ) : null}
-      <Link href={href} className="text-sm leading-6 hover:underline">
+      {/* ردیف نقطه‌های رنگ همیشه ارتفاع ثابت دارد تا عنوان و قیمت کارت‌های هم‌ردیف با هم تراز بمانند */}
+      <div className="flex h-3 items-center gap-1.5" aria-label={product.colors?.length ? `${formatNumber(product.colors.length)} رنگ` : undefined}>
+        {product.colors?.map((c) => (
+          <span key={c.name} title={c.name} className="size-3 rounded-full ring-1 ring-black/10" style={{ background: c.hex }} />
+        ))}
+      </div>
+      <Link href={href} className="line-clamp-2 min-h-[3rem] text-sm leading-6 hover:underline">
         {product.title}
       </Link>
-      <div className="flex items-baseline gap-2 text-sm">
+      <div className="mt-auto flex items-baseline gap-2 text-sm">
         {product.stock <= 0 ? (
           <span className="text-stone-600">ناموجود</span>
         ) : (

@@ -4,6 +4,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { ProductExtras } from "@/components/puck/blocks/product/ProductExtras";
+import type { ProductMainProps } from "@/components/puck/blocks/product/ProductMain";
 import { NeedsContext } from "@/components/puck/blocks/product/shared";
 import { useCartLine } from "@/components/storefront/add-to-cart";
 import { useProductPage } from "@/components/storefront/page-data";
@@ -13,7 +15,13 @@ import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 
 /** صفحه محصول ترمه: گالری دوستونه عمودی، پنل چسبان با انتخاب رنگ و سایز و آکاردئون جزئیات */
-export function TermeProductMain() {
+export function TermeProductMain({
+  showThumbnails = true,
+  showHighlights = true,
+  showPriceChart = true,
+  showConsult = true,
+  showPriceRequest = true,
+}: ProductMainProps) {
   // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
   const INSTALLMENTS = 4;
   const DELIVERY_TEXT = "ارسال رایگان بالای ۳ میلیون تومان";
@@ -44,8 +52,13 @@ export function TermeProductMain() {
 
   return (
     <section className="my-6 flex flex-col gap-10 text-[#111] md:flex-row md:items-start">
-      <div className="grid grid-cols-2 gap-2 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto md:w-[58%]">
-        {images.map((src, i) => (
+      <div
+        className={cn(
+          "grid gap-2 max-md:flex max-md:snap-x max-md:snap-mandatory max-md:overflow-x-auto md:w-[58%]",
+          showThumbnails ? "grid-cols-2" : "grid-cols-1"
+        )}
+      >
+        {(showThumbnails ? images : images.slice(0, 1)).map((src, i) => (
           <img key={src + i} src={src} alt={i === 0 ? product.title : ""} className="aspect-[3/4] w-full object-cover max-md:w-[85%] max-md:shrink-0 max-md:snap-start" />
         ))}
       </div>
@@ -140,11 +153,27 @@ export function TermeProductMain() {
             <Heart className={cn("size-5", fav && "fill-current")} strokeWidth={1.5} />
           </button>
         </div>
+        <ProductExtras
+          product={product}
+          priceHistory={page.priceHistory}
+          showConsult={showConsult}
+          showPriceRequest={showPriceRequest}
+          showPriceChart={showPriceChart}
+        />
         {added && line.quantity > 0 ? (
           <p role="status" className="flex justify-between bg-stone-100 px-4 py-3 text-sm">
             {formatNumber(line.quantity)} عدد در سبد شماست
             <Link href={`${basePath}/cart`} className="font-bold underline">مشاهده سبد</Link>
           </p>
+        ) : null}
+        {showHighlights && details?.highlights.length ? (
+          <ul className="flex flex-col gap-1.5 border-t border-stone-200 pt-4 text-sm text-stone-700">
+            {details.highlights.map((h, i) => (
+              <li key={i} className="flex gap-2 before:mt-2.5 before:size-1 before:shrink-0 before:rounded-full before:bg-[#111]">
+                {h}
+              </li>
+            ))}
+          </ul>
         ) : null}
         <ul className="flex flex-col gap-2 border-y border-stone-200 py-4 text-sm text-stone-700">
           <li>{DELIVERY_TEXT}</li>
