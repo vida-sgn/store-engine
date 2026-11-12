@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -87,7 +88,227 @@ export function toneSurface(background: Tone | "none" | undefined): ToneSurface 
 }
 
 
-/** فیلد مشترک «رنگ پس‌زمینه» برای بلاک‌هایی که تنظیم پس‌زمینه نداشتند */
+/* ==========================================================================
+   حالت دوگانهٔ کنترل‌های استایل: پریست + مقدار سفارشی
+   --------------------------------------------------------------------------
+   الگوی مشترک همهٔ خصوصیات (رنگ، گردی، فاصله، پدینگ): یک سلکت که گزینهٔ آخرش
+   «سفارشی…» است و کنارش یک فیلد همراه (`bgCustom` / `radiusCustom` / …) که فقط
+   وقتی حالت روی `custom` است دیده می‌شود. مقدار همراه در همان آبجکت props بلاک
+   ذخیره می‌شود، پس مستقیم در JSON صفحه و فایل دیتابیس می‌نشیند.
+   ========================================================================== */
+
+export const CUSTOM_VALUE = "custom" as const;
+
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
+/** آیا این رشته یک هگز شش‌رقمی معتبر است؟ تنها شکل مجاز رنگ سفارشی */
+export const isHexColor = (value: unknown): value is string =>
+  typeof value === "string" && HEX_COLOR.test(value);
+
+/**
+ * روشنایی نسبی (WCAG) و انتخاب رنگ متن خوانا برای هگز دلخواه.
+ * آستانهٔ ۰٫۴۵ عمداً انتخاب شده تا رنگ‌های متوسط مثل `#7c3aed` متن سفید بگیرند.
+ */
+export function contrastInk(hex: string): "#ffffff" | "#18181b" {
+  const channel = (offset: number) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  return luminance < 0.45 ? "#ffffff" : "#18181b";
+}
+
+/** عدد پیکسلی سالم در بازهٔ ۰..max؛ هر چیز دیگر null (یعنی «سفارشی معتبر نیست») */
+export const pxOrNull = (value: unknown, max = 64): number | null => {
+  const parsed = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
+  if (!Number.isFinite(parsed)) return null;
+  return Math.min(max, Math.max(0, Math.round(parsed)));
+};
+
+/**
+ * استایل درون‌خطی رنگ سفارشی. برای همهٔ حالت‌های پریست `undefined` برمی‌گردد،
+ * پس کلاس‌های قبلی دقیقاً همان‌طور که بودند رندر می‌شوند (سازگاری کامل با
+ * صفحه‌های ذخیره‌شده). اگر حالت `custom` باشد ولی هگز معتبر نباشد هم `undefined`
+ * است تا بلاک بی‌صدا به همان پریست پیش‌فرض برگردد.
+ */
+export const customBg = (mode: unknown, custom: unknown): CSSProperties | undefined =>
+  mode === CUSTOM_VALUE && isHexColor(custom)
+    ? { backgroundColor: custom, color: contrastInk(custom) }
+    : undefined;
+
+export const customRadius = (mode: unknown, custom: unknown): CSSProperties | undefined => {
+  if (mode !== CUSTOM_VALUE) return undefined;
+  const px = pxOrNull(custom);
+  return px === null ? undefined : { borderRadius: `${px}px` };
+};
+
+export const customGap = (mode: unknown, custom: unknown): CSSProperties | undefined => {
+  if (mode !== CUSTOM_VALUE) return undefined;
+  const px = pxOrNull(custom);
+  return px === null ? undefined : { gap: `${px}px` };
+};
+
+export const customPadding = (mode: unknown, custom: unknown): CSSProperties | undefined => {
+  if (mode !== CUSTOM_VALUE) return undefined;
+  const px = pxOrNull(custom, 160);
+  return px === null ? undefined : { padding: `${px}px` };
+};
+
+/** مقدار معتبر `bgCustom` یا undefined؛ برای نرمال‌سازی در resolveData */
+export const customBgValue = (mode: unknown, custom: unknown): string | undefined =>
+  mode === CUSTOM_VALUE && isHexColor(custom) ? custom.toLowerCase() : undefined;
+
+/**
+ * حالت رنگ پس‌زمینه پس از نرمال‌سازی: یکی از پریست‌های مجاز، یا `custom`.
+ *
+ * نکتهٔ مهم: `custom` را بی‌قید نگه می‌داریم. اگر این‌جا به‌خاطر نبودِ هگز
+ * معتبر به پریست برمی‌گشتیم، کاربر هرگز نمی‌توانست وارد حالت سفارشی شود
+ * (بلافاصله بعد از انتخاب «سفارشی…» سلکت به مقدار قبلی برمی‌گشت). اعتبارسنجی
+ * مقدار در زمان رندر انجام می‌شود: `customBg` برای هگز نامعتبر `undefined`
+ * برمی‌گرداند، یعنی همان ظاهر پریست پیش‌فرض، بدون خطا.
+ */
+export const bgModeWithPresets = <T extends string>(
+  value: unknown,
+  custom: unknown,
+  presets: readonly T[],
+  fallback: T
+): T | typeof CUSTOM_VALUE =>
+  value === CUSTOM_VALUE
+    ? CUSTOM_VALUE
+    : typeof value === "string" && (presets as readonly string[]).includes(value)
+      ? (value as T)
+      : fallback;
+
+/** کلیدهای تن‌های پالت، برای ساخت فهرست پریست‌های مجاز در resolveData */
+export const toneKeys = Object.keys(toneBg) as Tone[];
+
+/** عدد سفارشی معتبر یا undefined (برای radiusCustom / gapCustom / paddingCustom) */
+export const customPxValue = (mode: unknown, custom: unknown, max = 64): number | undefined =>
+  mode === CUSTOM_VALUE ? (pxOrNull(custom, max) ?? undefined) : undefined;
+
+/**
+ * فیلد «تهی» که جای فیلد همراه می‌نشیند وقتی حالتش سفارشی نیست.
+ *
+ * چرا حذف نمی‌کنیم؟ پنل تنظیمات (Round I) ردیف‌ها را بر اساس شماره به کلیدهای
+ * `fields` نسبت می‌دهد تا تب‌ها را فیلتر کند؛ اگر تعداد ردیف‌ها با تعداد کلیدها
+ * یکی نباشد، هیچ ردیفی علامت نمی‌خورد و تب‌ها از کار می‌افتند. این فیلد همان
+ * جایگاه را نگه می‌دارد و با CSS (`:has([data-field-void])`) پنهان می‌شود.
+ */
+const voidField = {
+  type: "custom" as const,
+  label: "",
+  render: () => <span data-field-void />,
+};
+
+/**
+ * فیلدهای همراه فقط وقتی دیده می‌شوند که حالتشان `custom` باشد؛ در بقیهٔ حالت‌ها
+ * جایشان را فیلد تهی می‌گیرد تا ترتیب و تعداد کلیدها ثابت بماند.
+ *
+ * @param pairs سه‌گانه‌های [نام فیلد همراه، نام فیلد حالت، خودِ فیلد اصلی]
+ */
+export function customFieldsFor<F extends Record<string, unknown>>(
+  fields: F,
+  props: Record<string, unknown>,
+  pairs: [customKey: string, modeKey: string, original: unknown][]
+): F {
+  const next: Record<string, unknown> = { ...fields };
+  for (const [customKey, modeKey, original] of pairs) {
+    // بی‌قید و شرط می‌نویسیم: `params.fields` ممکن است نتیجهٔ رزولووی قبلی باشد
+    // (یعنی همان فیلد تهی)، پس نمی‌توان به محتوای فعلی‌اش تکیه کرد.
+    next[customKey] = props[modeKey] === CUSTOM_VALUE ? original : voidField;
+  }
+  return next as F;
+}
+
+/**
+ * فیلد رنگ سفارشی: سواچ `<input type="color">` + جعبهٔ متن هگز، هر دو یک مقدار
+ * را می‌خوانند و می‌نویسند. متن فقط وقتی commit می‌شود که هگز کامل و معتبر باشد،
+ * پس تایپ نیمه‌کاره مقدار بلاک را خراب نمی‌کند.
+ */
+export function ColorPickerField({
+  value,
+  onChange,
+  name,
+}: {
+  value?: unknown;
+  onChange: (next: string) => void;
+  name?: string;
+}) {
+  const current = isHexColor(value) ? value.toLowerCase() : "#ffffff";
+  /**
+   * متن در حال تایپ؛ `null` یعنی «همان مقدار prop». به‌جای sync کردن با
+   * `useEffect` (که رندر آبشاری می‌سازد) مقدار نمایشی را مشتق می‌کنیم:
+   * `draft ?? current`. با commit موفق یا blur، draft پاک می‌شود.
+   */
+  const [draft, setDraft] = useState<string | null>(null);
+  const text = draft ?? current;
+
+  const commit = (next: string) => {
+    if (isHexColor(next)) onChange(next.toLowerCase());
+  };
+
+  return (
+    <div data-color-picker dir="ltr" className="flex items-center gap-2">
+      <input
+        type="color"
+        value={current}
+        onChange={(event) => {
+          setDraft(null);
+          commit(event.target.value);
+        }}
+        aria-label="انتخاب رنگ"
+        className="h-8 w-8 shrink-0 cursor-pointer rounded-lg border border-zinc-600 bg-zinc-800 p-0.5"
+      />
+      <input
+        type="text"
+        dir="ltr"
+        value={text}
+        name={name}
+        onChange={(event) => {
+          setDraft(event.target.value);
+          commit(event.target.value);
+        }}
+        onBlur={() => setDraft(null)}
+        aria-label="کد رنگ هگز"
+        spellCheck={false}
+        className="h-8 w-28 rounded-lg border border-zinc-600 bg-zinc-800 px-2 text-center font-mono text-xs text-zinc-100"
+      />
+    </div>
+  );
+}
+
+/** فیلدهای همراه؛ در config کنار هر فیلد حالت قرار می‌گیرند */
+export const bgCustomField = {
+  type: "custom" as const,
+  label: "رنگ سفارشی",
+  render: ColorPickerField,
+};
+
+export const radiusCustomField = {
+  type: "number" as const,
+  label: "گردی سفارشی (px)",
+  min: 0,
+  max: 64,
+  step: 1,
+};
+
+export const gapCustomField = {
+  type: "number" as const,
+  label: "فاصله سفارشی (px)",
+  min: 0,
+  max: 64,
+  step: 2,
+};
+
+export const paddingCustomField = {
+  type: "number" as const,
+  label: "پدینگ سفارشی (px)",
+  min: 0,
+  max: 160,
+  step: 4,
+};
+
+/** فیلد مشترک «رنگ پس‌زمینه»؛ فقط پریست‌های پالت (بلاک‌هایی که هنوز سفارشی را رندر نمی‌کنند) */
 export const backgroundField = {
   type: "select" as const,
   label: "رنگ پس‌زمینه",
@@ -95,13 +316,30 @@ export const backgroundField = {
 };
 
 /**
+ * همان فیلد + گزینهٔ «سفارشی…».
+ * فقط بلاک‌هایی از این استفاده می‌کنند که فیلد همراه `bgCustom` و رندر
+ * `customBg(...)` را هم دارند؛ وگرنه کاربر گزینه‌ای می‌دید که هیچ اثری ندارد.
+ */
+export const backgroundFieldCustom = {
+  type: "select" as const,
+  label: "رنگ پس‌زمینه",
+  options: [
+    { label: "بدون رنگ", value: "none" as const },
+    ...toneOptions,
+    { label: "سفارشی…", value: CUSTOM_VALUE },
+  ],
+};
+
+/**
  * مقیاس مشترک گردی گوشه‌ها برای بلاک‌های تم.
  * کلاس‌ها همه لیترال‌اند (نام کلاس هرگز در زمان اجرا ساخته نمی‌شود).
+ * کلید `custom` عمداً کلاس خالی دارد: رنگ/گردی سفارشی با استایل درون‌خطی می‌آید.
  */
 export const radiusClass = {
   md: "rounded-2xl",
   lg: "rounded-3xl",
   xl: "rounded-[2rem]",
+  custom: "",
 } as const;
 
 export type RadiusToken = keyof typeof radiusClass;
@@ -113,6 +351,7 @@ export const radiusField = {
     { label: "متوسط", value: "md" as const },
     { label: "زیاد", value: "lg" as const },
     { label: "خیلی زیاد", value: "xl" as const },
+    { label: "سفارشی…", value: CUSTOM_VALUE },
   ],
 };
 

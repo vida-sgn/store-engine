@@ -2,17 +2,17 @@
 
 import { DropZone } from "@measured/puck";
 import { cn } from "@/lib/utils";
-import { toneSurface, type Tone } from "./shared";
+import { customBg, customGap, customPadding, customRadius, toneSurface, type Tone } from "./shared";
 
 export type ContainerDirection = "column" | "row";
-export type ContainerGap = "sm" | "md" | "lg";
+export type ContainerGap = "sm" | "md" | "lg" | "custom";
 export type ContainerWidth = "boxed" | "full";
 export type ContainerJustify = "start" | "center" | "end" | "between";
 export type ContainerAlignItems = "start" | "center" | "end" | "stretch";
-export type ContainerRadius = "none" | "sm" | "md" | "lg";
+export type ContainerRadius = "none" | "sm" | "md" | "lg" | "custom";
 export type ContainerTag = "div" | "section" | "header" | "footer";
-export type ContainerBackground = "none" | Tone;
-export type ContainerPadding = "none" | "sm" | "md" | "lg";
+export type ContainerBackground = "none" | Tone | "custom";
+export type ContainerPadding = "none" | "sm" | "md" | "lg" | "custom";
 export type ContainerFrame = "none" | "bordered" | "elevated";
 
 export interface ContainerProps {
@@ -20,17 +20,25 @@ export interface ContainerProps {
   direction?: ContainerDirection;
   /** فاصله بین بچه‌ها */
   gap?: ContainerGap;
+  /** فاصلهٔ سفارشی بین بچه‌ها (px)؛ فقط وقتی `gap` روی `custom` است */
+  gapCustom?: number;
   /** boxed = عرض محدود ۱۱۴۰ پیکسل و وسط‌چین، full = تمام‌عرض */
   contentWidth?: ContainerWidth;
   /** حداقل ارتفاع کادر به پیکسل */
   minHeight?: number;
   justify?: ContainerJustify;
   alignItems?: ContainerAlignItems;
-  /** پس‌زمینه، فقط از پالت مشترک tones (یا بدون پس‌زمینه) */
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
   background?: ContainerBackground;
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   radius?: ContainerRadius;
+  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radiusCustom?: number;
   /** فاصله داخلی کادر؛ بدون آن بچه‌ها به لبه می‌چسبند */
   padding?: ContainerPadding;
+  /** فاصلهٔ داخلی سفارشی (px)؛ فقط وقتی `padding` روی `custom` است */
+  paddingCustom?: number;
   /** کادر و سایه؛ بدون آن کانتینر از صفحه جدا دیده نمی‌شود */
   frame?: ContainerFrame;
   /** تگ معنایی HTML */
@@ -46,6 +54,7 @@ const gapClass: Record<ContainerGap, string> = {
   sm: "gap-2",
   md: "gap-4",
   lg: "gap-8",
+  custom: "",
 };
 
 const widthClass: Record<ContainerWidth, string> = {
@@ -72,6 +81,7 @@ const radiusClass: Record<ContainerRadius, string> = {
   sm: "rounded",
   md: "rounded-lg",
   lg: "rounded-2xl",
+  custom: "",
 };
 
 const paddingClass: Record<ContainerPadding, string> = {
@@ -79,6 +89,7 @@ const paddingClass: Record<ContainerPadding, string> = {
   sm: "p-3",
   md: "p-6",
   lg: "p-8",
+  custom: "",
 };
 
 const frameClass: Record<ContainerFrame, string> = {
@@ -89,7 +100,8 @@ const frameClass: Record<ContainerFrame, string> = {
 
 /** از پالت مشترک هم پس‌زمینه و هم رنگ متن را برمی‌داریم؛ بچه‌ها رنگ خوانا را به ارث می‌برند */
 const surfaceClasses = (background: ContainerBackground) => {
-  const surf = toneSurface(background);
+  // در حالت سفارشی رنگ inline می‌نشیند، پس پالت و رنگ متنش کنار می‌رود
+  const surf = background === "custom" ? null : toneSurface(background);
   return surf ? [surf.bg, surf.base] : undefined;
 };
 
@@ -105,13 +117,17 @@ const surfaceClasses = (background: ContainerBackground) => {
 export const Container = ({
   direction = "column",
   gap = "md",
+  gapCustom,
   contentWidth = "boxed",
   minHeight = 96,
   justify = "start",
   alignItems = "stretch",
   background = "none",
+  bgCustom,
   radius = "none",
+  radiusCustom,
   padding = "none",
+  paddingCustom,
   frame = "none",
   tag = "div",
 }: ContainerProps) => {
@@ -134,7 +150,12 @@ export const Container = ({
         paddingClass[padding],
         frameClass[frame]
       )}
-      style={{ minHeight }}
+      style={{
+        minHeight,
+        ...customBg(background, bgCustom),
+        ...customRadius(radius, radiusCustom),
+        ...customPadding(padding, paddingCustom),
+      }}
     >
       <DropZone
         zone="content"
@@ -148,6 +169,7 @@ export const Container = ({
           direction === "row" && "flex-wrap",
           inlineRow && "[&>*]:my-0 [&>*]:w-auto [&>*]:shrink-0"
         )}
+        style={customGap(gap, gapCustom)}
       />
     </Tag>
   );

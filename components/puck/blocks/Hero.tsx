@@ -3,15 +3,17 @@
 import React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { toneSurface, type Tone } from "./shared";
+import { customBg, toneSurface, type Tone } from "./shared";
 
 export interface HeroProps {
   align?: "center" | "start";
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
 }
 
-export const Hero = ({ align = "center", background = "none" }: HeroProps) => {
+export const Hero = ({ align = "center", background = "none", bgCustom }: HeroProps) => {
   // TODO(backend): محتوای واقعی بنر بعداً از پنل مدیریت و API خوانده می‌شود
   const TITLE = "فروشگاه آنلاین نسل جدید";
   const SUBTITLE = "طراحی شده با معماری Server-Driven UI و سرعت بارگذاری فوق‌العاده";
@@ -21,7 +23,7 @@ export const Hero = ({ align = "center", background = "none" }: HeroProps) => {
 
   const isStart = align === "start";
   // بنر پیش‌فرض تیره با متن روشن است؛ با پالت، هم پس‌زمینه و هم رنگ متن عوض می‌شود
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
 
   return (
     <section
@@ -30,6 +32,7 @@ export const Hero = ({ align = "center", background = "none" }: HeroProps) => {
         "relative my-6 overflow-hidden rounded-3xl",
         surf ? [surf.bg, surf.base] : "bg-brand-ink text-on-brand-ink"
       )}
+      style={customBg(background, bgCustom)}
     >
       {IMAGE_URL ? (
         <>

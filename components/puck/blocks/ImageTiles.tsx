@@ -4,17 +4,21 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { sectionFontClass, sectionWeightClass, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import { customBg, customGap, sectionFontClass, sectionWeightClass, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 
 export interface ImageTilesProps {
   /** portrait: عکس عمودی (پوشاک)، square: کارت گرد (سوپرمارکت/گجت)، circle: دایره (آرایشی) */
   shape?: "portrait" | "square" | "circle";
   columns?: 4 | 6 | 8;
-  gap?: "tight" | "normal" | "wide";
+  gap?: "tight" | "normal" | "wide" | "custom";
+  /** فاصلهٔ سفارشی بین کاشی‌ها (px)؛ فقط وقتی `gap` روی `custom` است */
+  gapCustom?: number;
   showHeading?: boolean;
   showLabel?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی (`bgCustom`)؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-bold` (همان تیتر قبلی) */
@@ -31,6 +35,7 @@ const gapMap = {
   tight: "gap-2 md:gap-3",
   normal: "gap-3 md:gap-4",
   wide: "gap-4 md:gap-6",
+  custom: "",
 } as const;
 
 /** کاشی‌های تصویری دسته‌ها؛ داده همیشه از کاتالوگ فروشگاه می‌آید، نه از صفحه‌ساز */
@@ -38,9 +43,11 @@ export const ImageTiles = ({
   shape = "portrait",
   columns = 4,
   gap = "normal",
+  gapCustom,
   showHeading = true,
   showLabel = true,
   background = "none",
+  bgCustom,
   font = "display",
   weight = "bold",
 }: ImageTilesProps) => {
@@ -51,10 +58,13 @@ export const ImageTiles = ({
     href: `${basePath}/category/${c.slug}`,
   }));
   const gapClass = gapMap[gap] ?? gapMap.normal;
-  const surf = toneSurface(background);
+  // در حالت سفارشی، پالت و رنگ متنش کنار می‌رود و رنگ inline جایش می‌نشیند
+  const surf = background === "custom" ? null : toneSurface(background);
+  // رنگ سفارشی به‌صورت inline می‌نشیند تا کلاس‌های پریست را override کند
+  const customStyle = customBg(background, bgCustom);
 
   return (
-    <section dir="rtl" className={cn("my-10 flex flex-col gap-6", surf && [surf.bg, surf.base])}>
+    <section dir="rtl" className={cn("my-10 flex flex-col gap-6", surf && [surf.bg, surf.base])} style={customStyle}>
       {showHeading ? (
         <h2
           className={cn(
@@ -73,6 +83,7 @@ export const ImageTiles = ({
           shape === "portrait" ? "grid-cols-2" : "grid-cols-3",
           cols[columns] ?? cols[4]
         )}
+        style={customGap(gap, gapCustom)}
       >
         {tiles.map((t, i) => (
           <Link key={i} href={t.href} className="group flex flex-col items-center gap-3 text-center">

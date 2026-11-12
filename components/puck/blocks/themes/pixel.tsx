@@ -8,31 +8,41 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { discountPercent, formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { radiusClass, resolveHref, toneSurface, type RadiusToken, type Tone } from "../shared";
+import { customBg, customGap, customRadius, radiusClass, resolveHref, toneSurface, type RadiusToken, type Tone } from "../shared";
 
 export type BentoHeroProps = {
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** جای کاشی بزرگ معرفی محصول */
   mainSide?: "start" | "end";
   /** فاصلهٔ بین کاشی‌ها */
-  gap?: "sm" | "md" | "lg";
+  gap?: "sm" | "md" | "lg" | "custom";
+  /** فاصلهٔ سفارشی بین کاشی‌ها (px)؛ فقط وقتی `gap` روی `custom` است */
+  gapCustom?: number;
   /** گردی گوشه کاشی‌ها */
   radius?: RadiusToken;
+  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radiusCustom?: number;
 };
 
 const bentoGap = {
   sm: "gap-2",
   md: "gap-3",
   lg: "gap-5",
+  custom: "",
 } as const;
 
 /** بنر کاشی‌ای پیکسل: یک کاشی بزرگ معرفی محصول و چند کاشی کوچک دسته‌ها */
 export const BentoHero = ({
   background = "none",
+  bgCustom,
   mainSide = "start",
   gap = "md",
+  gapCustom,
   radius = "lg",
+  radiusCustom,
 }: BentoHeroProps) => {
   // TODO(backend): کاشی‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
   const TILES = [
@@ -51,12 +61,13 @@ export const BentoHero = ({
   ];
 
   const { basePath } = useStore();
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
   if (!TILES.length) return <></>;
   return (
     <section
       dir="rtl"
       className={cn("my-6 grid md:grid-cols-4 md:grid-rows-2", bentoGap[gap], surf && [surf.bg, surf.base])}
+      style={{ ...customBg(background, bgCustom), ...customGap(gap, gapCustom) }}
     >
       {TILES.slice(0, 5).map((t, i) => (
         <Link
@@ -69,6 +80,7 @@ export const BentoHero = ({
             i === 0 && "min-h-[360px] md:col-span-2 md:row-span-2 md:min-h-[460px] md:p-8",
             i === 0 && mainSide === "end" && "md:col-start-3"
           )}
+          style={customRadius(radius, radiusCustom)}
         >
           <img src={t.image} alt="" className="absolute inset-0 size-full object-cover object-center opacity-80 transition duration-700 group-hover:scale-105" />
           <span className="absolute inset-0 bg-gradient-to-t from-[#0b0f17] via-[#0b0f17]/40 to-transparent" />
@@ -108,8 +120,10 @@ function useSecondsToMidnight() {
 
 export interface DealsRailProps {
   limit?: number;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** تعداد کارت‌های هم‌زمان در ریل (کارت‌ها پهن‌تر/باریک‌تر می‌شوند) */
   columns?: 2 | 3 | 4;
   /** نمایش شمارندهٔ زمان باقی‌مانده */
@@ -126,6 +140,7 @@ const dealsCardWidth = {
 export const DealsRail = ({
   limit = 8,
   background = "none",
+  bgCustom,
   columns = 4,
   showBadge = true,
 }: DealsRailProps) => {
@@ -134,7 +149,7 @@ export const DealsRail = ({
 
   const { basePath, catalog } = useStore();
   const left = useSecondsToMidnight();
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
   const deals = catalog.products.filter((p) => discountPercent(p) > 0 && p.stock > 0).slice(0, limit);
   if (!deals.length) return <></>;
   const parts = left === null ? ["--", "--", "--"] : [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60].map((n) => formatNumber(n).padStart(2, "۰"));
@@ -147,6 +162,7 @@ export const DealsRail = ({
         // گرادیان روی رنگ پس‌زمینه می‌افتد؛ با پالت، جای گرادیان را رنگ می‌گیرد و متن هم با آن عوض می‌شود
         surf ? [surf.bg, surf.base] : "bg-gradient-to-l from-brand/25 via-surface to-surface text-ink ring-1 ring-ink/10"
       )}
+      style={customBg(background, bgCustom)}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
@@ -187,12 +203,16 @@ export const DealsRail = ({
 };
 
 export type FeatureBannerProps = {
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** جای عکس محصول */
   imageSide?: "start" | "end";
   /** گردی گوشه‌ها */
   radius?: RadiusToken;
+  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radiusCustom?: number;
   /** نمایش فهرست ویژگی‌ها */
   showPoints?: boolean;
 };
@@ -200,8 +220,10 @@ export type FeatureBannerProps = {
 /** بنر معرفی یک محصول شاخص با فهرست ویژگی‌ها */
 export const FeatureBanner = ({
   background = "none",
+  bgCustom,
   imageSide = "end",
   radius = "lg",
+  radiusCustom,
   showPoints = true,
 }: FeatureBannerProps) => {
   // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
@@ -213,7 +235,7 @@ export const FeatureBanner = ({
   const LINK = "product/5";
 
   const { basePath } = useStore();
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
   const lines = POINTS.split("\n").map((l) => l.trim()).filter(Boolean);
   return (
     <section
@@ -224,6 +246,7 @@ export const FeatureBanner = ({
         // کارت تیره با متن روشن است؛ با پالت، رنگ متن هم عوض می‌شود تا خوانا بماند
         surf ? [surf.bg, surf.base] : "bg-surface text-ink ring-1 ring-ink/10"
       )}
+      style={{ ...customBg(background, bgCustom), ...customRadius(radius, radiusCustom) }}
     >
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
         {EYEBROW ? <span className={cn("text-xs font-bold", surf ? surf.accent : "text-brand-ink-text")}>{EYEBROW}</span> : null}
@@ -252,14 +275,18 @@ export const FeatureBanner = ({
 };
 
 export type ArticleCardsProps = {
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** تعداد ستون کارت‌ها در دسکتاپ */
   columns?: 2 | 3;
   /** نمایش برچسب دسته روی کارت */
   showTag?: boolean;
   /** گردی گوشه کارت‌ها */
   radius?: RadiusToken;
+  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radiusCustom?: number;
 };
 
 const articleColumns = {
@@ -270,9 +297,11 @@ const articleColumns = {
 /** کارت‌های راهنمای خرید و مقاله؛ برای فروشگاه‌هایی که مشتری قبل از خرید تحقیق می‌کند */
 export const ArticleCards = ({
   background = "none",
+  bgCustom,
   columns = 3,
   showTag = true,
   radius = "md",
+  radiusCustom,
 }: ArticleCardsProps) => {
   // TODO(backend): عنوان و مقاله‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
   const HEADING = "راهنمای خرید و انتخاب";
@@ -283,7 +312,7 @@ export const ArticleCards = ({
   ];
 
   const { basePath } = useStore();
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
   if (!ITEMS.length) return <></>;
   return (
     <section
@@ -293,6 +322,7 @@ export const ArticleCards = ({
         // عنوان روی پس‌زمینهٔ بلاک می‌نشیند؛ با پالت، تیره می‌شود (کارت‌ها رنگ متن خودشان را دارند)
         surf ? [surf.bg, surf.base] : "text-ink"
       )}
+      style={customBg(background, bgCustom)}
     >
       {HEADING ? <h2 className="font-display text-2xl font-bold">{HEADING}</h2> : null}
       <div className={cn("grid gap-3", articleColumns[columns])}>
@@ -306,6 +336,7 @@ export const ArticleCards = ({
               surf ? "bg-white text-zinc-900 ring-black/10" : "bg-surface text-ink ring-ink/10",
               radiusClass[radius]
             )}
+            style={customRadius(radius, radiusCustom)}
           >
             <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover object-center transition duration-500 group-hover:scale-105" />
             <span className="flex flex-col gap-1.5 p-4">

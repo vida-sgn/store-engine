@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber, getCatalog } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { resolveHref, toneBgClass, toneSurface, type Tone } from "../shared";
+import { customBg, resolveHref, toneBgClass, toneSurface, type Tone } from "../shared";
 
 export type SplitHeroProps = {
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** چیدمان پنل‌ها: دو نیمهٔ مساوی یا پنل اول بزرگ‌تر */
   layout?: "split" | "wideMain";
   /** چینش متن روی پنل‌ها */
@@ -31,6 +33,7 @@ const splitHeroHeight = {
 /** بنر دوتکه تمام‌قد ترمه (زنانه/مردانه)؛ روی موبایل زیر هم */
 export const SplitHero = ({
   background = "none",
+  bgCustom,
   layout = "split",
   contentAlign = "start",
   height = "md",
@@ -49,8 +52,9 @@ export const SplitHero = ({
       className={cn(
         "-mx-4 grid gap-1 md:mx-0",
         PANELS.length > 1 && splitHeroColumns[layout],
-        toneBgClass(background)
+        background === "custom" ? "" : toneBgClass(background)
       )}
+      style={customBg(background, bgCustom)}
     >
       {PANELS.map((p, i) => (
         <Link
@@ -84,8 +88,10 @@ export const SplitHero = ({
 };
 
 export type MarqueeProps = {
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** اندازهٔ متن */
   size?: "sm" | "md" | "lg";
   /** فاصلهٔ عمودی نوار */
@@ -115,6 +121,7 @@ const marqueeSeparator = {
 /** نوار متنی مشکی زیر بنر (نام کالکشن‌ها) */
 export const Marquee = ({
   background = "none",
+  bgCustom,
   size = "md",
   padding = "md",
   separator = "dot",
@@ -123,7 +130,7 @@ export const Marquee = ({
   const TEXT = "کالکشن پاییزه · بافت دست‌دوز · پالتوی پشمی · ارسال رایگان بالای سه میلیون";
   const phrases = TEXT.split("·").map((part) => part.trim()).filter(Boolean);
   const line = phrases.join(` ${marqueeSeparator[separator]} `);
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
 
   return (
     <div
@@ -135,6 +142,7 @@ export const Marquee = ({
         // نوار مشکی با متن روشن است؛ با پالت، هم پس‌زمینه و هم رنگ متن عوض می‌شود
         surf ? [surf.bg, surf.base] : "bg-[#111] text-stone-100"
       )}
+      style={customBg(background, bgCustom)}
     >
       {line}
     </div>
@@ -142,8 +150,10 @@ export const Marquee = ({
 };
 
 export type LookbookProps = {
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** جای عکس استایل */
   imageSide?: "start" | "end";
   /** تعداد ستون کالاهای این استایل */
@@ -165,6 +175,7 @@ const lookbookColumns = {
 /** لوک هفته: عکس بزرگ استایل کنار متن و کالاهای قابل خرید همان استایل */
 export const Lookbook = ({
   background = "none",
+  bgCustom,
   imageSide = "start",
   columns = 2,
   showPrice = true,
@@ -198,7 +209,7 @@ export const Lookbook = ({
     .flatMap((id) => lookbookCatalog.getProduct(id) ?? []);
   const fillers = lookbookCatalog.getProducts("newest", 24).filter((p) => !picked.some((x) => x.id === p.id));
   const products = [...picked, ...fillers].slice(0, columnCount);
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
 
   return (
     <section
@@ -208,6 +219,7 @@ export const Lookbook = ({
         lookbookRow[imageSide],
         surf && [surf.bg, surf.base]
       )}
+      style={customBg(background, bgCustom)}
     >
       <img
         src={IMAGE}

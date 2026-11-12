@@ -4,11 +4,13 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { resolveHref, toneBgClass, type Tone } from "../shared";
+import { customBg, resolveHref, toneBgClass, type Tone } from "../shared";
 
 export type ArchHeroProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** شکل قاب عکس */
   frameShape?: "arch" | "pill" | "rounded";
   /** جای عکس نسبت به متن */
@@ -31,6 +33,7 @@ const archColumns = {
 /** بنر گلبرگ: عکس در قاب طاقی کنار تیتر بزرگ و دو دکمه */
 export const ArchHero = ({
   background = "none",
+  bgCustom,
   frameShape = "arch",
   imageSide = "end",
   showSecondaryCta = true,
@@ -52,8 +55,9 @@ export const ArchHero = ({
       className={cn(
         "my-6 grid items-center gap-8 overflow-hidden rounded-[2.5rem] bg-[#fbe4e0] p-6 text-[#3a1f2b] md:p-12",
         archColumns[imageSide],
-        toneBgClass(background)
+        background === "custom" ? "" : toneBgClass(background)
       )}
+      style={customBg(background, bgCustom)}
     >
       <div className="flex flex-col gap-4">
         {EYEBROW ? <span className="self-start rounded-full bg-white px-3 py-1 text-xs font-bold text-brand">{EYEBROW}</span> : null}
@@ -87,7 +91,9 @@ export const ArchHero = ({
 
 export type SkinFinderProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** تعداد ستون گزینه‌ها در دسکتاپ */
   columns?: 2 | 4;
   /** چینش محتوا */
@@ -104,6 +110,7 @@ const skinColumns = {
 /** «پوستت چه نوعی است؟»: میان‌بُر به محصولات مناسب هر نوع پوست */
 export const SkinFinder = ({
   background = "none",
+  bgCustom,
   columns = 4,
   align = "center",
   showHint = true,
@@ -126,8 +133,9 @@ export const SkinFinder = ({
       className={cn(
         "my-10 flex flex-col gap-5 rounded-[2.5rem] bg-white px-4 py-10 text-[#3a1f2b] ring-1 ring-[#f1d5cf]",
         align === "center" ? "items-center text-center" : "items-start text-start",
-        toneBgClass(background)
+        background === "custom" ? "" : toneBgClass(background)
       )}
+      style={customBg(background, bgCustom)}
     >
       <h2 className="font-display text-4xl font-bold">{HEADING}</h2>
       {TEXT ? <p className="max-w-lg text-sm leading-7 text-[#7a5b62]">{TEXT}</p> : null}

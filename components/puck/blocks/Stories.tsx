@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { aparatEmbedUrl } from "@/lib/video";
 import { cn } from "@/lib/utils";
-import { resolveHref, toneSurface, type Tone } from "./shared";
+import { customBg, resolveHref, toneSurface, type Tone } from "./shared";
 
 export interface StorySlide {
   /** آدرس تصویر؛ اگر videoHash پر باشد پوستر ویدئو است */
@@ -33,8 +33,10 @@ export interface StoriesProps {
   shape?: "circle" | "rounded";
   gap?: "tight" | "normal" | "wide";
   showTitle?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
 }
 
 const sizeMap = {
@@ -379,6 +381,7 @@ export const Stories = ({
   gap = "normal",
   showTitle = true,
   background = "none",
+  bgCustom,
 }: StoriesProps) => {
   const { shopSlug } = useStore();
   const [stories, setStories] = useState<Story[]>(SAMPLE_STORIES);
@@ -441,10 +444,10 @@ export const Stories = ({
   const isCircle = shape === "circle";
   const ringGradient = ringGradients[ringTone] ?? ringGradients.rose;
   // عنوان استوری روی زمینهٔ خود بلاک می‌نشیند؛ رنگش از تم می‌آید تا روی زمینهٔ تیره هم خوانا باشد
-  const surf = toneSurface(background);
+  const surf = background === "custom" ? null : toneSurface(background);
 
   return (
-    <section dir="rtl" className={cn("my-4", surf && [surf.bg, surf.base])}>
+    <section dir="rtl" className={cn("my-4", surf && [surf.bg, surf.base])} style={customBg(background, bgCustom)}>
       <h2 className="sr-only">استوری‌ها</h2>
       <ul className={cn("flex overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", gp)}>
         {stories.map((story, i) => {

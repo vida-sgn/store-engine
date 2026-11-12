@@ -6,11 +6,13 @@ import { useStore } from "@/components/storefront/store-context";
 import { formatNumber, getCatalog } from "@/lib/catalog";
 import { useCart } from "@/lib/cart-store";
 import { cn } from "@/lib/utils";
-import { radiusClass, toneBgClass, type RadiusToken, type Tone } from "../shared";
+import { customBg, customRadius, radiusClass, toneBgClass, type RadiusToken, type Tone } from "../shared";
 
 export type PhotoHeroProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** ارتفاع بنر */
   height?: "sm" | "md" | "lg";
   /** چینش محتوا */
@@ -28,6 +30,7 @@ const photoHeroHeight = {
 /** بنر عکس‌دار سبزینه با جستجوی بزرگ وسطش؛ در سوپرمارکت مشتری بیشتر جستجو می‌کند تا مرور */
 export const PhotoHero = ({
   background = "none",
+  bgCustom,
   height = "md",
   align = "start",
   showSearch = true,
@@ -41,7 +44,14 @@ export const PhotoHero = ({
 
   const { basePath } = useStore();
   return (
-    <section dir="rtl" className={cn("relative my-6 overflow-hidden rounded-[2rem] text-white", toneBgClass(background))}>
+    <section
+      dir="rtl"
+      className={cn(
+        "relative my-6 overflow-hidden rounded-[2rem] text-white",
+        background === "custom" ? "" : toneBgClass(background)
+      )}
+      style={customBg(background, bgCustom)}
+    >
       <img src={IMAGE} alt="" className="absolute inset-0 size-full object-cover object-center" />
       <span className="absolute inset-0 bg-gradient-to-l from-[#17301f]/90 via-[#17301f]/60 to-transparent" />
       <div
@@ -85,11 +95,15 @@ export const PhotoHero = ({
 
 export type BundleCardProps = {
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
   /** چینش تصویر و متن */
   layout?: "split" | "stacked";
   /** گردی گوشه‌ها */
   radius?: RadiusToken;
+  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radiusCustom?: number;
   /** نمایش تصویر بسته و بندانگشتی کالاها */
   showImages?: boolean;
 };
@@ -102,8 +116,10 @@ const bundleLayout = {
 /** بسته آماده: چند کالای مکمل با یک دکمه به سبد اضافه می‌شوند */
 export const BundleCard = ({
   background = "none",
+  bgCustom,
   layout = "split",
   radius = "xl",
+  radiusCustom,
   showImages = true,
 }: BundleCardProps) => {
   // TODO(backend): تصویر، عنوان، متن و کالاهای این بسته بعداً از پنل مدیریت و API خوانده می‌شوند
@@ -136,8 +152,9 @@ export const BundleCard = ({
         "my-8 grid overflow-hidden bg-[#fff5d6] text-[#17301f]",
         radiusClass[radius],
         bundleLayout[layout],
-        toneBgClass(background)
+        background === "custom" ? "" : toneBgClass(background)
       )}
+      style={{ ...customBg(background, bgCustom), ...customRadius(radius, radiusCustom) }}
     >
       {showImages ? <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover object-center" /> : null}
       <div className="flex flex-col gap-4 p-6 md:p-8">

@@ -365,3 +365,97 @@
   line-height: 1.2;
   border-radius: 8px;
 }
+/* ==========================================================================
+   Round J — کنترل دوگانهٔ «پریست + سفارشی»
+   --------------------------------------------------------------------------
+   ردیف رنگ سفارشی: لیبل راست، [هگز][سواچ] چپ، هم‌ارتفاع با ردیف‌های تک‌خطی
+   Round I (۳۲px). ردیف فیلد تهی (`data-field-void`) هم کامل پنهان می‌شود تا
+   وقتی حالت روی پریست است، جای خالی در پنل نماند.
+   ========================================================================== */
+[data-builder-dark="true"] [data-field-row]:has([data-field-void]) {
+  display: none !important;
+}
+
+/**
+ * فیلدهای همراه («رنگ سفارشی»، «گردی سفارشی»، …) نامشان در فهرست تب‌های
+ * Round I نیست، پس ذاتاً در «ساختار» دسته‌بندی می‌شوند. چون کنترل حالتشان
+ * (سلکت رنگ/گردی/فاصله) در تب «استایل» است، این‌جا همان‌جا نمایششان می‌دهیم
+ * تا کاربر مجبور نباشد برای دیدن مقدار سفارشی تب عوض کند.
+ */
+/**
+ * نکتهٔ specificity: قاعدهٔ پنهان‌سازی تب‌ها (بالاتر) سه اتریبیوت + یک `:not`
+ * دارد، پس اگر این‌جا فقط سه اتریبیوت بنویسیم هرگز برنده نمی‌شود و ردیف
+ * همچنان `display:none` می‌ماند. با `:not(:has([data-field-void]))` هم
+ * specificity به همان اندازه می‌رسد (و چون بعدتر است برنده می‌شود) و هم
+ * ردیفِ تهی به‌درستی پنهان می‌ماند.
+ */
+[data-builder-dark="true"] [data-active-tab="style"] [data-field-row="bgCustom"]:not(:has([data-field-void])),
+[data-builder-dark="true"] [data-active-tab="style"] [data-field-row="radiusCustom"]:not(:has([data-field-void])),
+[data-builder-dark="true"] [data-active-tab="style"] [data-field-row="gapCustom"]:not(:has([data-field-void])),
+[data-builder-dark="true"] [data-active-tab="style"] [data-field-row="paddingCustom"]:not(:has([data-field-void])) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 6px 12px;
+}
+
+[data-builder-dark="true"] [data-field-row]:has([data-color-picker]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 6px 12px;
+}
+[data-builder-dark="true"] [data-field-row]:has([data-color-picker]) [class*="_InputWrapper"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+/* مثل ردیف‌های سلکت/عدد: `<label>` خودش ردیفِ «لیبل راست، کنترل چپ» است */
+[data-builder-dark="true"] [data-field-row]:has([data-color-picker]) label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+}
+[data-builder-dark="true"] [data-field-row]:has([data-color-picker]) [class*="_Input-label"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #a1a1aa;
+}
+[data-builder-dark="true"] [data-color-picker] input[type="color"] {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #3f3f46;
+  border-radius: 0.5rem;
+  background: #27272a;
+  cursor: pointer;
+}
+[data-builder-dark="true"] [data-color-picker] input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+[data-builder-dark="true"] [data-color-picker] input[type="color"]::-webkit-color-swatch {
+  border: 0;
+  border-radius: 0.375rem;
+}
+[data-builder-dark="true"] [data-color-picker] input[type="text"] {
+  width: 7rem;
+  height: 32px;
+  padding: 0 0.5rem;
+  border: 1px solid #3f3f46;
+  border-radius: 0.5rem;
+  background: #27272a;
+  color: #f4f4f5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  text-align: center;
+  direction: ltr;
+}

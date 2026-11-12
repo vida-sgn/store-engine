@@ -47,7 +47,25 @@ import { ProductMain } from "./blocks/product/ProductMain";
 import { ProductDetailsTabs } from "./blocks/product/ProductDetailsTabs";
 import { RelatedProducts } from "./blocks/product/RelatedProducts";
 import { booleanField } from "./blocks/product/shared";
-import { backgroundField, isTone, radiusField, sectionFontField, sectionWeightField, toneOptions } from "./blocks/shared";
+import {
+  CUSTOM_VALUE,
+  backgroundField,
+  backgroundFieldCustom,
+  bgCustomField,
+  bgModeWithPresets,
+  customBgValue,
+  customFieldsFor,
+  customPxValue,
+  gapCustomField,
+  isTone,
+  paddingCustomField,
+  radiusCustomField,
+  radiusField,
+  sectionFontField,
+  sectionWeightField,
+  toneKeys,
+  toneOptions,
+} from "./blocks/shared";
 import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
 import type { RichTextProps } from "./blocks/RichText";
@@ -143,6 +161,13 @@ const boolOr = (value: unknown, fallback: boolean): boolean => (typeof value ===
 
 /** «بدون رنگ» یا یک tone معتبر می‌ماند؛ بقیه به «بدون رنگ» برمی‌گردد. */
 const backgroundOr = (value: unknown) => (value === "none" || isTone(value) ? value : "none");
+
+/**
+ * مثل `backgroundOr` ولی حالت `custom` را هم نگه می‌دارد؛ رنگش از فیلد همراه
+ * (`bgCustom`) می‌آید. برای بلاک‌هایی که گزینهٔ «بدون رنگ» هم دارند.
+ */
+const backgroundOrCustom = (value: unknown, custom: unknown) =>
+  bgModeWithPresets(value, custom, ["none", ...toneKeys] as const, "none");
 
 /**
  * تنظیمات کلی صفحه (توکن‌های سراسری) — به سبک Theme settings شاپیفای.
@@ -367,7 +392,8 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showTitle: booleanField("نمایش عنوان"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: {
         size: "medium",
@@ -377,6 +403,16 @@ export const puckConfig: Config<Props> = {
         showTitle: true,
         background: "none",
       },
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [["bgCustom", "background", bgCustomField]]),
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
+        },
+      }),
       render: Stories,
     },
     FavoritesList: {
@@ -416,11 +452,14 @@ export const puckConfig: Config<Props> = {
             { label: "فشرده", value: "tight" },
             { label: "معمولی", value: "normal" },
             { label: "باز", value: "wide" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        gapCustom: gapCustomField,
         showHeading: booleanField("نمایش عنوان"),
         showLabel: booleanField("نمایش نام دسته"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
         font: sectionFontField,
         weight: sectionWeightField,
       },
@@ -434,11 +473,19 @@ export const puckConfig: Config<Props> = {
         font: "display",
         weight: "bold",
       },
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+          ["gapCustom", "gap", gapCustomField],
+        ]),
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
+          gap: oneOf(data.props.gap, ["tight", "normal", "wide", "custom"] as const, "normal"),
+          gapCustom: customPxValue(data.props.gap, data.props.gapCustom),
           font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "bold"),
         },
@@ -508,19 +555,25 @@ export const puckConfig: Config<Props> = {
             { label: "بلند", value: "lg" },
           ],
         },
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", layout: "split", contentAlign: "start", height: "md" },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           layout: oneOf(data.props.layout, ["split", "wideMain"] as const, "split"),
           contentAlign: oneOf(data.props.contentAlign, ["start", "center"] as const, "start"),
           height: oneOf(data.props.height, ["md", "lg"] as const, "md"),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+        ]),
       render: SplitHero,
     },
     Marquee: {
@@ -553,19 +606,25 @@ export const puckConfig: Config<Props> = {
             { label: "خط تیره (—)", value: "dash" },
           ],
         },
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", size: "md", padding: "md", separator: "dot" },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           size: oneOf(data.props.size, ["sm", "md", "lg"] as const, "md"),
           padding: oneOf(data.props.padding, ["sm", "md", "lg"] as const, "md"),
           separator: oneOf(data.props.separator, ["dot", "star", "dash"] as const, "dot"),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+        ]),
       render: Marquee,
     },
     Lookbook: {
@@ -588,7 +647,8 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showPrice: booleanField("نمایش قیمت"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", imageSide: "start", columns: 2, showPrice: true },
       /**
@@ -611,9 +671,14 @@ export const puckConfig: Config<Props> = {
           columns: data.props.columns === 3 ? 3 : 2,
           imageSide: data.props.imageSide === "end" ? "end" : "start",
           showPrice: typeof data.props.showPrice === "boolean" ? data.props.showPrice : true,
-          background: data.props.background === "none" || isTone(data.props.background) ? data.props.background : "none",
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+        ]),
       render: Lookbook,
     },
     BentoHero: {
@@ -634,22 +699,35 @@ export const puckConfig: Config<Props> = {
             { label: "کم", value: "sm" },
             { label: "معمولی", value: "md" },
             { label: "زیاد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        gapCustom: gapCustomField,
         radius: radiusField,
-        background: backgroundField,
+        radiusCustom: radiusCustomField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", mainSide: "start", gap: "md", radius: "lg" },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           mainSide: oneOf(data.props.mainSide, ["start", "end"] as const, "start"),
-          gap: oneOf(data.props.gap, ["sm", "md", "lg"] as const, "md"),
-          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "lg"),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl", "custom"] as const, "lg"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
+          gap: oneOf(data.props.gap, ["sm", "md", "lg", "custom"] as const, "md"),
+          gapCustom: customPxValue(data.props.gap, data.props.gapCustom),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+          ["gapCustom", "gap", gapCustomField],
+        ]),
       render: BentoHero,
     },
     DealsRail: {
@@ -666,7 +744,8 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showBadge: booleanField("نمایش شمارندهٔ زمان"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { limit: 8, background: "none", columns: 4, showBadge: true },
       resolveData: (data) => ({
@@ -678,11 +757,16 @@ export const puckConfig: Config<Props> = {
            * باید دست‌نخورده بماند و فقط مقدار خالی/غیرعددی با پیش‌فرض پر شود.
            */
           limit: typeof data.props.limit === "number" && Number.isFinite(data.props.limit) ? data.props.limit : 8,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           columns: oneOfNumber(data.props.columns, [2, 3, 4] as const, 4),
           showBadge: boolOr(data.props.showBadge, true),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+        ]),
       render: DealsRail,
     },
     FeatureBanner: {
@@ -697,20 +781,29 @@ export const puckConfig: Config<Props> = {
           ],
         },
         radius: radiusField,
+        radiusCustom: radiusCustomField,
         showPoints: booleanField("نمایش فهرست ویژگی‌ها"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", imageSide: "end", radius: "lg", showPoints: true },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           imageSide: oneOf(data.props.imageSide, ["start", "end"] as const, "end"),
-          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "lg"),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl", "custom"] as const, "lg"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
           showPoints: boolOr(data.props.showPoints, true),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+        ]),
       render: FeatureBanner,
     },
     ArticleCards: {
@@ -726,19 +819,28 @@ export const puckConfig: Config<Props> = {
         },
         showTag: booleanField("نمایش برچسب مقاله"),
         radius: radiusField,
-        background: backgroundField,
+        radiusCustom: radiusCustomField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", columns: 3, showTag: true, radius: "md" },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           columns: oneOfNumber(data.props.columns, [2, 3] as const, 3),
           showTag: boolOr(data.props.showTag, true),
-          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "md"),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl", "custom"] as const, "md"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+        ]),
       render: ArticleCards,
     },
     ArchHero: {
@@ -762,19 +864,25 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showSecondaryCta: booleanField("نمایش دکمهٔ دوم"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", frameShape: "arch", imageSide: "end", showSecondaryCta: true },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           frameShape: oneOf(data.props.frameShape, ["arch", "pill", "rounded"] as const, "arch"),
           imageSide: oneOf(data.props.imageSide, ["start", "end"] as const, "end"),
           showSecondaryCta: boolOr(data.props.showSecondaryCta, true),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+        ]),
       render: ArchHero,
     },
     SkinFinder: {
@@ -797,19 +905,25 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showHint: booleanField("نمایش توضیح هر گزینه"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", columns: 4, align: "center", showHint: true },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           columns: oneOfNumber(data.props.columns, [2, 4] as const, 4),
           align: oneOf(data.props.align, ["start", "center"] as const, "center"),
           showHint: boolOr(data.props.showHint, true),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+        ]),
       render: SkinFinder,
     },
     PhotoHero: {
@@ -833,19 +947,25 @@ export const puckConfig: Config<Props> = {
           ],
         },
         showSearch: booleanField("نمایش نوار جستجو"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", height: "md", align: "start", showSearch: true },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           height: oneOf(data.props.height, ["sm", "md", "lg"] as const, "md"),
           align: oneOf(data.props.align, ["start", "center"] as const, "start"),
           showSearch: boolOr(data.props.showSearch, true),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+        ]),
       render: PhotoHero,
     },
     BundleCard: {
@@ -860,20 +980,29 @@ export const puckConfig: Config<Props> = {
           ],
         },
         radius: radiusField,
+        radiusCustom: radiusCustomField,
         showImages: booleanField("نمایش تصویرها"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { background: "none", layout: "split", radius: "xl", showImages: true },
       resolveData: (data) => ({
         ...data,
         props: {
           ...data.props,
-          background: backgroundOr(data.props.background),
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
           layout: oneOf(data.props.layout, ["split", "stacked"] as const, "split"),
-          radius: oneOf(data.props.radius, ["md", "lg", "xl"] as const, "xl"),
+          radius: oneOf(data.props.radius, ["md", "lg", "xl", "custom"] as const, "xl"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
           showImages: boolOr(data.props.showImages, true),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+        ]),
       render: BundleCard,
     },
     CartPage: {
@@ -952,8 +1081,10 @@ export const puckConfig: Config<Props> = {
           options: [
             { label: "معمولی", value: "md" },
             { label: "گرد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        radiusCustom: radiusCustomField,
         bgTone: {
           type: "select",
           label: "رنگ زمینه",
@@ -961,8 +1092,10 @@ export const puckConfig: Config<Props> = {
             { label: "سطحی", value: "surface" },
             { label: "سفید", value: "white" },
             ...toneOptions,
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        bgCustom: bgCustomField,
         showHeading: booleanField("نمایش عنوان"),
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
         font: sectionFontField,
@@ -983,8 +1116,22 @@ export const puckConfig: Config<Props> = {
           ...data.props,
           font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
+          radius: oneOf(data.props.radius, ["md", "lg", "custom"] as const, "lg"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
+          bgTone: bgModeWithPresets(
+            data.props.bgTone,
+            data.props.bgCustom,
+            ["surface", "white", ...toneKeys] as const,
+            "surface"
+          ),
+          bgCustom: customBgValue(data.props.bgTone, data.props.bgCustom),
         },
       }),
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "bgTone", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+        ]),
       render: RelatedProducts,
     },
     ServiceBar: {
@@ -1065,8 +1212,10 @@ export const puckConfig: Config<Props> = {
             { label: "کم", value: "sm" },
             { label: "متوسط", value: "md" },
             { label: "زیاد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        gapCustom: gapCustomField,
         contentWidth: {
           type: "radio",
           label: "عرض محتوا",
@@ -1104,8 +1253,13 @@ export const puckConfig: Config<Props> = {
         background: {
           type: "select",
           label: "پس‌زمینه",
-          options: [{ label: "بدون پس‌زمینه", value: "none" }, ...toneOptions],
+          options: [
+            { label: "بدون پس‌زمینه", value: "none" },
+            ...toneOptions,
+            { label: "سفارشی…", value: CUSTOM_VALUE },
+          ],
         },
+        bgCustom: bgCustomField,
         radius: {
           type: "select",
           label: "گردی گوشه‌ها",
@@ -1114,8 +1268,10 @@ export const puckConfig: Config<Props> = {
             { label: "کم", value: "sm" },
             { label: "متوسط", value: "md" },
             { label: "زیاد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        radiusCustom: radiusCustomField,
         padding: {
           type: "select",
           label: "فاصله داخلی",
@@ -1124,8 +1280,10 @@ export const puckConfig: Config<Props> = {
             { label: "کم", value: "sm" },
             { label: "معمولی", value: "md" },
             { label: "زیاد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        paddingCustom: paddingCustomField,
         frame: {
           type: "select",
           label: "کادر و سایه",
@@ -1159,6 +1317,27 @@ export const puckConfig: Config<Props> = {
         frame: "none",
         tag: "div",
       },
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+          ["gapCustom", "gap", gapCustomField],
+          ["paddingCustom", "padding", paddingCustomField],
+        ]),
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
+          radius: oneOf(data.props.radius, ["none", "sm", "md", "lg", "custom"] as const, "none"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
+          gap: oneOf(data.props.gap, ["sm", "md", "lg", "custom"] as const, "md"),
+          gapCustom: customPxValue(data.props.gap, data.props.gapCustom),
+          padding: oneOf(data.props.padding, ["none", "sm", "md", "lg", "custom"] as const, "none"),
+          paddingCustom: customPxValue(data.props.padding, data.props.paddingCustom, 160),
+        },
+      }),
       render: Container,
     },
     Heading: {
@@ -1739,13 +1918,31 @@ export const puckConfig: Config<Props> = {
           options: [
             { label: "معمولی", value: "md" },
             { label: "گرد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        radiusCustom: radiusCustomField,
         showSideCards: booleanField("نمایش کارت‌های کناری"),
         showDots: booleanField("نمایش نقطه‌ها"),
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { interval: 6, size: "medium", radius: "lg", showSideCards: true, showDots: true, background: "none" },
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "background", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+        ]),
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
+          radius: oneOf(data.props.radius, ["md", "lg", "custom"] as const, "lg"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
+        },
+      }),
       render: HeroSlider,
     },
     CategoryStrip: {
@@ -1775,8 +1972,10 @@ export const puckConfig: Config<Props> = {
             { label: "فشرده", value: "tight" },
             { label: "معمولی", value: "normal" },
             { label: "باز", value: "wide" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        gapCustom: gapCustomField,
         showTitle: booleanField("نمایش عنوان دسته"),
         radius: {
           type: "radio",
@@ -1784,8 +1983,10 @@ export const puckConfig: Config<Props> = {
           options: [
             { label: "معمولی", value: "md" },
             { label: "گرد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        radiusCustom: radiusCustomField,
         font: sectionFontField,
         weight: sectionWeightField,
       },
@@ -1798,6 +1999,21 @@ export const puckConfig: Config<Props> = {
         font: "display",
         weight: "black",
       },
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["radiusCustom", "radius", radiusCustomField],
+          ["gapCustom", "gap", gapCustomField],
+        ]),
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          radius: oneOf(data.props.radius, ["md", "lg", "custom"] as const, "lg"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
+          gap: oneOf(data.props.gap, ["tight", "normal", "wide", "custom"] as const, "normal"),
+          gapCustom: customPxValue(data.props.gap, data.props.gapCustom),
+        },
+      }),
       render: CategoryStrip,
     },
     FlashDeals: {
@@ -1941,9 +2157,20 @@ export const puckConfig: Config<Props> = {
             { label: "راست‌چین", value: "start" },
           ],
         },
-        background: backgroundField,
+        background: backgroundFieldCustom,
+        bgCustom: bgCustomField,
       },
       defaultProps: { align: "center", background: "none" },
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [["bgCustom", "background", bgCustomField]]),
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOrCustom(data.props.background, data.props.bgCustom),
+          bgCustom: customBgValue(data.props.background, data.props.bgCustom),
+        },
+      }),
       render: Hero,
     },
     Features: {
@@ -2011,8 +2238,10 @@ export const puckConfig: Config<Props> = {
             { label: "فشرده", value: "tight" },
             { label: "معمولی", value: "normal" },
             { label: "باز", value: "wide" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        gapCustom: gapCustomField,
         bgTone: {
           type: "select",
           label: "رنگ زمینه",
@@ -2020,8 +2249,10 @@ export const puckConfig: Config<Props> = {
             { label: "شفاف", value: "transparent" },
             { label: "سفید", value: "white" },
             ...toneOptions,
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        bgCustom: bgCustomField,
         showHeading: booleanField("نمایش عنوان"),
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
         radius: {
@@ -2030,11 +2261,20 @@ export const puckConfig: Config<Props> = {
           options: [
             { label: "معمولی", value: "md" },
             { label: "گرد", value: "lg" },
+            { label: "سفارشی…", value: CUSTOM_VALUE },
           ],
         },
+        radiusCustom: radiusCustomField,
         font: sectionFontField,
         weight: sectionWeightField,
       },
+      /** فیلدهای سفارشی فقط در حالت «سفارشی…» دیده می‌شوند */
+      resolveFields: (data, { fields }) =>
+        customFieldsFor(fields, data.props, [
+          ["bgCustom", "bgTone", bgCustomField],
+          ["radiusCustom", "radius", radiusCustomField],
+          ["gapCustom", "gap", gapCustomField],
+        ]),
       defaultProps: {
         productGroup: "newest",
         limit: 8,
@@ -2058,14 +2298,23 @@ export const puckConfig: Config<Props> = {
            * می‌شد؛ پس ترتیب اولویت دقیقاً همان ترتیب خود کامپوننت است.
            */
           productGroup: data.props.productGroup ?? data.props.source ?? "newest",
-          gap: oneOf(data.props.gap, ["tight", "normal", "wide"] as const, "normal"),
-          bgTone:
-            data.props.bgTone === "transparent" || data.props.bgTone === "white" || isTone(data.props.bgTone)
-              ? data.props.bgTone
-              : "transparent",
+          gap: oneOf(data.props.gap, ["tight", "normal", "wide", "custom"] as const, "normal"),
+          gapCustom: customPxValue(data.props.gap, data.props.gapCustom),
+          /**
+           * حالت «سفارشی» فقط وقتی می‌ماند که یک هگز معتبر همراه داشته باشد؛
+           * وگرنه بی‌صدا به همان پریست پیش‌فرض قبلی («شفاف») برمی‌گردد.
+           */
+          bgTone: bgModeWithPresets(
+            data.props.bgTone,
+            data.props.bgCustom,
+            ["transparent", "white", ...toneKeys] as const,
+            "transparent"
+          ),
+          bgCustom: customBgValue(data.props.bgTone, data.props.bgCustom),
           showHeading: boolOr(data.props.showHeading, true),
           showAllLink: boolOr(data.props.showAllLink, true),
-          radius: oneOf(data.props.radius, ["md", "lg"] as const, "lg"),
+          radius: oneOf(data.props.radius, ["md", "lg", "custom"] as const, "lg"),
+          radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
           font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
         },

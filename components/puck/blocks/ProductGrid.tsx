@@ -4,15 +4,32 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, sourceHref, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import {
+  SectionHeader,
+  customBg,
+  customGap,
+  customRadius,
+  isTone,
+  sourceHref,
+  toneSurface,
+  type SectionFont,
+  type SectionWeight,
+  type Tone,
+} from "./shared";
 
 export interface ProductGridProps {
   productGroup?: ProductSource;
   limit?: number;
   columns?: 2 | 3 | 4;
-  gap?: "tight" | "normal" | "wide";
-  bgTone?: "transparent" | "white" | Tone;
-  radius?: "md" | "lg";
+  gap?: "tight" | "normal" | "wide" | "custom";
+  bgTone?: "transparent" | "white" | Tone | "custom";
+  /** رنگ هگز دلخواه؛ فقط وقتی bgTone روی "custom" است استفاده می‌شود */
+  bgCustom?: string;
+  radius?: "md" | "lg" | "custom";
+  /** گردی گوشهٔ دلخواه به پیکسل؛ فقط در حالت "custom" */
+  radiusCustom?: number;
+  /** فاصلهٔ دلخواه بین کارت‌ها به پیکسل؛ فقط در حالت "custom" */
+  gapCustom?: number;
   showHeading?: boolean;
   showAllLink?: boolean;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
@@ -48,15 +65,18 @@ const gapMap = {
   tight: "gap-2",
   normal: "gap-2 md:gap-3",
   wide: "gap-3 md:gap-4",
+  /** فاصلهٔ سفارشی با استایل درون‌خطی می‌آید، پس کلاسی لازم نیست */
+  custom: "",
 } as const;
 
 const radiusMap = {
   md: "rounded-2xl",
   lg: "rounded-3xl",
+  custom: "",
 } as const;
 
 /** تن‌های روشن؛ متن این بلاک تیره است و باید روی زمینه روشن خوانده شود */
-const bgMap: Record<"transparent" | "white" | Tone, string> = {
+const bgMap: Record<"transparent" | "white" | Tone | "custom", string> = {
   transparent: "",
   white: "bg-white",
   rose: "bg-rose-50",
@@ -65,6 +85,8 @@ const bgMap: Record<"transparent" | "white" | Tone, string> = {
   emerald: "bg-emerald-50",
   violet: "bg-violet-50",
   zinc: "bg-zinc-100",
+  /** رنگ سفارشی با استایل درون‌خطی می‌آید، پس کلاسی لازم نیست */
+  custom: "",
 };
 
 export const ProductGrid = ({
@@ -73,7 +95,10 @@ export const ProductGrid = ({
   columns = 4,
   gap = "normal",
   bgTone = "transparent",
+  bgCustom,
   radius = "lg",
+  radiusCustom,
+  gapCustom,
   showHeading = true,
   showAllLink = true,
   font = "display",
@@ -98,6 +123,7 @@ export const ProductGrid = ({
       dir="rtl"
       id="products"
       className={cn("my-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass, bgTone !== "transparent" ? "p-4 md:p-6" : undefined)}
+      style={{ ...customBg(bgTone, bgCustom), ...customRadius(radius, radiusCustom) }}
     >
       {showHeading ? (
         <SectionHeader
@@ -108,7 +134,7 @@ export const ProductGrid = ({
           weight={weight}
         />
       ) : null}
-      <div className={cn("grid", gapClass, gridCols[columns] ?? gridCols[4])}>
+      <div className={cn("grid", gapClass, gridCols[columns] ?? gridCols[4])} style={customGap(gap, gapCustom)}>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

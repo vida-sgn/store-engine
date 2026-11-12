@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { resolveHref, toneBgClass, tones, type Tone } from "./shared";
+import { customBg, customRadius, resolveHref, toneBgClass, tones, type Tone } from "./shared";
 
 export interface HeroSlide {
   /** banner: تصویر تمام‌قد طراحی‌شده؛ product: متن + عکس محصول روی زمینه رنگی */
@@ -30,11 +30,15 @@ export interface SideCard {
 export interface HeroSliderProps {
   interval?: number;
   size?: "small" | "medium" | "large";
-  radius?: "md" | "lg";
+  radius?: "md" | "lg" | "custom";
+  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radiusCustom?: number;
   showSideCards?: boolean;
   showDots?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
+  background?: "none" | Tone | "custom";
+  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  bgCustom?: string;
 }
 
 /** منبع داده اسلایدر؛ یک درخواست، چون json-server مسیرهای تودرتو را سرو نمی‌کند */
@@ -107,6 +111,7 @@ const heightMap = {
 const radiusMap = {
   md: "rounded-2xl",
   lg: "rounded-3xl",
+  custom: "",
 } as const;
 
 const isTone = (value: unknown): value is Tone => typeof value === "string" && value in tones;
@@ -199,9 +204,11 @@ export const HeroSlider = ({
   interval = 6,
   size = "medium",
   radius = "lg",
+  radiusCustom,
   showSideCards = true,
   showDots = true,
   background = "none",
+  bgCustom,
 }: HeroSliderProps) => {
   const { basePath } = useStore();
   const [slides, setSlides] = useState<HeroSlide[]>(SAMPLE_SLIDES);
@@ -253,6 +260,7 @@ export const HeroSlider = ({
 
   const heightClass = heightMap[size] ?? heightMap.medium;
   const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const radiusStyle = customRadius(radius, radiusCustom);
   /**
    * ستون کناری فقط وقتی در شبکه هست که واقعاً کارتی رندر شود؛ وگرنه ستون ۳۰۰px
    * خالی می‌ماند و اسلایدر با یک شکاف بی‌دلیل باریک می‌شود (حالت `showSideCards: false`).
@@ -268,8 +276,9 @@ export const HeroSlider = ({
         "my-4 grid gap-3",
         hasSideCards ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "grid-cols-1",
         framed && "rounded-3xl p-4",
-        toneBgClass(background)
+        background === "custom" ? "" : toneBgClass(background)
       )}
+      style={customBg(background, bgCustom)}
     >
       <div
         className={cn(
@@ -277,6 +286,7 @@ export const HeroSlider = ({
           heightClass,
           radiusClass
         )}
+        style={radiusStyle}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         aria-roledescription="carousel"
@@ -338,6 +348,7 @@ export const HeroSlider = ({
                 radiusClass,
                 tones[card.tone]
               )}
+              style={radiusStyle}
             >
               <div className="relative z-10 flex max-w-[60%] flex-col gap-1">
                 <span className="text-sm font-black sm:text-base">{card.title}</span>
