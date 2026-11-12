@@ -13,6 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { customBg, fontClassFor, textOr, toneBgClass } from "./shared";
 
 export type ButtonVariant = "default" | "info" | "success" | "warning" | "danger";
 export type ButtonSize = "xs" | "sm" | "md" | "lg" | "xl";
@@ -32,6 +33,10 @@ export type ButtonIcon =
   | "external-link";
 
 export interface ButtonProps {
+  /** متن دکمه؛ پیش‌فرض همان متن امروز است */
+  text?: string;
+  /** آدرس مقصد دکمه؛ نسبی یا مطلق */
+  link?: string;
   /** نوع دکمه؛ هر نوع یک رنگ توپر و مستقل دارد */
   variant?: ButtonVariant;
   size?: ButtonSize;
@@ -40,6 +45,10 @@ export interface ButtonProps {
   radius?: ButtonRadius;
   /** آیکون قبل از متن رندر می‌شود */
   icon?: ButtonIcon;
+  /** فونت متن دکمه */
+  font?: "sans" | "display";
+  /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
+  background?: string;
 }
 
 /**
@@ -100,23 +109,30 @@ const ICONS = {
 
 /**
  * دکمه مستقل؛ معادل «Button» المنتور.
- * متن و آدرس مقصدش داده است و در بیلدر فقط ظاهرش (نوع، اندازه، چینش، گردی، آیکون) تنظیم می‌شود.
+ * متن و آدرس مقصدش قابل ویرایش است و ظاهرش (نوع، اندازه، چینش، گردی، آیکون) از پنل می‌آید.
  */
 export const Button = ({
+  text,
+  link,
   variant = "default",
   size = "md",
   align = "center",
   radius = "md",
   icon = "none",
+  font = "sans",
+  background = "none",
 }: ButtonProps) => {
-  // TODO(backend): متن و آدرس مقصد دکمه بعداً از پنل مدیریت و API خوانده می‌شوند
-  const TEXT = "شروع خرید";
-  const LINK = "#products";
+  const TEXT = textOr(text, "شروع خرید");
+  const LINK = textOr(link, "#products");
 
   const Icon = icon === "none" ? null : ICONS[icon];
 
   return (
-    <section dir="rtl" className={cn("my-4 flex", alignClass[align])}>
+    <section
+      dir="rtl"
+      className={cn("my-4 flex", alignClass[align], toneBgClass(background), fontClassFor(font))}
+      style={customBg(background)}
+    >
       <a
         href={LINK}
         className={cn(

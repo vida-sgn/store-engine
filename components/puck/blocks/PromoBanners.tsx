@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { resolveHref, tones, type Tone } from "./shared";
+import { customBg, fontClassFor, isHexColor, pxClassFor, resolveHref, textOr, tones, type Tone } from "./shared";
 
 export interface BannerItem {
   title: string;
@@ -20,8 +20,14 @@ export interface PromoBannersProps {
   /** ارجاع به گروه بنر در بک‌اند (اسلات)، نه محتوای دستی */
   bannerGroup?: BannerGroup;
   columns?: 2 | 3 | 4;
-  tone?: Tone;
-  radius?: "md" | "lg";
+  /** رنگ کارت‌ها: پریست پالت یا کد هگز سفارشی */
+  tone?: Tone | string;
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
+  /** متن دکمهٔ هر بنر */
+  ctaText?: string;
+  /** فونت متن بنرها */
+  font?: "sans" | "display";
 }
 
 /**
@@ -123,6 +129,8 @@ export const PromoBanners = ({
   columns = 2,
   tone = "amber",
   radius = "lg",
+  ctaText,
+  font = "sans",
 }: PromoBannersProps) => {
   const { basePath } = useStore();
   const group = BANNER_GROUPS[bannerGroup] ?? BANNER_GROUPS.top_pair;
@@ -171,11 +179,13 @@ export const PromoBanners = ({
   if (!banners.length) return <></>;
 
   const gridClass = columnsMap[columns] ?? columnsMap[2];
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
-  const bgClass = tones[tone] ?? tones.amber;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
+  const custom = isHexColor(tone);
+  const bgClass = custom ? "" : (tones[tone as Tone] ?? tones.amber);
+  const CTA = textOr(ctaText, "خرید کنید");
 
   return (
-    <section dir="rtl" className={cn("my-6 grid gap-3", gridClass)}>
+    <section dir="rtl" className={cn("my-6 grid gap-3", gridClass, fontClassFor(font))}>
       {banners.map((item, i) => (
         <Link
           key={i}
@@ -185,12 +195,13 @@ export const PromoBanners = ({
             radiusClass,
             bgClass
           )}
+          style={customBg(tone)}
         >
           <div className="relative z-10 flex max-w-[58%] flex-col items-start gap-1.5">
             <span className="text-base leading-snug font-black sm:text-xl">{item.title}</span>
             <span className="text-xs opacity-70 sm:text-sm">{item.subtitle}</span>
             <span className="mt-2 flex items-center gap-0.5 text-xs font-bold text-brand">
-              خرید کنید <ChevronLeft className="size-4 transition group-hover:-translate-x-1" />
+              {CTA} <ChevronLeft className="size-4 transition group-hover:-translate-x-1" />
             </span>
           </div>
           {item.image ? (

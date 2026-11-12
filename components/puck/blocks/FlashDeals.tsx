@@ -8,16 +8,24 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import type { Tone } from "./shared";
+import { customBg, fontClassFor, isHexColor, pxClassFor, textOr, type Tone } from "./shared";
 import type { PuckEditProps } from "./product/shared";
 
 export interface FlashDealsProps {
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** زیرعنوان بخش */
+  subtitle?: string;
   limit?: number;
-  radius?: "md" | "lg";
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
   showCountdown?: boolean;
-  bgTone?: "brand" | Tone;
+  /** رنگ زمینه: رنگ برند، پریست پالت یا کد هگز سفارشی */
+  bgTone?: "brand" | Tone | string;
   showSubtitle?: boolean;
   showAllLink?: boolean;
+  /** فونت عنوان بخش */
+  font?: "sans" | "display";
 }
 
 // TODO: عنوان و زیرعنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید،
@@ -86,12 +94,15 @@ function Countdown() {
 }
 
 export const FlashDeals = ({
+  heading,
+  subtitle,
   limit = 10,
   radius = "lg",
   showCountdown = true,
   bgTone = "brand",
   showSubtitle = true,
   showAllLink = true,
+  font = "sans",
   puck,
 }: FlashDealsProps & PuckEditProps) => {
   const { basePath, catalog } = useStore();
@@ -100,16 +111,19 @@ export const FlashDeals = ({
   if (!products.length) return <></>;
 
   const allHref = `${basePath}/category/all?sort=discount`;
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
-  const bgClass = bgMap[bgTone] ?? bgMap.brand;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
+  const custom = isHexColor(bgTone);
+  const bgClass = custom ? "" : (bgMap[bgTone as "brand" | Tone] ?? bgMap.brand);
   // روی برند، رنگ متن از کنتراست برند می‌آید؛ روی تن‌های تیره سفید می‌ماند
-  const onBg = bgTone === "brand" ? "text-on-brand" : "text-white";
+  // و روی رنگ سفارشی از روشنایی همان رنگ.
+  const onBg = custom ? "" : bgTone === "brand" ? "text-on-brand" : "text-white";
 
   return (
     <section
       id="deals"
       dir="rtl"
-      className={cn("my-6 scroll-mt-32 overflow-hidden p-3 md:p-4", radiusClass, bgClass)}
+      className={cn("my-6 scroll-mt-32 overflow-hidden p-3 md:p-4", radiusClass, bgClass, fontClassFor(font))}
+      style={customBg(bgTone)}
     >
       <div className={cn("flex flex-col gap-3 md:flex-row md:items-stretch", onBg)}>
         <div className="flex shrink-0 items-center justify-between gap-3 px-2 md:w-44 md:flex-col md:justify-center md:text-center">
@@ -118,8 +132,8 @@ export const FlashDeals = ({
               <Zap className="size-6 fill-amber-300 text-amber-300 md:size-8" />
             </span>
             <div>
-              <h2 className="text-lg leading-tight font-black md:text-2xl">{HEADING}</h2>
-              {showSubtitle ? <p className="text-[11px] opacity-90 md:mt-1 md:text-xs">{SUBTITLE}</p> : null}
+              <h2 className="text-lg leading-tight font-black md:text-2xl">{textOr(heading, HEADING)}</h2>
+              {showSubtitle ? <p className="text-[11px] opacity-90 md:mt-1 md:text-xs">{textOr(subtitle, SUBTITLE)}</p> : null}
             </div>
           </div>
           {showCountdown ? <Countdown /> : null}

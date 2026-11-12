@@ -4,20 +4,22 @@
 import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { customBg, customGap, sectionFontClass, sectionWeightClass, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import { customBg, customGap, fontClassFor, pxClassFor, sectionWeightClass, textOr, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 
 export interface ImageTilesProps {
   /** portrait: عکس عمودی (پوشاک)، square: کارت گرد (سوپرمارکت/گجت)، circle: دایره (آرایشی) */
   shape?: "portrait" | "square" | "circle";
   columns?: 4 | 6 | 8;
-  gap?: "tight" | "normal" | "wide" | "custom";
+  gap?: "tight" | "normal" | "wide" | "custom" | number;
   /** فاصلهٔ سفارشی بین کاشی‌ها (px)؛ فقط وقتی `gap` روی `custom` است */
   gapCustom?: number;
   showHeading?: boolean;
   showLabel?: boolean;
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی (`bgCustom`)؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
   font?: SectionFont;
@@ -46,6 +48,7 @@ export const ImageTiles = ({
   gapCustom,
   showHeading = true,
   showLabel = true,
+  heading,
   background = "none",
   bgCustom,
   font = "display",
@@ -57,9 +60,9 @@ export const ImageTiles = ({
     label: c.title,
     href: `${basePath}/category/${c.slug}`,
   }));
-  const gapClass = gapMap[gap] ?? gapMap.normal;
+  const gapClass = pxClassFor(gapMap, gap) || gapMap.normal;
   // در حالت سفارشی، پالت و رنگ متنش کنار می‌رود و رنگ inline جایش می‌نشیند
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
   // رنگ سفارشی به‌صورت inline می‌نشیند تا کلاس‌های پریست را override کند
   const customStyle = customBg(background, bgCustom);
 
@@ -69,11 +72,11 @@ export const ImageTiles = ({
         <h2
           className={cn(
             "text-center text-xl tracking-tight text-balance sm:text-2xl",
-            sectionFontClass[font],
+            fontClassFor(font),
             sectionWeightClass[weight]
           )}
         >
-          {HEADING}
+          {textOr(heading, HEADING)}
         </h2>
       ) : null}
       <div

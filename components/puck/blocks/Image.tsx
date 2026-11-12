@@ -2,6 +2,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { customBg, fontStyle, textOr, toneBgClass, type SectionFont } from "./shared";
 
 export type ImageAlign = "start" | "center" | "end";
 export type ImageWidth = 25 | 50 | 75 | 100;
@@ -10,6 +11,16 @@ export type ImageFit = "cover" | "contain" | "fill";
 export type ImageHeight = "auto" | 200 | 320 | 480;
 
 export interface ImageProps {
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** آدرس تصویر؛ پیش‌فرض همان عکس نمونهٔ امروز است */
+  imageUrl?: string;
+  /** متن جایگزین تصویر (alt) برای دسترس‌پذیری و سئو */
+  alt?: string;
+  /** زیرنویس تصویر */
+  caption?: string;
+  /** آدرس مقصد تصویر؛ خالی یعنی بدون لینک */
+  link?: string;
   align?: ImageAlign;
   /** عرض تصویر به درصد */
   width?: ImageWidth;
@@ -19,6 +30,8 @@ export interface ImageProps {
   /** ارتفاع ثابت؛ «خودکار» یعنی ارتفاع طبیعی عکس */
   height?: ImageHeight;
   showCaption?: boolean;
+  /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
+  background?: string;
 }
 
 const alignClass: Record<ImageAlign, string> = {
@@ -59,18 +72,23 @@ const heightClass: Record<Exclude<ImageHeight, "auto">, string> = {
  * آدرس عکس، alt، زیرنویس و لینکش داده است و در بیلدر فقط ظاهرش (چینش، عرض، گردی، فیت، ارتفاع، زیرنویس) تنظیم می‌شود.
  */
 export const Image = ({
+  imageUrl,
+  alt,
+  caption,
+  link,
   align = "center",
   width = 100,
   radius = "md",
   objectFit = "cover",
   height = "auto",
   showCaption = false,
+  background = "none",
+  font,
 }: ImageProps) => {
-  // TODO(backend): آدرس تصویر، alt، زیرنویس و لینک بعداً از پنل مدیریت و API خوانده می‌شوند
-  const IMAGE_URL = "/demo/sabzineh/veg-hero.jpg";
-  const CAPTION = "توضیح تصویر";
-  const LINK = "#";
-  const ALT = "تصویر";
+  const IMAGE_URL = textOr(imageUrl, "/demo/sabzineh/veg-hero.jpg");
+  const CAPTION = textOr(caption, "توضیح تصویر");
+  const LINK = textOr(link, "#");
+  const ALT = textOr(alt, "تصویر");
 
   // «دایره» فقط با نسبت ۱:۱ معنا دارد، پس در این حالت ارتفاع ثابت نادیده گرفته می‌شود
   const isCircle = radius === "full";
@@ -81,7 +99,11 @@ export const Image = ({
   );
 
   return (
-    <figure dir="rtl" className={cn("my-4 flex flex-col gap-2", alignClass[align])}>
+    <figure
+      dir="rtl"
+      className={cn("my-4 flex flex-col gap-2", alignClass[align], toneBgClass(background))}
+      style={{ ...customBg(background), ...fontStyle(font) }}
+    >
       <div
         className={cn(
           // کادر حداقلی: اگر عکس لود نشود، جای خالی با alt و زمینه روشن دیده می‌شود

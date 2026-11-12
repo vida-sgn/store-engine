@@ -5,12 +5,22 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber, getCatalog } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { customBg, resolveHref, toneBgClass, toneSurface, type Tone } from "../shared";
+import { customBg, fontClassFor, fontStyle, resolveHref, textOr, toneBgClass, toneSurface, type SectionFont, type Tone } from "../shared";
+
+export type SplitPanel = {
+  image: string;
+  eyebrow: string;
+  title: string;
+  ctaText: string;
+  link: string;
+  /** دکمهٔ خط‌دار به‌جای دکمهٔ توپر؛ پیش‌فرض پنل دوم خط‌دار است */
+  outline?: boolean;
+};
 
 export type SplitHeroProps = {
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
   /** چیدمان پنل‌ها: دو نیمهٔ مساوی یا پنل اول بزرگ‌تر */
   layout?: "split" | "wideMain";
@@ -18,6 +28,10 @@ export type SplitHeroProps = {
   contentAlign?: "start" | "center";
   /** ارتفاع پنل‌ها */
   height?: "md" | "lg";
+  /** فونت متن پنل‌ها */
+  font?: "sans" | "display";
+  /** پنل‌ها؛ خالی یعنی همان دو پنل پیش‌فرض امروز */
+  panels?: SplitPanel[];
 };
 
 const splitHeroColumns = {
@@ -33,34 +47,48 @@ const splitHeroHeight = {
 /** بنر دوتکه تمام‌قد ترمه (زنانه/مردانه)؛ روی موبایل زیر هم */
 export const SplitHero = ({
   background = "none",
-  bgCustom,
   layout = "split",
   contentAlign = "start",
   height = "md",
+  font = "sans",
+  panels,
 }: SplitHeroProps) => {
-  // TODO(backend): پنل‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
-  const PANELS = [
-    { image: "/demo/terme/hero-coat.jpg", eyebrow: "کالکشن پاییز و زمستان", title: "گرمای نجیب", ctaText: "خرید کالکشن زنانه", link: "category/women", outline: false },
-    { image: "/demo/terme/suit.jpg", eyebrow: "دوخت سفارشی", title: "خطِ تمیز", ctaText: "خرید کالکشن مردانه", link: "category/men", outline: true },
-  ];
+  const PANELS: SplitPanel[] = panels?.length
+    ? panels
+    : [
+        { image: "/demo/terme/hero-coat.jpg", eyebrow: "کالکشن پاییز و زمستان", title: "گرمای نجیب", ctaText: "خرید کالکشن زنانه", link: "category/women" },
+        { image: "/demo/terme/suit.jpg", eyebrow: "دوخت سفارشی", title: "خطِ تمیز", ctaText: "خرید کالکشن مردانه", link: "category/men" },
+      ];
 
   const { basePath } = useStore();
   if (!PANELS.length) return <></>;
+  /**
+   * عکس پنل‌ها `absolute inset-0` است و هر پس‌زمینه‌ای را می‌پوشاند؛ پس وقتی رنگ
+   * پس‌زمینه انتخاب شده، یک حاشیهٔ کوچک دور پنل‌ها می‌گذاریم تا آن رنگ واقعاً
+   * دیده شود. بدون پس‌زمینه، ظاهر دقیقاً همان قبلی می‌ماند.
+   */
+  const framed = background !== "none";
   return (
     <section
       dir="rtl"
       className={cn(
         "-mx-4 grid gap-1 md:mx-0",
         PANELS.length > 1 && splitHeroColumns[layout],
-        background === "custom" ? "" : toneBgClass(background)
+        toneBgClass(background),
+        framed && "p-2 md:p-3",
+        fontClassFor(font)
       )}
-      style={customBg(background, bgCustom)}
+      style={{ ...customBg(background), ...fontStyle(font) }}
     >
       {PANELS.map((p, i) => (
         <Link
           key={i}
           href={resolveHref(basePath, p.link)}
-          className={cn("group relative flex flex-col justify-end overflow-hidden text-white", splitHeroHeight[height])}
+          className={cn(
+            "group relative flex flex-col justify-end overflow-hidden text-white",
+            splitHeroHeight[height],
+            framed && "rounded-xl"
+          )}
         >
           <img src={p.image} alt="" className="absolute inset-0 size-full object-cover object-center transition duration-700 group-hover:scale-[1.02]" />
           <div
@@ -75,7 +103,7 @@ export const SplitHero = ({
               className={cn(
                 "mt-2 px-7 py-3.5 text-sm font-bold",
                 contentAlign === "center" ? "self-center" : "self-start",
-                p.outline ? "border border-white" : "bg-white text-[#111]"
+                p.outline ?? i === 1 ? "border border-white" : "bg-white text-[#111]"
               )}
             >
               {p.ctaText}
@@ -88,10 +116,14 @@ export const SplitHero = ({
 };
 
 export type MarqueeProps = {
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
+  /** متن نوار؛ عبارت‌ها با «·» جدا می‌شوند */
+  text?: string;
   /** اندازهٔ متن */
   size?: "sm" | "md" | "lg";
   /** فاصلهٔ عمودی نوار */
@@ -121,28 +153,34 @@ const marqueeSeparator = {
 /** نوار متنی مشکی زیر بنر (نام کالکشن‌ها) */
 export const Marquee = ({
   background = "none",
-  bgCustom,
+  text,
   size = "md",
   padding = "md",
   separator = "dot",
+  font,
 }: MarqueeProps) => {
-  // TODO(backend): متن واقعی این نوار بعداً از پنل مدیریت و API خوانده می‌شود
-  const TEXT = "کالکشن پاییزه · بافت دست‌دوز · پالتوی پشمی · ارسال رایگان بالای سه میلیون";
+  const TEXT = textOr(
+    text,
+    "کالکشن پاییزه · بافت دست‌دوز · پالتوی پشمی · ارسال رایگان بالای سه میلیون"
+  );
   const phrases = TEXT.split("·").map((part) => part.trim()).filter(Boolean);
   const line = phrases.join(` ${marqueeSeparator[separator]} `);
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
 
   return (
     <div
       dir="rtl"
       className={cn(
-        "-mx-4 overflow-hidden text-center font-display whitespace-nowrap md:mx-0",
+        "-mx-4 overflow-hidden text-center whitespace-nowrap md:mx-0",
+        // نوار از قبل `font-display` بود؛ با فیلد فونت، مقدار ذخیره‌شده تعیین‌کننده
+        // است و نبودِ مقدار (صفحه‌های قدیمی/سایت) همان تیتر تم قبلی می‌ماند.
+        font ? fontClassFor(font) : "font-display",
         marqueeSize[size],
         marqueePadding[padding],
         // نوار مشکی با متن روشن است؛ با پالت، هم پس‌زمینه و هم رنگ متن عوض می‌شود
         surf ? [surf.bg, surf.base] : "bg-[#111] text-stone-100"
       )}
-      style={customBg(background, bgCustom)}
+      style={customBg(background)}
     >
       {line}
     </div>
@@ -150,10 +188,24 @@ export const Marquee = ({
 };
 
 export type LookbookProps = {
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
+  /** تصویر استایل */
+  imageUrl?: string;
+  /** بالانویس کوچک */
+  eyebrow?: string;
+  /** تیتر استایل */
+  title?: string;
+  /** توضیح استایل */
+  body?: string;
+  /** متن دکمهٔ خرید استایل */
+  ctaText?: string;
+  /** آدرس مقصد دکمه */
+  link?: string;
   /** جای عکس استایل */
   imageSide?: "start" | "end";
   /** تعداد ستون کالاهای این استایل */
@@ -175,20 +227,28 @@ const lookbookColumns = {
 /** لوک هفته: عکس بزرگ استایل کنار متن و کالاهای قابل خرید همان استایل */
 export const Lookbook = ({
   background = "none",
-  bgCustom,
+  imageUrl,
+  eyebrow,
+  title,
+  body,
+  ctaText,
+  link,
   imageSide = "start",
   columns = 2,
   showPrice = true,
+  font,
 }: LookbookProps) => {
-  // TODO(backend): محتوای واقعی لوک هفته بعداً از پنل مدیریت و API خوانده می‌شود
-  const IMAGE = "/demo/terme/jacket.jpg";
-  const EYEBROW = "لوک برگزیده هفته";
-  const TITLE = "لایه‌لایه، برای سردترین روزها";
-  const TEXT = "کت پشمی خوش‌دوخت، بافت نرم زیرش و کیفی که همه‌جا همراهت است؛ ترکیبی ساده که هر سال دوباره مد می‌شود.";
+  const IMAGE = textOr(imageUrl, "/demo/terme/jacket.jpg");
+  const EYEBROW = textOr(eyebrow, "لوک برگزیده هفته");
+  const TITLE = textOr(title, "لایه‌لایه، برای سردترین روزها");
+  const TEXT = textOr(
+    body,
+    "کت پشمی خوش‌دوخت، بافت نرم زیرش و کیفی که همه‌جا همراهت است؛ ترکیبی ساده که هر سال دوباره مد می‌شود."
+  );
   /** شناسه کالاهای این استایل، با ویرگول */
   const PRODUCT_IDS = "2,9,7";
-  const CTA_TEXT = "همین استایل را بخرید";
-  const LINK = "category/coats";
+  const CTA_TEXT = textOr(ctaText, "همین استایل را بخرید");
+  const LINK = textOr(link, "category/coats");
 
   const { basePath } = useStore();
   /**
@@ -209,7 +269,7 @@ export const Lookbook = ({
     .flatMap((id) => lookbookCatalog.getProduct(id) ?? []);
   const fillers = lookbookCatalog.getProducts("newest", 24).filter((p) => !picked.some((x) => x.id === p.id));
   const products = [...picked, ...fillers].slice(0, columnCount);
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
 
   return (
     <section
@@ -219,7 +279,7 @@ export const Lookbook = ({
         lookbookRow[imageSide],
         surf && [surf.bg, surf.base]
       )}
-      style={customBg(background, bgCustom)}
+      style={{ ...customBg(background), ...fontStyle(font) }}
     >
       <img
         src={IMAGE}

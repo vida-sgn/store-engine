@@ -2,7 +2,7 @@
 
 import { BadgeCheck, CreditCard, Gift, Headset, RotateCcw, ShieldCheck, Truck, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { isTone, toneSurface, type Tone } from "./shared";
+import { customBg, fontClassFor, isHexColor, isTone, pxClassFor, toneSurface, type Tone } from "./shared";
 
 export const serviceIcons = {
   truck: Truck,
@@ -26,17 +26,28 @@ export const serviceIconOptions: { label: string; value: keyof typeof serviceIco
   { label: "هدیه", value: "gift" },
 ];
 
+export interface ServiceItem {
+  icon: keyof typeof serviceIcons;
+  title: string;
+}
+
 export interface ServiceBarProps {
   iconSize?: "small" | "medium" | "large";
   gap?: "tight" | "normal" | "wide";
-  bgTone?: "white" | Tone;
-  radius?: "md" | "lg";
+  /** رنگ زمینه: سفید، پریست پالت یا کد هگز سفارشی */
+  bgTone?: "white" | Tone | string;
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
   showTitle?: boolean;
+  /** فونت عنوان تعهدها */
+  font?: "sans" | "display";
+  /** تعهدها؛ خالی یعنی همان پنج تعهد پیش‌فرض امروز */
+  items?: ServiceItem[];
 }
 
 // TODO: تعهدهای واقعی فروشگاه بعداً از بک‌اند ادمین می‌آید؛
 // این بلاک عمداً visual-only است و متن‌ها فعلاً داخل خودش نگه داشته می‌شوند.
-const ITEMS: { icon: keyof typeof serviceIcons; title: string }[] = [
+const ITEMS: ServiceItem[] = [
   { icon: "truck", title: "ارسال سریع برای فردا" },
   { icon: "card", title: "خرید اقساطی با اسنپ‌پی" },
   { icon: "return", title: "۷ روز ضمانت بازگشت کالا" },
@@ -79,25 +90,33 @@ export const ServiceBar = ({
   bgTone = "white",
   radius = "lg",
   showTitle = true,
+  font = "sans",
+  items,
 }: ServiceBarProps) => {
-  if (!ITEMS.length) return <></>;
+  const list = items?.length ? items : ITEMS;
+  if (!list.length) return <></>;
 
   const sz = iconSizeMap[iconSize] ?? iconSizeMap.medium;
   const gapClass = gapMap[gap] ?? gapMap.normal;
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
-  const bgClass = bgMap[bgTone] ?? bgMap.white;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
+  const custom = isHexColor(bgTone);
+  const bgClass = custom ? "" : (bgMap[bgTone as "white" | Tone] ?? bgMap.white);
   // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
   const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
   return (
-    <section dir="rtl" className={cn("my-4 px-4 py-5", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}>
+    <section
+      dir="rtl"
+      className={cn("my-4 px-4 py-5", radiusClass, surf ? [surf.bg, surf.base] : bgClass, fontClassFor(font))}
+      style={customBg(bgTone)}
+    >
       <ul
         className={cn(
           "flex snap-x overflow-x-auto [scrollbar-width:none] md:justify-around [&::-webkit-scrollbar]:hidden",
           gapClass
         )}
       >
-        {ITEMS.map((item, i) => {
+        {list.map((item, i) => {
           const Icon = serviceIcons[item.icon] ?? BadgeCheck;
           return (
             <li key={i} className="flex w-24 shrink-0 snap-start flex-col items-center gap-2 text-center md:w-auto md:flex-row md:text-start">
@@ -105,7 +124,7 @@ export const ServiceBar = ({
                 <Icon className={sz.icon} />
               </span>
               {showTitle ? (
-                <span className={cn("font-medium text-zinc-600", sz.title)}>{item.title}</span>
+                <span className={cn("font-medium", surf ? "" : "text-zinc-600", sz.title)}>{item.title}</span>
               ) : null}
             </li>
           );

@@ -5,18 +5,23 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
 
-import { SectionHeader, customGap, customRadius, type SectionFont, type SectionWeight } from "./shared";
+import { SectionHeader, customBg, customGap, customRadius, pxClassFor, textOr, toneBgClass, type SectionFont, type SectionWeight } from "./shared";
 
 export interface CategoryStripProps {
   variant?: "circles" | "tiles";
   size?: "small" | "medium" | "large";
-  gap?: "tight" | "normal" | "wide" | "custom";
-  /** فاصلهٔ سفارشی بین دسته‌ها (px)؛ فقط وقتی `gap` روی `custom` است */
+  gap?: "tight" | "normal" | "wide" | "custom" | number;
+  /** فاصلهٔ سفارشی بین دسته‌ها (px)؛ سازگاری با صفحه‌های Round J */
   gapCustom?: number;
   showTitle?: boolean;
-  radius?: "md" | "lg" | "custom";
-  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
+  /** گردی سفارشی گوشه‌ها (px)؛ سازگاری با صفحه‌های Round J */
   radiusCustom?: number;
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** رنگ پس‌زمینهٔ بخش: پریست پالت یا کد هگز سفارشی */
+  background?: string;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
@@ -74,22 +79,31 @@ export const CategoryStrip = ({
   showTitle = true,
   radius = "lg",
   radiusCustom,
+  heading,
+  background = "none",
   font = "display",
   weight = "black",
 }: CategoryStripProps) => {
   const { basePath, catalog } = useStore();
   const { categories, categoryCover } = catalog;
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
   // رنگ/گردی سفارشی inline می‌نشیند تا کلاس‌های پریست را override کند
   const radiusStyle = customRadius(radius, radiusCustom);
   const gapStyle = customGap(gap, gapCustom);
+  const TITLE = textOr(heading, HEADING);
+  /** پس‌زمینهٔ سفارشی روی همان سطح بلاک می‌نشیند و کلاس bg-white را override می‌کند */
+  const surface = customBg(background);
 
   if (variant === "tiles") {
-    const tileGapClass = tileGapMap[gap] ?? tileGapMap.normal;
+    const tileGapClass = pxClassFor(tileGapMap, gap) || tileGapMap.normal;
 
     return (
-      <section dir="rtl" className={cn("my-4 bg-white p-4 md:p-6", radiusClass)} style={radiusStyle}>
-        <SectionHeader title={HEADING} font={font} weight={weight} />
+      <section
+        dir="rtl"
+        className={cn("my-4 bg-white p-4 md:p-6", radiusClass, toneBgClass(background))}
+        style={{ ...surface, ...radiusStyle }}
+      >
+        <SectionHeader title={TITLE} font={font} weight={weight} />
         <div
           className={cn("grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9", tileGapClass)}
           style={gapStyle}
@@ -121,7 +135,7 @@ export const CategoryStrip = ({
   }
 
   const sz = sizeMap[size] ?? sizeMap.medium;
-  const circleGapClass = circleGapMap[gap] ?? circleGapMap.normal;
+  const circleGapClass = pxClassFor(circleGapMap, gap) || circleGapMap.normal;
 
   return (
     // حالت دایره‌ای هم یک سطح دارد تا «گوشه‌ها» رویش واقعاً دیده شود؛
@@ -129,11 +143,11 @@ export const CategoryStrip = ({
     // بین آیتم‌ها پخش می‌شد و تنظیم «فاصله» هیچ اثری نداشت.
     <section
       dir="rtl"
-      className={cn("my-4 bg-white p-4 ring-1 ring-zinc-100 md:p-6", radiusClass)}
-      style={radiusStyle}
+      className={cn("my-4 bg-white p-4 ring-1 ring-zinc-100 md:p-6", radiusClass, toneBgClass(background))}
+      style={{ ...surface, ...radiusStyle }}
     >
       {/* متن دسترس‌پذیری؛ عنوان بصری این حالت مخفی است */}
-      <h2 className="sr-only">{HEADING}</h2>
+      <h2 className="sr-only">{TITLE}</h2>
       <ul
         className={cn(
           "flex justify-center overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",

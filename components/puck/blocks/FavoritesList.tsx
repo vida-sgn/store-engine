@@ -8,12 +8,18 @@ import { formatNumber } from "@/lib/catalog";
 import { useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 import type { PuckEditProps } from "./product/shared";
-import { toneBgClass, type Tone } from "./shared";
+import { customBg, fontStyle, textOr, toneBgClass, type SectionFont, type Tone } from "./shared";
 
 export interface FavoritesListProps {
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** عنوان صفحه؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** متن حالت خالی */
+  emptyText?: string;
   showHeading?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
 }
 
 /**
@@ -24,10 +30,16 @@ export interface FavoritesListProps {
  * می‌شود تا طراح بلاک را پر ببیند. در فروشگاه (`!puck?.isEditing`) رفتار قبلی
  * دست‌نخورده است و فهرست خالی همان حالت خالی قبلی را دارد.
  */
-export const FavoritesList = ({ showHeading = true, background = "none", puck }: FavoritesListProps & PuckEditProps) => {
-  // TODO(backend): عنوان صفحه و متن فهرست خالی بعداً از پنل مدیریت و API خوانده می‌شوند
-  const HEADING = "علاقه‌مندی‌ها";
-  const EMPTY_TEXT = "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.";
+export const FavoritesList = ({
+  showHeading = true,
+  heading,
+  emptyText,
+  background = "none",
+  puck,
+  font,
+}: FavoritesListProps & PuckEditProps) => {
+  const HEADING = textOr(heading, "علاقه‌مندی‌ها");
+  const EMPTY_TEXT = textOr(emptyText, "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.");
 
   const { shopSlug, basePath, catalog } = useStore();
   const { getProduct } = catalog;
@@ -35,11 +47,17 @@ export const FavoritesList = ({ showHeading = true, background = "none", puck }:
   const saved = favorites.ids.flatMap((id) => getProduct(id) ?? []);
   const isSample = Boolean(puck?.isEditing) && !saved.length;
   const products = saved.length ? saved : isSample ? catalog.products.slice(0, 3) : [];
+  /** با پس‌زمینهٔ سفارشی، رنگ متن از روشنایی همان رنگ می‌آید (متن سفید/تیرهٔ خوانا) */
+  const surface = customBg(background);
 
   return (
-    <section dir="rtl" className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}>
+    <section
+      dir="rtl"
+      className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}
+      style={{ ...surface, ...fontStyle(font) }}
+    >
       {showHeading ? (
-        <h1 className="mb-4 flex items-center gap-2 text-lg font-black text-zinc-900">
+        <h1 className={cn("mb-4 flex items-center gap-2 text-lg font-black", surface ? "" : "text-zinc-900")}>
           <Heart className="size-5 fill-brand text-brand" />
           {HEADING}
           {products.length ? <span className="text-sm font-normal text-zinc-600">{formatNumber(products.length)} کالا</span> : null}

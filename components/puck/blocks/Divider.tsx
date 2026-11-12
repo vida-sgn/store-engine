@@ -13,7 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { tones, type Tone } from "./shared";
+import { customBg, customInk, fontStyle, isTone, textOr, toneBgClass, tones, type SectionFont, type Tone } from "./shared";
 
 export type DividerStyle = "solid" | "double" | "dotted" | "dashed";
 export type DividerWeight = "thin" | "medium" | "thick";
@@ -35,6 +35,8 @@ export type DividerIcon =
   | "external-link";
 
 export interface DividerProps {
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
   style?: DividerStyle;
   /** ضخامت خط: نازک/متوسط/ضخیم = ۱/۲/۴ پیکسل */
   weight?: DividerWeight;
@@ -42,14 +44,18 @@ export interface DividerProps {
   width?: DividerWidth;
   /** محل قرارگیری خط در سطر */
   align?: DividerAlign;
-  /** رنگ خط؛ همان رنگ متنِ tone به‌صورت border */
-  tone?: Tone;
+  /** رنگ خط؛ پریست پالت یا کد هگز سفارشی */
+  tone?: Tone | string;
   /** فاصله بالا و پایین خط */
   gap?: DividerGap;
   /** عنصر وسط خط: بدون / متن / آیکون */
   center?: DividerCenter;
   /** فقط وقتی center روی icon است استفاده می‌شود */
   icon?: DividerIcon;
+  /** متن وسط خط؛ پیش‌فرض همان متن امروز است */
+  centerText?: string;
+  /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
+  background?: string;
 }
 
 const styleClass: Record<DividerStyle, string> = {
@@ -95,11 +101,13 @@ const gapClass: Record<DividerGap, string> = {
 };
 
 /** از پالت مشترک فقط کلاس رنگ متن را برمی‌داریم؛ رنگ خط با border-current از همین رنگ می‌آید */
-const toneText = (tone: Tone) =>
-  tones[tone]
-    .split(" ")
-    .filter((c) => c.startsWith("text-"))
-    .join(" ");
+const toneText = (tone: unknown) =>
+  isTone(tone)
+    ? tones[tone]
+        .split(" ")
+        .filter((c) => c.startsWith("text-"))
+        .join(" ")
+    : "";
 
 const ICONS = {
   "arrow-left": ArrowLeft,
@@ -116,7 +124,7 @@ const ICONS = {
 
 /**
  * جداکننده؛ معادل «Divider» المنتور.
- * متن وسط خط داده است و در بیلدر فقط ظاهرش (استایل، ضخامت، طول، چینش، رنگ، فاصله، عنصر وسط) تنظیم می‌شود.
+ * متن وسط خط، رنگ و پس‌زمینه‌اش از پنل می‌آید؛ ظاهرش (استایل، ضخامت، طول، چینش، فاصله) هم همان‌جاست.
  */
 export const Divider = ({
   style = "solid",
@@ -127,9 +135,11 @@ export const Divider = ({
   gap = "md",
   center = "none",
   icon = "none",
+  centerText,
+  background = "none",
+  font,
 }: DividerProps) => {
-  // TODO(backend): متن وسط جداکننده بعداً از پنل مدیریت و API خوانده می‌شوند
-  const CENTER_TEXT = "پیشنهاد ویژه";
+  const CENTER_TEXT = textOr(centerText, "پیشنهاد ویژه");
 
   /**
    * انتخاب آیکون به‌تنهایی هم باید اثر داشته باشد: تا پیش از این اگر `center` روی
@@ -151,7 +161,11 @@ export const Divider = ({
   );
 
   return (
-    <section dir="rtl" className={cn("flex", gapClass[gap], alignClass[align])}>
+    <section
+      dir="rtl"
+      className={cn("flex", gapClass[gap], alignClass[align], toneBgClass(background))}
+      style={{ ...customBg(background), ...customInk(tone), ...fontStyle(font) }}
+    >
       <div className={cn("flex items-center", widthClass[width], hasCenter && "gap-3")}>
         <div className={lineClass} />
         {hasCenter ? (

@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { aparatEmbedUrl } from "@/lib/video";
 import { cn } from "@/lib/utils";
-import { customBg, resolveHref, toneSurface, type Tone } from "./shared";
+import { customBg, fontStyle, resolveHref, toneSurface, type SectionFont, type Tone } from "./shared";
 
 export interface StorySlide {
   /** آدرس تصویر؛ اگر videoHash پر باشد پوستر ویدئو است */
@@ -28,13 +28,16 @@ export interface Story {
 }
 
 export interface StoriesProps {
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
   size?: "small" | "medium" | "large";
   ringTone?: Tone;
   shape?: "circle" | "rounded";
   gap?: "tight" | "normal" | "wide";
   showTitle?: boolean;
   /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
+  /** پس‌زمینه: پریست پالت، «بدون رنگ» یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
   bgCustom?: string;
 }
@@ -382,6 +385,7 @@ export const Stories = ({
   showTitle = true,
   background = "none",
   bgCustom,
+  font,
 }: StoriesProps) => {
   const { shopSlug } = useStore();
   const [stories, setStories] = useState<Story[]>(SAMPLE_STORIES);
@@ -447,7 +451,7 @@ export const Stories = ({
   const surf = background === "custom" ? null : toneSurface(background);
 
   return (
-    <section dir="rtl" className={cn("my-4", surf && [surf.bg, surf.base])} style={customBg(background, bgCustom)}>
+    <section dir="rtl" className={cn("my-4", surf && [surf.bg, surf.base])} style={{ ...customBg(background, bgCustom), ...fontStyle(font) }}>
       <h2 className="sr-only">استوری‌ها</h2>
       <ul className={cn("flex overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", gp)}>
         {stories.map((story, i) => {

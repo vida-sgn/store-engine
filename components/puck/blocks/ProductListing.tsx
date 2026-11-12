@@ -13,14 +13,16 @@ import {
   type SortKey,
 } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { toneSurface, type Tone } from "./shared";
+import { customBg, fontStyle, toneSurface, type SectionFont, type Tone } from "./shared";
 import { themeListings } from "@/components/themes/listings";
 
 export interface ProductListingProps {
   showCategoryChips?: boolean;
   columns?: 4 | 5;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
 }
 
 const gridCols = {
@@ -151,16 +153,25 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
 };
 
 /** صفحه دسته/جستجو؛ هر تم چیدمان خودش را دارد (فیلتر کناری، نمای فهرستی، درخت دسته و …) */
-export const ProductListing = ({ background = "none", ...props }: ProductListingProps) => {
+export const ProductListing = ({ background = "none", font, ...props }: ProductListingProps) => {
   const { themeId } = useStore();
   const Variant = themeListings[themeId] ?? MarketListing;
   const surf = toneSurface(background);
+  /** رنگ سفارشی (هگز) کلاس ندارد؛ با استایل درون‌خطی روی همان قاب می‌آید */
+  const custom = customBg(background);
+  /** فونت انتخابی؛ «معمولی» استایلی نمی‌دهد تا پیش‌فرض دست‌نخورده بماند */
+  const fontCss = fontStyle(font);
   // چیدمان هر تم جداست و رنگ متنش را خودش تعیین می‌کند؛ پس تن به‌صورت قاب دور صفحه می‌آید
   // و محتوا روی سطح صفحهٔ خودش (bg-page) می‌ماند تا روی هر تمی خوانا باشد.
-  if (!surf) return <Variant {...props} />;
+  // بدون قاب و بدون فونت، همان DOM قبلی برمی‌گردد (بدون هیچ wrapper اضافه).
+  const framed = Boolean(surf || custom);
+  if (!framed && !fontCss) return <Variant {...props} />;
   return (
-    <div className={cn("rounded-3xl p-3 md:p-5", surf.bg)}>
-      <div className="rounded-2xl bg-page p-3 md:p-4">
+    <div
+      className={cn(framed && "rounded-3xl p-3 md:p-5", surf?.bg)}
+      style={{ ...custom, ...fontCss }}
+    >
+      <div className={cn(framed && "rounded-2xl bg-page p-3 md:p-4")}>
         <Variant {...props} />
       </div>
     </div>

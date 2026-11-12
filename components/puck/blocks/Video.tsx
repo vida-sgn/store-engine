@@ -1,12 +1,15 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { customBg, textOr, toneBgClass } from "./shared";
 
 export type VideoAspect = "16:9" | "4:3" | "1:1" | "9:16";
 export type VideoAlign = "start" | "center" | "end";
 export type VideoWidth = 25 | 50 | 75 | 100;
 
 export interface VideoProps {
+  /** شناسهٔ ویدیوی یوتیوب؛ پیش‌فرض همان ویدیوی نمونهٔ امروز است */
+  videoId?: string;
   /** نسبت ابعاد کادر ویدیو */
   aspect?: VideoAspect;
   autoplay?: boolean;
@@ -17,6 +20,8 @@ export interface VideoProps {
   /** عرض کادر ویدیو به درصد؛ بدون آن «چینش» عملاً بی‌اثر بود */
   width?: VideoWidth;
   align?: VideoAlign;
+  /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
+  background?: string;
 }
 
 const alignClass: Record<VideoAlign, string> = {
@@ -46,6 +51,7 @@ const widthClass: Record<VideoWidth, string> = {
  * بی‌صدا، تکرار، کنترل‌ها) تنظیم می‌شود.
  */
 export const Video = ({
+  videoId,
   aspect = "16:9",
   autoplay = false,
   muted = false,
@@ -53,9 +59,9 @@ export const Video = ({
   showControls = true,
   width = 100,
   align = "center",
+  background = "none",
 }: VideoProps) => {
-  // TODO(backend): شناسه/آدرس واقعی ویدیو بعداً از پنل مدیریت و API خوانده می‌شود
-  const VIDEO_ID = "aqz-KE-bpKQ";
+  const VIDEO_ID = textOr(videoId, "aqz-KE-bpKQ");
 
   const params = new URLSearchParams({
     autoplay: autoplay ? "1" : "0",
@@ -69,7 +75,11 @@ export const Video = ({
   const src = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?${params.toString()}`;
 
   return (
-    <section dir="rtl" className={cn("my-4 flex", alignClass[align])}>
+    <section
+      dir="rtl"
+      className={cn("my-4 flex", alignClass[align], toneBgClass(background))}
+      style={customBg(background)}
+    >
       <div className={cn("overflow-hidden rounded-lg bg-zinc-950", widthClass[width], aspectClass[aspect])}>
         {/*
           `key={src}` عمدی است: پخش خودکار/بی‌صدا/تکرار/کنترل‌ها فقط در آدرس پلیر

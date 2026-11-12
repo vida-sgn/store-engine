@@ -1,6 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { tones, type Tone } from "./shared";
+import { customBg, fontClassFor, isTone, textOr, tones, type Tone } from "./shared";
 
 export type FeatureItem = {
   emoji: string;
@@ -9,8 +9,13 @@ export type FeatureItem = {
 };
 
 export interface FeaturesProps {
-  tone?: Tone;
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** رنگ زمینه: پریست پالت یا کد هگز سفارشی */
+  tone?: Tone | string;
   columns?: 2 | 3 | 4;
+  /** فونت متن بخش */
+  font?: "sans" | "display";
   /**
    * آیتم‌های مزیت‌ها. وقتی خالی/نباشد، همان سه مزیت ثابت امروز رندر می‌شود
    * تا صفحه‌های منتشرشدهٔ قبلی دقیقاً مثل قبل بمانند.
@@ -34,16 +39,26 @@ const DEFAULT_ITEMS: FeatureItem[] = [
   { emoji: "↩️", title: "بازگشت آسان", text: "تا ۷ روز فرصت دارید سفارش را بدون دلیل پس بدهید" },
 ];
 
-export const Features = ({ tone = "zinc", columns = 3, items }: FeaturesProps) => {
+export const Features = ({
+  heading,
+  tone = "zinc",
+  columns = 3,
+  font = "sans",
+  items,
+}: FeaturesProps) => {
   const list = items?.length ? items : DEFAULT_ITEMS;
 
   if (!list.length) return <></>;
 
   return (
-    <section className={cn("my-6 rounded-3xl px-4 py-8 md:px-8", tones[tone ?? "zinc"])} dir="rtl">
-      {HEADING ? (
+    <section
+      className={cn("my-6 rounded-3xl px-4 py-8 md:px-8", isTone(tone) ? tones[tone] : "", fontClassFor(font))}
+      style={customBg(tone)}
+      dir="rtl"
+    >
+      {textOr(heading, HEADING) ? (
         <h2 className="mb-8 text-center text-2xl font-bold">
-          {HEADING}
+          {textOr(heading, HEADING)}
         </h2>
       ) : null}
       <div className={cn("grid gap-6", colsMap[columns ?? 3] ?? colsMap[3])}>

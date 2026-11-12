@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useProductPageOrSample } from "./sample";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { SectionHeader, customBg, customRadius, isTone, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "../shared";
+import { SectionHeader, customBg, customRadius, fontClassFor, isHexColor, isTone, pxClassFor, textOr, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "../shared";
 import { NeedsContext, type PuckEditProps } from "./shared";
 
 export interface RelatedProductsProps {
@@ -16,12 +16,16 @@ export interface RelatedProductsProps {
   columns?: 2 | 3 | 4;
   /** استایل کارت محصول داخل این بلاک */
   cardVariant?: ProductCardVariant;
-  radius?: "md" | "lg" | "custom";
-  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
+  /** گردی سفارشی گوشه‌ها (px)؛ سازگاری با صفحه‌های Round J */
   radiusCustom?: number;
-  bgTone?: "surface" | "white" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** رنگ زمینه: سطحی، سفید، پریست پالت یا کد هگز سفارشی */
+  bgTone?: "surface" | "white" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
   showHeading?: boolean;
   showAllLink?: boolean;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
@@ -69,6 +73,7 @@ export const RelatedProducts = ({
   radiusCustom,
   bgTone = "surface",
   bgCustom,
+  heading,
   showHeading = true,
   showAllLink = true,
   font = "display",
@@ -83,22 +88,23 @@ export const RelatedProducts = ({
   if (!products.length) return <></>;
   const category = page.product.categories[0];
 
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
-  const bgClass = bgMap[bgTone] ?? bgMap.surface;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
+  const custom = isHexColor(bgTone);
+  const bgClass = custom ? "" : (bgMap[bgTone as "surface" | "white" | Tone] ?? bgMap.surface);
   // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
   const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
   return (
     <section
       dir="rtl"
-      className={cn("my-4 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}
+      className={cn("my-4 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass, fontClassFor(font))}
       style={{ ...customBg(bgTone, bgCustom), ...customRadius(radius, radiusCustom) }}
     >
       {showHeading ? (
         <SectionHeader
-          title={HEADING}
+          title={textOr(heading, HEADING)}
           href={showAllLink && category ? `${basePath}/category/${category}` : undefined}
-          accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+          accent={surf?.accent ?? (bgTone === "white" || custom ? "text-brand-on-light" : undefined)}
           font={font}
           weight={weight}
         />

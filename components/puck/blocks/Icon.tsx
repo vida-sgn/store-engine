@@ -13,7 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { tones, type Tone } from "./shared";
+import { customBg, customInk, isHexColor, isTone, textOr, toneBgClass, tones, type Tone } from "./shared";
 
 export type IconName =
   | "star"
@@ -41,10 +41,14 @@ export interface IconProps {
   /** فقط وقتی view پشته‌شده یا قاب‌دار است معنی دارد */
   shape?: IconShape;
   align?: IconAlign;
-  /** رنگ، فقط از پالت مشترک tones */
-  tone?: Tone;
+  /** رنگ: پریست پالت یا کد هگز سفارشی */
+  tone?: Tone | string;
   size?: IconSize;
   rotate?: IconRotate;
+  /** آدرس مقصد آیکون؛ خالی یعنی بدون لینک */
+  link?: string;
+  /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
+  background?: string;
 }
 
 const alignClass: Record<IconAlign, string> = {
@@ -82,12 +86,14 @@ const rotateClass: Record<IconRotate, string> = {
   180: "rotate-180",
 };
 
-/** از پالت مشترک فقط کلاس رنگ متن را برمی‌داریم */
-const toneText = (tone: Tone) =>
-  tones[tone]
-    .split(" ")
-    .filter((c) => c.startsWith("text-"))
-    .join(" ");
+/** از پالت مشترک فقط کلاس رنگ متن را برمی‌داریم؛ هگز سفارشی استایل درون‌خطی می‌گیرد */
+const toneText = (tone: unknown) =>
+  isTone(tone)
+    ? tones[tone]
+        .split(" ")
+        .filter((c) => c.startsWith("text-"))
+        .join(" ")
+    : "";
 
 /**
  * پس‌زمینهٔ «کادر توپر» همان رنگ متنِ tone است (text-rose-950 → bg-rose-950).
@@ -116,9 +122,10 @@ const ICONS = {
 } as const;
 
 /** استایل کادر بسته به حالت نمایش؛ shape و padding فقط در حالت‌های کادردار اعمال می‌شوند */
-const boxStyle = (view: IconView, shape: IconShape, tone: Tone, size: IconSize) => {
+const boxStyle = (view: IconView, shape: IconShape, tone: unknown, size: IconSize) => {
   if (view === "stacked") {
-    return cn("text-white", toneSolidBg[tone], shapeClass[shape], boxClass[size]);
+    // رنگ سفارشی (هگز) کلاس bg ندارد؛ پس‌زمینه‌اش با استایل درون‌خطی می‌آید
+    return cn("text-white", isTone(tone) ? toneSolidBg[tone] : "", shapeClass[shape], boxClass[size]);
   }
   if (view === "framed") {
     return cn("border-2 border-current", toneText(tone), shapeClass[shape], boxClass[size]);
@@ -128,7 +135,7 @@ const boxStyle = (view: IconView, shape: IconShape, tone: Tone, size: IconSize) 
 
 /**
  * آیکون مستقل؛ معادل «Icon» المنتور.
- * آیکون و لینکش داده‌اند و در بیلدر فقط ظاهرش (حالت نمایش، شکل، چینش، رنگ، اندازه، چرخش) تنظیم می‌شود.
+ * آیکون، لینک، رنگ و پس‌زمینه‌اش از پنل می‌آید و ظاهرش (حالت نمایش، شکل، چینش، اندازه، چرخش) تنظیم می‌شود.
  */
 export const Icon = ({
   icon = "star",
@@ -138,20 +145,30 @@ export const Icon = ({
   tone = "zinc",
   size = "md",
   rotate = 0,
+  link,
+  background = "none",
 }: IconProps) => {
-  // TODO(backend): آدرس مقصد آیکون بعداً از پنل مدیریت و API خوانده می‌شود
-  const LINK = "#";
+  const LINK = textOr(link, "#");
 
   const Glyph = ICONS[icon];
 
   return (
-    <section dir="rtl" className={cn("my-4 flex", alignClass[align])}>
+    <section
+      dir="rtl"
+      className={cn("my-4 flex", alignClass[align], toneBgClass(background))}
+      style={customBg(background)}
+    >
       <a
         href={LINK}
         className={cn(
           "inline-flex items-center justify-center transition hover:opacity-90",
           boxStyle(view, shape, tone, size)
         )}
+        style={
+          view === "stacked" && isHexColor(tone)
+            ? { backgroundColor: tone, color: "#ffffff" }
+            : customInk(tone)
+        }
       >
         <Glyph className={cn("shrink-0", iconSizeClass[size], rotateClass[rotate])} aria-hidden />
       </a>

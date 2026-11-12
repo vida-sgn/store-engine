@@ -2,7 +2,17 @@
 
 import { DropZone } from "@measured/puck";
 import { cn } from "@/lib/utils";
-import { customBg, customGap, customPadding, customRadius, toneSurface, type Tone } from "./shared";
+import {
+  customBg,
+  customGap,
+  customPadding,
+  customRadius,
+  fontClassFor,
+  pxClassFor,
+  toneSurface,
+  type SectionFont,
+  type Tone,
+} from "./shared";
 
 export type ContainerDirection = "column" | "row";
 export type ContainerGap = "sm" | "md" | "lg" | "custom";
@@ -18,8 +28,8 @@ export type ContainerFrame = "none" | "bordered" | "elevated";
 export interface ContainerProps {
   /** چیدمان بچه‌ها: ستونی یا سطری */
   direction?: ContainerDirection;
-  /** فاصله بین بچه‌ها */
-  gap?: ContainerGap;
+  /** فاصله بین بچه‌ها؛ عدد = فاصلهٔ سفارشی به پیکسل */
+  gap?: ContainerGap | number;
   /** فاصلهٔ سفارشی بین بچه‌ها (px)؛ فقط وقتی `gap` روی `custom` است */
   gapCustom?: number;
   /** boxed = عرض محدود ۱۱۴۰ پیکسل و وسط‌چین، full = تمام‌عرض */
@@ -28,21 +38,23 @@ export interface ContainerProps {
   minHeight?: number;
   justify?: ContainerJustify;
   alignItems?: ContainerAlignItems;
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: ContainerBackground;
+  /** پس‌زمینه: پریست پالت، هگز سفارشی، یا `custom` که رنگش در `bgCustom` است */
+  background?: ContainerBackground | string;
   /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
   bgCustom?: string;
-  radius?: ContainerRadius;
+  radius?: ContainerRadius | number;
   /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
   radiusCustom?: number;
-  /** فاصله داخلی کادر؛ بدون آن بچه‌ها به لبه می‌چسبند */
-  padding?: ContainerPadding;
+  /** فاصله داخلی کادر؛ بدون آن بچه‌ها به لبه می‌چسبند. عدد = پیکسل */
+  padding?: ContainerPadding | number;
   /** فاصلهٔ داخلی سفارشی (px)؛ فقط وقتی `padding` روی `custom` است */
   paddingCustom?: number;
   /** کادر و سایه؛ بدون آن کانتینر از صفحه جدا دیده نمی‌شود */
   frame?: ContainerFrame;
   /** تگ معنایی HTML */
   tag?: ContainerTag;
+  /** فونت محتوای کانتینر (به بچه‌ها ارث می‌رسد) */
+  font?: SectionFont;
 }
 
 const directionClass: Record<ContainerDirection, string> = {
@@ -99,9 +111,9 @@ const frameClass: Record<ContainerFrame, string> = {
 };
 
 /** از پالت مشترک هم پس‌زمینه و هم رنگ متن را برمی‌داریم؛ بچه‌ها رنگ خوانا را به ارث می‌برند */
-const surfaceClasses = (background: ContainerBackground) => {
+const surfaceClasses = (background: ContainerProps["background"]) => {
   // در حالت سفارشی رنگ inline می‌نشیند، پس پالت و رنگ متنش کنار می‌رود
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
   return surf ? [surf.bg, surf.base] : undefined;
 };
 
@@ -130,6 +142,7 @@ export const Container = ({
   paddingCustom,
   frame = "none",
   tag = "div",
+  font,
 }: ContainerProps) => {
   const Tag = tag;
   /**
@@ -146,9 +159,10 @@ export const Container = ({
         "my-4 w-full",
         widthClass[contentWidth],
         surfaceClasses(background),
-        radiusClass[radius],
-        paddingClass[padding],
-        frameClass[frame]
+        pxClassFor(radiusClass, radius),
+        pxClassFor(paddingClass, padding),
+        frameClass[frame],
+        fontClassFor(font)
       )}
       style={{
         minHeight,
@@ -163,7 +177,7 @@ export const Container = ({
         className={cn(
           "flex w-full",
           directionClass[direction],
-          gapClass[gap],
+          pxClassFor(gapClass, gap),
           justifyClass[justify],
           alignItemsClass[alignItems],
           direction === "row" && "flex-wrap",

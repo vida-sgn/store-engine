@@ -14,7 +14,7 @@ import { ProductActions } from "./ProductActions";
 import { buildGallery, ProductGallery } from "./ProductGallery";
 import { useProductPageOrSample } from "./sample";
 import { NeedsContext, type PuckEditProps } from "./shared";
-import { toneBgClass, type Tone } from "../shared";
+import { customBg, fontStyle, textOr, toneBgClass, type SectionFont, type Tone } from "../shared";
 import { themeProductMains } from "@/components/themes/product-mains";
 
 export interface ProductMainProps {
@@ -24,8 +24,14 @@ export interface ProductMainProps {
   showPriceChart?: boolean;
   showConsult?: boolean;
   showPriceRequest?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** متن ضمانت زیر باکس خرید */
+  guaranteeText?: string;
+  /** متن زمان ارسال */
+  deliveryText?: string;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
 }
 
 const MAX_HIGHLIGHTS = 6;
@@ -68,11 +74,15 @@ const MarketProductMain = ({
   showPriceChart = true,
   showConsult = true,
   showPriceRequest = true,
+  guaranteeText,
+  deliveryText,
 }: ProductMainProps) => {
-  // TODO(backend): مقادیر واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
   const INSTALLMENTS = 4;
-  const GUARANTEE_TEXT = "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی";
-  const DELIVERY_TEXT = "ارسال سریع؛ سفارش امروز، تحویل فردا";
+  const GUARANTEE_TEXT = textOr(
+    guaranteeText,
+    "۷ روز ضمانت بازگشت کالا در صورت انصراف یا ایراد فنی"
+  );
+  const DELIVERY_TEXT = textOr(deliveryText, "ارسال سریع؛ سفارش امروز، تحویل فردا");
 
   const page = useProductPage();
   const { basePath, shopTitle, snappPay, catalog } = useStore();
@@ -249,7 +259,7 @@ const MarketProductMain = ({
 };
 
 /** بخش اصلی صفحه محصول؛ هر تم چیدمان خودش را دارد */
-export const ProductMain = ({ background = "none", puck, ...props }: ProductMainProps & PuckEditProps) => {
+export const ProductMain = ({ background = "none", font, puck, ...props }: ProductMainProps & PuckEditProps) => {
   const { themeId } = useStore();
   const Variant = themeProductMains[themeId] ?? MarketProductMain;
   /**
@@ -258,10 +268,13 @@ export const ProductMain = ({ background = "none", puck, ...props }: ProductMain
    * بلاک در همان‌جا قابل دیدن باشند. چیدمان هر تم هم از همین کانتکست می‌خواند.
    */
   const page = useProductPageOrSample(Boolean(puck?.isEditing));
-  // چیدمان هر تم جداست، پس پس‌زمینه روی یک پوستهٔ مشترک اعمال می‌شود
+  // چیدمان هر تم جداست، پس پس‌زمینه و فونت روی یک پوستهٔ مشترک اعمال می‌شوند
   return (
     <PageDataProvider value={page}>
-      <div className={toneBgClass(background) || undefined}>
+      <div
+        className={toneBgClass(background) || undefined}
+        style={{ ...customBg(background), ...fontStyle(font) }}
+      >
         <Variant {...props} />
       </div>
     </PageDataProvider>

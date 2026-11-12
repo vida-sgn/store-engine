@@ -8,14 +8,22 @@ import { useStore } from "@/components/storefront/store-context";
 import type { ContentBlock } from "@/lib/product-details";
 import { cn } from "@/lib/utils";
 import { NeedsContext, type PuckEditProps } from "./shared";
-import { toneBgClass, type Tone } from "../shared";
+import { customBg, fontStyle, textOr, toneBgClass, type SectionFont, type Tone } from "../shared";
 
 export interface ProductDetailsTabsProps {
   showReviews?: boolean;
   /** توضیحات بلند ابتدا تا این ارتفاع نشان داده می‌شوند و دکمه «بیشتر» دارند */
   collapseDescription?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** عنوان تب معرفی محصول */
+  descriptionTitle?: string;
+  /** عنوان تب مشخصات فنی */
+  specsTitle?: string;
+  /** عنوان تب دیدگاه‌ها */
+  reviewsTitle?: string;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
 }
 
 const sections = ["description", "specs", "reviews"] as const;
@@ -63,13 +71,16 @@ function Content({ blocks }: { blocks: ContentBlock[] }) {
 export const ProductDetailsTabs = ({
   showReviews = true,
   collapseDescription = true,
+  descriptionTitle,
+  specsTitle,
+  reviewsTitle,
   background = "none",
+  font,
   puck,
 }: ProductDetailsTabsProps & PuckEditProps) => {
-  // TODO(backend): عنوان‌های واقعی این بخش‌ها بعداً از پنل مدیریت و API خوانده می‌شوند
-  const DESCRIPTION_TITLE = "معرفی محصول";
-  const SPECS_TITLE = "مشخصات فنی";
-  const REVIEWS_TITLE = "دیدگاه‌ها";
+  const DESCRIPTION_TITLE = textOr(descriptionTitle, "معرفی محصول");
+  const SPECS_TITLE = textOr(specsTitle, "مشخصات فنی");
+  const REVIEWS_TITLE = textOr(reviewsTitle, "دیدگاه‌ها");
 
   const page = useProductPageOrSample(Boolean(puck?.isEditing));
   const { basePath } = useStore();
@@ -110,7 +121,11 @@ export const ProductDetailsTabs = ({
   if (!visibleTabs.length) return <></>;
 
   return (
-    <section dir="rtl" className={cn("my-4 rounded-3xl bg-white", toneBgClass(background))}>
+    <section
+      dir="rtl"
+      className={cn("my-4 rounded-3xl bg-white", toneBgClass(background))}
+      style={{ ...customBg(background), ...fontStyle(font) }}
+    >
       <nav className="sticky top-[118px] z-20 flex gap-1 overflow-x-auto rounded-t-3xl border-b border-zinc-100 bg-white/95 px-4 backdrop-blur md:top-[73px]">
         {visibleTabs.map((tab) => (
           <a

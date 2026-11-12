@@ -9,25 +9,30 @@ import { useStore } from "@/components/storefront/store-context";
 import { themeCartPages } from "@/components/themes/cart-pages";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { toneSurface, type Tone } from "./shared";
+import { customBg, fontStyle, textOr, toneSurface, type SectionFont, type Tone } from "./shared";
 
 export interface CartPageProps {
+  /** عنوان صفحه؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** متن حالت سبد خالی */
+  emptyText?: string;
   showHeading?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
 }
 
 /** صفحه سبد مارکت: فهرست اقلام کنار خلاصه سفارش و باکس اسنپ‌پی */
-function MarketCartPage({ showHeading = true }: CartPageProps) {
-  // TODO(backend): عنوان صفحه و متن سبد خالی بعداً از پنل مدیریت و API خوانده می‌شوند
-  const HEADING = "سبد خرید";
-  const EMPTY_TEXT = "سبد خرید شما خالی است";
+function MarketCartPage({ showHeading = true, heading, emptyText }: CartPageProps) {
+  const HEADING = textOr(heading, "سبد خرید");
+  const EMPTY_TEXT = textOr(emptyText, "سبد خرید شما خالی است");
 
   const { basePath, shopTitle, snappPay } = useStore();
   const { items, count, total, saved, gross } = useCartSummary();
 
   // عنوان در سبد خالی هم دیده می‌شود؛ عدد کنارش فقط وقتی کالایی در سبد هست
-  const heading = showHeading ? (
+  const headingBlock = showHeading ? (
     <div className="flex items-center gap-3">
       <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand/10 text-brand-text">
         <ShoppingCart className="size-5" />
@@ -44,7 +49,7 @@ function MarketCartPage({ showHeading = true }: CartPageProps) {
   if (!items.length) {
     return (
       <section dir="rtl" className="my-4 flex flex-col gap-4">
-        {heading}
+        {headingBlock}
         <EmptyCart text={EMPTY_TEXT} href={basePath} />
       </section>
     );
@@ -52,7 +57,7 @@ function MarketCartPage({ showHeading = true }: CartPageProps) {
 
   return (
     <section dir="rtl" className="my-4 flex flex-col gap-4">
-      {heading}
+      {headingBlock}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="flex-1 rounded-3xl bg-white px-5 py-2 ring-1 ring-zinc-200">
           {items.map(({ product, qty, line, saved: itemSaved }) => (
@@ -126,16 +131,25 @@ export function EmptyCart({ text, href }: { text: string; href: string }) {
 }
 
 /** صفحه سبد خرید؛ هر تم چیدمان خودش را دارد (انتخاب زمان ارسال، نمونه هدیه، بسته‌بندی هدیه و …) */
-export const CartPage = ({ background = "none", ...props }: CartPageProps) => {
+export const CartPage = ({ background = "none", font, ...props }: CartPageProps) => {
   const { themeId } = useStore();
   const Variant = themeCartPages[themeId] ?? MarketCartPage;
   const surf = toneSurface(background);
+  /** رنگ سفارشی (هگز) کلاس ندارد؛ با استایل درون‌خطی روی همان قاب می‌آید */
+  const custom = customBg(background);
+  /** فونت انتخابی؛ «معمولی» استایلی نمی‌دهد تا پیش‌فرض دست‌نخورده بماند */
+  const fontCss = fontStyle(font);
   // چیدمان هر تم جداست و رنگ متنش را خودش تعیین می‌کند؛ پس تن به‌صورت قاب دور صفحه می‌آید
   // و محتوا روی سطح صفحهٔ خودش (bg-page) می‌ماند تا روی هر تمی خوانا باشد.
-  if (!surf) return <Variant {...props} />;
+  // بدون قاب و بدون فونت، همان DOM قبلی برمی‌گردد (بدون هیچ wrapper اضافه).
+  const framed = Boolean(surf || custom);
+  if (!framed && !fontCss) return <Variant {...props} />;
   return (
-    <div className={cn("rounded-3xl p-3 md:p-5", surf.bg)}>
-      <div className="rounded-2xl bg-page p-3 md:p-4">
+    <div
+      className={cn(framed && "rounded-3xl p-3 md:p-5", surf?.bg)}
+      style={{ ...custom, ...fontCss }}
+    >
+      <div className={cn(framed && "rounded-2xl bg-page p-3 md:p-4")}>
         <Variant {...props} />
       </div>
     </div>

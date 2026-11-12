@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { customBg, customRadius, resolveHref, toneBgClass, tones, type Tone } from "./shared";
+import { customBg, customRadius, fontStyle, pxClassFor, resolveHref, toneBgClass, tones, type SectionFont, type Tone } from "./shared";
 
 export interface HeroSlide {
   /** banner: تصویر تمام‌قد طراحی‌شده؛ product: متن + عکس محصول روی زمینه رنگی */
@@ -28,16 +28,19 @@ export interface SideCard {
 }
 
 export interface HeroSliderProps {
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
   interval?: number;
   size?: "small" | "medium" | "large";
-  radius?: "md" | "lg" | "custom";
-  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
+  /** گردی سفارشی گوشه‌ها (px)؛ سازگاری با صفحه‌های Round J */
   radiusCustom?: number;
   showSideCards?: boolean;
   showDots?: boolean;
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
 }
 
@@ -209,6 +212,7 @@ export const HeroSlider = ({
   showDots = true,
   background = "none",
   bgCustom,
+  font,
 }: HeroSliderProps) => {
   const { basePath } = useStore();
   const [slides, setSlides] = useState<HeroSlide[]>(SAMPLE_SLIDES);
@@ -259,7 +263,7 @@ export const HeroSlider = ({
   const go = (step: number) => setIndex((current + step + count) % count);
 
   const heightClass = heightMap[size] ?? heightMap.medium;
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
   const radiusStyle = customRadius(radius, radiusCustom);
   /**
    * ستون کناری فقط وقتی در شبکه هست که واقعاً کارتی رندر شود؛ وگرنه ستون ۳۰۰px
@@ -276,9 +280,9 @@ export const HeroSlider = ({
         "my-4 grid gap-3",
         hasSideCards ? "lg:grid-cols-[minmax(0,1fr)_300px]" : "grid-cols-1",
         framed && "rounded-3xl p-4",
-        background === "custom" ? "" : toneBgClass(background)
+        toneBgClass(background)
       )}
-      style={customBg(background, bgCustom)}
+      style={{ ...customBg(background, bgCustom), ...fontStyle(font) }}
     >
       <div
         className={cn(

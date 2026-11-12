@@ -13,7 +13,7 @@ import { formatNumber, type Product } from "@/lib/catalog";
 import { COMPARE_LIMIT, useProductList } from "@/lib/list-store";
 import { cn } from "@/lib/utils";
 import type { PuckEditProps } from "./product/shared";
-import { toneBgClass, type Tone } from "./shared";
+import { customBg, fontStyle, textOr, toneBgClass, type SectionFont, type Tone } from "./shared";
 
 /**
  * مشخصات نمونهٔ ادیتور: اگر کالا مشخصات فنی واقعی دارد همان‌ها، وگرنه چند ردیف از
@@ -31,9 +31,13 @@ const sampleSpecsFor = (product: Product, categoryTitle: string): [string, strin
 };
 
 export interface CompareTableProps {
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
   showHeading?: boolean;
-  /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
-  background?: "none" | Tone;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
 }
 
 /**
@@ -44,9 +48,14 @@ export interface CompareTableProps {
  * به‌عنوان نمونه نشان داده می‌شوند. در فروشگاه (`!puck?.isEditing`) رفتار قبلی
  * دست‌نخورده است.
  */
-export const CompareTable = ({ showHeading = true, background = "none", puck }: CompareTableProps & PuckEditProps) => {
-  // TODO(backend): عنوان واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود
-  const HEADING = "مقایسه کالاها";
+export const CompareTable = ({
+  showHeading = true,
+  heading,
+  background = "none",
+  puck,
+  font,
+}: CompareTableProps & PuckEditProps) => {
+  const HEADING = textOr(heading, "مقایسه کالاها");
 
   const page = useComparePage();
   const router = useRouter();
@@ -85,7 +94,11 @@ export const CompareTable = ({ showHeading = true, background = "none", puck }: 
     .filter((row) => !onlyDiff || new Set(row.values).size > 1);
 
   return (
-    <section dir="rtl" className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}>
+    <section
+      dir="rtl"
+      className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}
+      style={{ ...customBg(background), ...fontStyle(font) }}
+    >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         {showHeading ? (
           <h1 className="flex items-center gap-2 text-lg font-black text-zinc-900">

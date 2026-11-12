@@ -102,10 +102,57 @@ const STYLE_FIELDS = new Set([
   "outline",
   "grayscale",
   "style",
+  "objectFit",
+  "interval",
+  "iconSize",
+  "showControls",
+  "autoplay",
+  "muted",
+  "loop",
 ]);
 
 /** فیلدهای منبع/محتوای محصول؛ فقط وقتی بلاک یکی از این‌ها را دارد تب سوم ساخته می‌شود */
-const SOURCE_FIELDS = new Set(["productGroup", "source", "bannerGroup", "cardVariant", "items"]);
+/**
+ * کلیدهای محتوا/متن. هر بلاکی که یکی از این‌ها را دارد تب «محتوا و منبع» می‌گیرد؛
+ * بلاک‌های ساختاری (فاصله‌گذار، آیکون، نقشه) عمداً هیچ‌کدام را ندارند.
+ */
+const SOURCE_FIELDS = new Set([
+  "productGroup",
+  "source",
+  "bannerGroup",
+  "cardVariant",
+  "items",
+  "panels",
+  "tiles",
+  "limit",
+  "heading",
+  "title",
+  "subtitle",
+  "text",
+  "body",
+  "points",
+  "caption",
+  "alt",
+  "link",
+  "buttonText",
+  "buttonLink",
+  "ctaText",
+  "emptyText",
+  "imageUrl",
+  "location",
+  "videoId",
+  "centerText",
+  "eyebrow",
+  "badge",
+  "searchPlaceholder",
+  "secondaryText",
+  "secondaryLink",
+  "guaranteeText",
+  "deliveryText",
+  "descriptionTitle",
+  "specsTitle",
+  "reviewsTitle",
+]);
 
 const tabOfField = (name: string): FieldTab =>
   STYLE_FIELDS.has(name) ? "style" : SOURCE_FIELDS.has(name) ? "source" : "layout";
@@ -121,6 +168,13 @@ const TAB_META: { id: FieldTab; label: string }[] = [
  * تک‌خطی می‌کند (لیبل راست، سلکت چپ) و ردیف‌های رادیویی را دست‌نخورده می‌گذارد.
  */
 const controlKind = (row: HTMLElement): string => {
+  /**
+   * کنترل‌های یکپارچهٔ Round L هم `<select>` دارند و هم سواچ/ورودی عدد؛ پس باید
+   * پیش از `select` شناسایی شوند، وگرنه ردیف تک‌خطی می‌شد و سواچ رنگ زیر سلکت
+   * بیرون از کادر ردیف می‌افتاد.
+   */
+  if (row.querySelector("[data-color-mode]")) return "color";
+  if (row.querySelector("[data-px-mode]")) return "px";
   if (row.querySelector("select")) return "select";
   if (row.querySelector('input[type="number"]')) return "number";
   if (row.querySelector('input[type="radio"]')) return "radio";

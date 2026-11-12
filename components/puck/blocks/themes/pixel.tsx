@@ -8,23 +8,36 @@ import { ProductCard } from "@/components/storefront/product-card";
 import { useStore } from "@/components/storefront/store-context";
 import { discountPercent, formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { customBg, customGap, customRadius, radiusClass, resolveHref, toneSurface, type RadiusToken, type Tone } from "../shared";
+import { customBg, customGap, customRadius, fontStyle, pxClassFor, radiusClassFor, resolveHref, textOr, toneSurface, type RadiusToken, type SectionFont, type Tone } from "../shared";
+
+export type BentoTile = {
+  image: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  ctaText: string;
+  link: string;
+};
 
 export type BentoHeroProps = {
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
   /** جای کاشی بزرگ معرفی محصول */
   mainSide?: "start" | "end";
   /** فاصلهٔ بین کاشی‌ها */
-  gap?: "sm" | "md" | "lg" | "custom";
-  /** فاصلهٔ سفارشی بین کاشی‌ها (px)؛ فقط وقتی `gap` روی `custom` است */
+  gap?: "sm" | "md" | "lg" | "custom" | number;
+  /** فاصلهٔ سفارشی بین کاشی‌ها (px)؛ سازگاری با صفحه‌های Round J */
   gapCustom?: number;
   /** گردی گوشه کاشی‌ها */
-  radius?: RadiusToken;
-  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radius?: RadiusToken | number;
+  /** گردی سفارشی گوشه‌ها (px)؛ سازگاری با صفحه‌های Round J */
   radiusCustom?: number;
+  /** کاشی‌ها؛ خالی یعنی همان پنج کاشی پیش‌فرض امروز */
+  tiles?: BentoTile[];
 };
 
 const bentoGap = {
@@ -37,37 +50,39 @@ const bentoGap = {
 /** بنر کاشی‌ای پیکسل: یک کاشی بزرگ معرفی محصول و چند کاشی کوچک دسته‌ها */
 export const BentoHero = ({
   background = "none",
-  bgCustom,
   mainSide = "start",
   gap = "md",
   gapCustom,
   radius = "lg",
   radiusCustom,
+  tiles,
+  font,
 }: BentoHeroProps) => {
-  // TODO(backend): کاشی‌های واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شوند
-  const TILES = [
-    {
-      image: "/demo/pixel/headphones2.jpg",
-      eyebrow: "تازه‌ترین‌ها",
-      title: "سکوت، به انتخاب خودت",
-      text: "هدفون بی‌سیم با حذف نویز فعال، حالت شفافیت صدا و شارژ Type-C؛ با گارانتی ۱۸ ماهه شرکتی.",
-      ctaText: "دیدن و خرید",
-      link: "product/2",
-    },
-    { image: "/demo/pixel/phone.jpg", eyebrow: "5G", title: "گوشی هوشمند", text: "", ctaText: "همه مدل‌ها", link: "category/phones" },
-    { image: "/demo/pixel/watch.jpg", eyebrow: "سلامت روزانه", title: "ساعت هوشمند", text: "", ctaText: "همه مدل‌ها", link: "category/wearables" },
-    { image: "/demo/pixel/controller.jpg", eyebrow: "گیمینگ", title: "دسته و لوازم بازی", text: "", ctaText: "همه مدل‌ها", link: "category/gaming" },
-    { image: "/demo/pixel/laptop.jpg", eyebrow: "کار و تحصیل", title: "لپ‌تاپ و تبلت", text: "", ctaText: "همه مدل‌ها", link: "category/laptops" },
-  ];
+  const TILES: BentoTile[] = tiles?.length
+    ? tiles
+    : [
+        {
+          image: "/demo/pixel/headphones2.jpg",
+          eyebrow: "تازه‌ترین‌ها",
+          title: "سکوت، به انتخاب خودت",
+          text: "هدفون بی‌سیم با حذف نویز فعال، حالت شفافیت صدا و شارژ Type-C؛ با گارانتی ۱۸ ماهه شرکتی.",
+          ctaText: "دیدن و خرید",
+          link: "product/2",
+        },
+        { image: "/demo/pixel/phone.jpg", eyebrow: "5G", title: "گوشی هوشمند", text: "", ctaText: "همه مدل‌ها", link: "category/phones" },
+        { image: "/demo/pixel/watch.jpg", eyebrow: "سلامت روزانه", title: "ساعت هوشمند", text: "", ctaText: "همه مدل‌ها", link: "category/wearables" },
+        { image: "/demo/pixel/controller.jpg", eyebrow: "گیمینگ", title: "دسته و لوازم بازی", text: "", ctaText: "همه مدل‌ها", link: "category/gaming" },
+        { image: "/demo/pixel/laptop.jpg", eyebrow: "کار و تحصیل", title: "لپ‌تاپ و تبلت", text: "", ctaText: "همه مدل‌ها", link: "category/laptops" },
+      ];
 
   const { basePath } = useStore();
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
   if (!TILES.length) return <></>;
   return (
     <section
       dir="rtl"
-      className={cn("my-6 grid md:grid-cols-4 md:grid-rows-2", bentoGap[gap], surf && [surf.bg, surf.base])}
-      style={{ ...customBg(background, bgCustom), ...customGap(gap, gapCustom) }}
+      className={cn("my-6 grid md:grid-cols-4 md:grid-rows-2", pxClassFor(bentoGap, gap), surf && [surf.bg, surf.base])}
+      style={{ ...customBg(background), ...customGap(gap, gapCustom), ...fontStyle(font) }}
     >
       {TILES.slice(0, 5).map((t, i) => (
         <Link
@@ -76,7 +91,7 @@ export const BentoHero = ({
           className={cn(
             // کاشی‌ها روی عکس با گرادیان تیره می‌نشینند؛ متنشان همیشه روشن است، مستقل از تن بلاک
             "group relative flex min-h-44 flex-col justify-end overflow-hidden bg-surface p-5 text-white ring-1 ring-ink/10",
-            radiusClass[radius],
+            radiusClassFor(radius),
             i === 0 && "min-h-[360px] md:col-span-2 md:row-span-2 md:min-h-[460px] md:p-8",
             i === 0 && mainSide === "end" && "md:col-start-3"
           )}
@@ -119,10 +134,14 @@ function useSecondsToMidnight() {
 }
 
 export interface DealsRailProps {
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
   limit?: number;
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** عنوان ریل؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
   /** تعداد کارت‌های هم‌زمان در ریل (کارت‌ها پهن‌تر/باریک‌تر می‌شوند) */
   columns?: 2 | 3 | 4;
@@ -139,17 +158,17 @@ const dealsCardWidth = {
 /** ریل پیشنهادهای امروز با شمارنده؛ کالاهای تخفیف‌دار کاتالوگ */
 export const DealsRail = ({
   limit = 8,
+  heading,
   background = "none",
-  bgCustom,
   columns = 4,
   showBadge = true,
+  font,
 }: DealsRailProps) => {
-  // TODO(backend): عنوان واقعی این ریل بعداً از پنل مدیریت و API خوانده می‌شود
-  const HEADING = "پیشنهادهای ویژه امروز";
+  const HEADING = textOr(heading, "پیشنهادهای ویژه امروز");
 
   const { basePath, catalog } = useStore();
   const left = useSecondsToMidnight();
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
   const deals = catalog.products.filter((p) => discountPercent(p) > 0 && p.stock > 0).slice(0, limit);
   if (!deals.length) return <></>;
   const parts = left === null ? ["--", "--", "--"] : [Math.floor(left / 3600), Math.floor(left / 60) % 60, left % 60].map((n) => formatNumber(n).padStart(2, "۰"));
@@ -162,7 +181,7 @@ export const DealsRail = ({
         // گرادیان روی رنگ پس‌زمینه می‌افتد؛ با پالت، جای گرادیان را رنگ می‌گیرد و متن هم با آن عوض می‌شود
         surf ? [surf.bg, surf.base] : "bg-gradient-to-l from-brand/25 via-surface to-surface text-ink ring-1 ring-ink/10"
       )}
-      style={customBg(background, bgCustom)}
+      style={{ ...customBg(background), ...fontStyle(font) }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
@@ -203,15 +222,29 @@ export const DealsRail = ({
 };
 
 export type FeatureBannerProps = {
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
+  /** تصویر محصول */
+  imageUrl?: string;
+  /** بالانویس کوچک */
+  eyebrow?: string;
+  /** تیتر بنر */
+  title?: string;
+  /** ویژگی‌ها؛ هر خط یک مورد */
+  points?: string;
+  /** متن دکمه */
+  ctaText?: string;
+  /** آدرس مقصد دکمه */
+  link?: string;
   /** جای عکس محصول */
   imageSide?: "start" | "end";
   /** گردی گوشه‌ها */
-  radius?: RadiusToken;
-  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radius?: RadiusToken | number;
+  /** گردی سفارشی گوشه‌ها (px)؛ سازگاری با صفحه‌های Round J */
   radiusCustom?: number;
   /** نمایش فهرست ویژگی‌ها */
   showPoints?: boolean;
@@ -220,33 +253,38 @@ export type FeatureBannerProps = {
 /** بنر معرفی یک محصول شاخص با فهرست ویژگی‌ها */
 export const FeatureBanner = ({
   background = "none",
-  bgCustom,
+  imageUrl,
+  eyebrow,
+  title,
+  points,
+  ctaText,
+  link,
   imageSide = "end",
   radius = "lg",
   radiusCustom,
   showPoints = true,
+  font,
 }: FeatureBannerProps) => {
-  // TODO(backend): محتوای واقعی این بنر بعداً از پنل مدیریت و API خوانده می‌شود
-  const IMAGE = "/demo/pixel/watch.jpg";
-  const EYEBROW = "معرفی این هفته";
-  const TITLE = "ساعت هوشمند ورزشی؛ مربی روی مچ شما";
-  const POINTS = "ضربان‌سنج همیشگی\nردیابی دقیق خواب\nمقاوم در برابر آب\nگارانتی ۱۸ ماهه";
-  const CTA_TEXT = "دیدن و خرید";
-  const LINK = "product/5";
+  const IMAGE = textOr(imageUrl, "/demo/pixel/watch.jpg");
+  const EYEBROW = textOr(eyebrow, "معرفی این هفته");
+  const TITLE = textOr(title, "ساعت هوشمند ورزشی؛ مربی روی مچ شما");
+  const POINTS = textOr(points, "ضربان‌سنج همیشگی\nردیابی دقیق خواب\nمقاوم در برابر آب\nگارانتی ۱۸ ماهه");
+  const CTA_TEXT = textOr(ctaText, "دیدن و خرید");
+  const LINK = textOr(link, "product/5");
 
   const { basePath } = useStore();
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
   const lines = POINTS.split("\n").map((l) => l.trim()).filter(Boolean);
   return (
     <section
       dir="rtl"
       className={cn(
         "my-8 grid overflow-hidden md:grid-cols-2",
-        radiusClass[radius],
+        radiusClassFor(radius),
         // کارت تیره با متن روشن است؛ با پالت، رنگ متن هم عوض می‌شود تا خوانا بماند
         surf ? [surf.bg, surf.base] : "bg-surface text-ink ring-1 ring-ink/10"
       )}
-      style={{ ...customBg(background, bgCustom), ...customRadius(radius, radiusCustom) }}
+      style={{ ...customBg(background), ...customRadius(radius, radiusCustom), ...fontStyle(font) }}
     >
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
         {EYEBROW ? <span className={cn("text-xs font-bold", surf ? surf.accent : "text-brand-ink-text")}>{EYEBROW}</span> : null}
@@ -274,18 +312,26 @@ export const FeatureBanner = ({
   );
 };
 
+export type ArticleCardItem = { image: string; tag: string; title: string; link: string };
+
 export type ArticleCardsProps = {
-  /** پس‌زمینه: پریست پالت، یا `custom` که رنگش در `bgCustom` است */
-  background?: "none" | Tone | "custom";
-  /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
+  /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
+  font?: SectionFont;
+  /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
+  background?: "none" | Tone | string;
+  /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
+  /** کارت‌های مقاله؛ خالی یعنی همان سه کارت پیش‌فرض امروز */
+  items?: ArticleCardItem[];
   /** تعداد ستون کارت‌ها در دسکتاپ */
   columns?: 2 | 3;
   /** نمایش برچسب دسته روی کارت */
   showTag?: boolean;
   /** گردی گوشه کارت‌ها */
-  radius?: RadiusToken;
-  /** گردی سفارشی گوشه‌ها (px)؛ فقط وقتی `radius` روی `custom` است */
+  radius?: RadiusToken | number;
+  /** گردی سفارشی گوشه‌ها (px)؛ سازگاری با صفحه‌های Round J */
   radiusCustom?: number;
 };
 
@@ -297,22 +343,25 @@ const articleColumns = {
 /** کارت‌های راهنمای خرید و مقاله؛ برای فروشگاه‌هایی که مشتری قبل از خرید تحقیق می‌کند */
 export const ArticleCards = ({
   background = "none",
-  bgCustom,
+  heading,
+  items,
   columns = 3,
   showTag = true,
   radius = "md",
   radiusCustom,
+  font,
 }: ArticleCardsProps) => {
-  // TODO(backend): عنوان و مقاله‌های واقعی بعداً از پنل مدیریت و API خوانده می‌شوند
-  const HEADING = "راهنمای خرید و انتخاب";
-  const ITEMS = [
-    { image: "/demo/pixel/earbuds.jpg", tag: "صدا", title: "هندزفری بخریم یا هدفون روگوشی؟", link: "category/audio" },
-    { image: "/demo/pixel/powerbank.jpg", tag: "شارژ", title: "چه ظرفیتی از پاوربانک برایتان کافی است؟", link: "category/power" },
-    { image: "/demo/pixel/phone-hand.jpg", tag: "موبایل", title: "پنج نکته مهم پیش از خرید گوشی پرچم‌دار", link: "category/phones" },
-  ];
+  const HEADING = textOr(heading, "راهنمای خرید و انتخاب");
+  const ITEMS: ArticleCardItem[] = items?.length
+    ? items
+    : [
+        { image: "/demo/pixel/earbuds.jpg", tag: "صدا", title: "هندزفری بخریم یا هدفون روگوشی؟", link: "category/audio" },
+        { image: "/demo/pixel/powerbank.jpg", tag: "شارژ", title: "چه ظرفیتی از پاوربانک برایتان کافی است؟", link: "category/power" },
+        { image: "/demo/pixel/phone-hand.jpg", tag: "موبایل", title: "پنج نکته مهم پیش از خرید گوشی پرچم‌دار", link: "category/phones" },
+      ];
 
   const { basePath } = useStore();
-  const surf = background === "custom" ? null : toneSurface(background);
+  const surf = toneSurface(background);
   if (!ITEMS.length) return <></>;
   return (
     <section
@@ -322,7 +371,7 @@ export const ArticleCards = ({
         // عنوان روی پس‌زمینهٔ بلاک می‌نشیند؛ با پالت، تیره می‌شود (کارت‌ها رنگ متن خودشان را دارند)
         surf ? [surf.bg, surf.base] : "text-ink"
       )}
-      style={customBg(background, bgCustom)}
+      style={{ ...customBg(background), ...fontStyle(font) }}
     >
       {HEADING ? <h2 className="font-display text-2xl font-bold">{HEADING}</h2> : null}
       <div className={cn("grid gap-3", articleColumns[columns])}>
@@ -334,7 +383,7 @@ export const ArticleCards = ({
               "group flex flex-col overflow-hidden ring-1",
               // کارت روی سطح خودش می‌نشیند؛ با تن، سطح کارت روشن می‌شود تا متن و برچسبش خوانا بماند
               surf ? "bg-white text-zinc-900 ring-black/10" : "bg-surface text-ink ring-ink/10",
-              radiusClass[radius]
+              radiusClassFor(radius)
             )}
             style={customRadius(radius, radiusCustom)}
           >

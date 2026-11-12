@@ -10,8 +10,12 @@ import {
   customBg,
   customGap,
   customRadius,
+  fontClassFor,
+  isHexColor,
   isTone,
+  pxClassFor,
   sourceHref,
+  textOr,
   toneSurface,
   type ProductCardVariant,
   type SectionFont,
@@ -28,17 +32,21 @@ export interface ProductGridProps {
   /** استایل کارت محصول داخل این بلاک */
   cardVariant?: ProductCardVariant;
   columns?: 2 | 3 | 4;
-  gap?: "tight" | "normal" | "wide" | "custom";
-  bgTone?: "transparent" | "white" | Tone | "custom";
-  /** رنگ هگز دلخواه؛ فقط وقتی bgTone روی "custom" است استفاده می‌شود */
+  gap?: "tight" | "normal" | "wide" | "custom" | number;
+  /** رنگ زمینه: شفاف، سفید، پریست پالت یا کد هگز سفارشی */
+  bgTone?: "transparent" | "white" | Tone | string;
+  /** رنگ هگز دلخواه (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
-  radius?: "md" | "lg" | "custom";
-  /** گردی گوشهٔ دلخواه به پیکسل؛ فقط در حالت "custom" */
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
+  /** گردی گوشهٔ دلخواه به پیکسل (سازگاری با صفحه‌های Round J) */
   radiusCustom?: number;
-  /** فاصلهٔ دلخواه بین کارت‌ها به پیکسل؛ فقط در حالت "custom" */
+  /** فاصلهٔ دلخواه بین کارت‌ها به پیکسل (سازگاری با صفحه‌های Round J) */
   gapCustom?: number;
   showHeading?: boolean;
   showAllLink?: boolean;
+  /** عنوان بخش؛ خالی یعنی همان عنوان پیش‌فرض گروه */
+  heading?: string;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
@@ -110,6 +118,7 @@ export const ProductGrid = ({
   gapCustom,
   showHeading = true,
   showAllLink = true,
+  heading,
   font = "display",
   weight = "black",
   source,
@@ -122,24 +131,31 @@ export const ProductGrid = ({
   const products = getProducts(group, limit);
 
   const meta = GROUP_META[group] ?? FALLBACK_META;
-  const gapClass = gapMap[gap] ?? gapMap.normal;
-  const bgClass = bgMap[bgTone] ?? bgMap.transparent;
+  const gapClass = pxClassFor(gapMap, gap) || gapMap.normal;
+  const custom = isHexColor(bgTone);
+  const bgClass = custom ? "" : (bgMap[bgTone as "transparent" | "white" | Tone] ?? bgMap.transparent);
   // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
   const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
 
   return (
     <section
       dir="rtl"
       id="products"
-      className={cn("my-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass, bgTone !== "transparent" ? "p-4 md:p-6" : undefined)}
+      className={cn(
+        "my-6",
+        radiusClass,
+        surf ? [surf.bg, surf.base] : bgClass,
+        (bgTone !== "transparent" || custom) && "p-4 md:p-6",
+        fontClassFor(font)
+      )}
       style={{ ...customBg(bgTone, bgCustom), ...customRadius(radius, radiusCustom) }}
     >
       {showHeading ? (
         <SectionHeader
-          title={meta.heading}
+          title={textOr(heading, meta.heading)}
           href={showAllLink ? sourceHref(basePath, group) : undefined}
-          accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+          accent={surf?.accent ?? (bgTone === "white" || custom ? "text-brand-on-light" : undefined)}
           font={font}
           weight={weight}
         />

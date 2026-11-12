@@ -5,12 +5,16 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import { SectionHeader, customBg, fontClassFor, isHexColor, isTone, pxClassFor, textOr, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 
 export interface RankedProductsProps {
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
   limit?: number;
-  radius?: "md" | "lg";
-  bgTone?: "white" | Tone;
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
+  /** رنگ زمینه: سفید، پریست پالت یا کد هگز سفارشی */
+  bgTone?: "white" | Tone | string;
   showHeading?: boolean;
   showAllLink?: boolean;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
@@ -42,6 +46,7 @@ const bgMap: Record<"white" | Tone, string> = {
 };
 
 export const RankedProducts = ({
+  heading,
   limit = 12,
   radius = "lg",
   bgTone = "white",
@@ -55,8 +60,9 @@ export const RankedProducts = ({
   const products = getProducts("bestsellers", limit);
   if (!products.length) return <></>;
 
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
-  const bgClass = bgMap[bgTone] ?? bgMap.white;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
+  const custom = isHexColor(bgTone);
+  const bgClass = custom ? "" : (bgMap[bgTone as "white" | Tone] ?? bgMap.white);
   // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
   const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
@@ -66,12 +72,16 @@ export const RankedProducts = ({
   );
 
   return (
-    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}>
+    <section
+      dir="rtl"
+      className={cn("my-6 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass, fontClassFor(font))}
+      style={customBg(bgTone)}
+    >
       {showHeading ? (
         <SectionHeader
-          title={HEADING}
+          title={textOr(heading, HEADING)}
           href={showAllLink ? `${basePath}/category/all?sort=bestsellers` : undefined}
-          accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+          accent={surf?.accent ?? (bgTone === "white" || custom ? "text-brand-on-light" : undefined)}
           font={font}
           weight={weight}
         />

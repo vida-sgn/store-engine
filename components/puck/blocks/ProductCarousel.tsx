@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, sourceHref, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import { SectionHeader, customBg, fontClassFor, isHexColor, isTone, pxClassFor, sourceHref, textOr, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "./shared";
 import type { PuckEditProps } from "./product/shared";
 
 export interface ProductCarouselProps {
@@ -17,10 +17,16 @@ export interface ProductCarouselProps {
   columns?: 2 | 3 | 4;
   /** استایل کارت محصول داخل این بلاک */
   cardVariant?: ProductCardVariant;
-  radius?: "md" | "lg";
-  bgTone?: "white" | Tone;
+  /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
+  radius?: string | number;
+  /** رنگ زمینه: سفید، پریست پالت یا کد هگز سفارشی */
+  bgTone?: "white" | Tone | string;
   showSubtitle?: boolean;
   showAllLink?: boolean;
+  /** عنوان بخش؛ خالی یعنی همان عنوان پیش‌فرض گروه */
+  heading?: string;
+  /** زیرعنوان بخش؛ خالی یعنی همان زیرعنوان پیش‌فرض گروه */
+  subtitle?: string;
   /** فونت تیتر بخش؛ پیش‌فرض فونت نمایشی تم */
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
@@ -77,6 +83,8 @@ export const ProductCarousel = ({
   bgTone = "white",
   showSubtitle = true,
   showAllLink = true,
+  heading,
+  subtitle,
   font = "display",
   weight = "black",
   source,
@@ -89,18 +97,23 @@ export const ProductCarousel = ({
   if (!products.length) return <></>;
 
   const meta = GROUP_META[group] ?? FALLBACK_META;
-  const radiusClass = radiusMap[radius] ?? radiusMap.lg;
-  const bgClass = bgMap[bgTone] ?? bgMap.white;
+  const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;
+  const custom = isHexColor(bgTone);
+  const bgClass = custom ? "" : (bgMap[bgTone as "white" | Tone] ?? bgMap.white);
   // با تن، پس‌زمینه و رنگ متن با هم عوض می‌شوند تا عنوان روی زمینهٔ روشن خوانا بماند
   const surf = isTone(bgTone) ? toneSurface(bgTone) : null;
 
   return (
-    <section dir="rtl" className={cn("my-6 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass)}>
+    <section
+      dir="rtl"
+      className={cn("my-6 p-4 md:p-6", radiusClass, surf ? [surf.bg, surf.base] : bgClass, fontClassFor(font))}
+      style={customBg(bgTone)}
+    >
       <SectionHeader
-        title={meta.heading}
-        subtitle={showSubtitle ? meta.subtitle : undefined}
+        title={textOr(heading, meta.heading)}
+        subtitle={showSubtitle ? textOr(subtitle, meta.subtitle) : undefined}
         href={showAllLink ? sourceHref(basePath, group) : undefined}
-        accent={surf?.accent ?? (bgTone === "white" ? "text-brand-on-light" : undefined)}
+        accent={surf?.accent ?? (bgTone === "white" || custom ? "text-brand-on-light" : undefined)}
         font={font}
         weight={weight}
       />

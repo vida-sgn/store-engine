@@ -1,17 +1,22 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { tones, type Tone } from "./shared";
+import { customBg, fontClassFor, isTone, textOr, tones, type Tone } from "./shared";
 
 export interface TextColumnsProps {
+  /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
+  heading?: string;
   align?: "start" | "center" | "end";
-  tone?: Tone;
+  /** رنگ زمینه: پریست پالت یا کد هگز سفارشی */
+  tone?: Tone | string;
   columns?: 2 | 3 | 4;
   gap?: "tight" | "normal" | "wide";
   showHeading?: boolean;
+  /** فونت متن بخش */
+  font?: "sans" | "display";
   /**
-   * پراپ داخلی و قدیمی؛ فقط برای این است که سه سید قالبی متن اختصاصی خودشان را
-   * نگه دارند. در puck.config تعریف نشده و بلاک‌های تازه از ITEMS استفاده می‌کنند.
+   * ستون‌ها؛ از پنل قابل افزودن/ویرایش‌اند. وقتی خالی باشد چهار تعهد پیش‌فرض
+   * امروز رندر می‌شود تا صفحه‌های قدیمی دقیقاً مثل قبل بمانند.
    */
   items?: { title: string; text: string }[];
 }
@@ -20,8 +25,8 @@ export interface TextColumnsProps {
 const HEADING = "چرا ما؟";
 
 /**
- * چهار تعهد پیش‌فرض؛ متن‌ها ثابت‌اند و از ادیتور قابل ویرایش نیستند
- * TODO(backend): ستون‌های واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شوند
+ * چهار تعهد پیش‌فرض؛ همان متن‌هایی که بلاک از قبل داشت. با فیلد «ستون‌ها» در پنل
+ * قابل ویرایش و افزودن‌اند و تا وقتی کاربر چیزی عوض نکند دقیقاً همین‌ها رندر می‌شوند.
  */
 const ITEMS: { title: string; text: string }[] = [
   { title: "ارسال سریع", text: "تحویل ۲۴ ساعته در تهران" },
@@ -50,21 +55,31 @@ const gapMap: Record<NonNullable<TextColumnsProps["gap"]>, string> = {
 
 /** ردیف تعهدها یا مزیت‌ها به صورت ستون‌های متنی ساده با خط جداکننده */
 export const TextColumns = ({
+  heading,
   align = "start",
   tone = "zinc",
   columns = 4,
   gap = "normal",
   showHeading = true,
+  font = "sans",
   items,
 }: TextColumnsProps) => {
-  const list = items ?? ITEMS;
+  const list = items?.length ? items : ITEMS;
   if (!list.length) return <></>;
   const alignment = alignMap[align] ?? alignMap.start;
+  const TITLE = textOr(heading, HEADING);
 
   return (
-    <div className={cn("my-10 rounded-3xl px-6 py-8", tones[tone] ?? tones.zinc)}>
-      {showHeading && HEADING ? (
-        <h2 className={cn("mb-6 text-xl font-bold", alignment.text)}>{HEADING}</h2>
+    <div
+      className={cn(
+        "my-10 rounded-3xl px-6 py-8",
+        isTone(tone) ? (tones[tone] ?? tones.zinc) : "",
+        fontClassFor(font)
+      )}
+      style={customBg(tone)}
+    >
+      {showHeading && TITLE ? (
+        <h2 className={cn("mb-6 text-xl font-bold", alignment.text)}>{TITLE}</h2>
       ) : null}
       <section
         dir="rtl"
