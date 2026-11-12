@@ -156,3 +156,212 @@
     color: #18181b;
   }
 }
+
+/* ==========================================================================
+   پوستهٔ تیرهٔ صفحه‌ساز (به سبک المنتور)
+   --------------------------------------------------------------------------
+   همهٔ قواعد زیر به `[data-builder-dark="true"]` محدود شده‌اند و آن اتریبیوت
+   فقط روی رَپر صفحهٔ بیلدر است. بوم پیش‌نمایش داخل یک <iframe> جدا رندر می‌شود،
+   پس نه این متغیرها و نه این قواعد هرگز به فروشگاه یا بوم نمی‌رسند: رنگ‌های تم
+   مرکز صفحه دقیقاً همان قبلی می‌ماند.
+   ========================================================================== */
+[data-builder-dark="true"] {
+  /* رنگ‌بندی بومی کنترل‌ها (اسکرول‌بار و پاپ‌آپ سلکت) هم تیره شود */
+  color-scheme: dark;
+
+  /* مقیاس خاکستری Puck برای سطح تیره: خطوط و متن روشن، سطوح تیره */
+  --puck-color-grey-02: #f4f4f5;
+  --puck-color-grey-03: #e4e4e7;
+  --puck-color-grey-04: #d4d4d8; /* متن لیبل فیلدها */
+  --puck-color-grey-05: #a1a1aa; /* متن کم‌رنگ */
+  --puck-color-grey-06: #a1a1aa;
+  --puck-color-grey-07: #3f3f46; /* پس‌زمینهٔ دکمهٔ غیرفعال */
+  --puck-color-grey-08: #52525b;
+  --puck-color-grey-09: #27272a; /* همهٔ خطوط و بوردرها */
+  --puck-color-grey-10: #3f3f46;
+  --puck-color-grey-11: #27272a; /* سطح کارت‌ها و فیلدها */
+  --puck-color-grey-12: #18181b; /* سطح پنل‌ها */
+  --puck-color-black: #f4f4f5; /* در Puck این متغیر رنگ متن است، نه پس‌زمینه */
+}
+
+/* --- نوار بالا، پنل‌ها و قاب کلی --- */
+[data-builder-dark="true"] [class*="_PuckHeader_"] {
+  background: #18181b;
+  border-bottom-color: #27272a;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_PuckLayout-inner"] {
+  background: #09090b;
+}
+[data-builder-dark="true"] [class*="_Sidebar--left"] {
+  background: #18181b;
+  border-inline-end-color: #27272a;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_Sidebar--right"] {
+  background: #18181b;
+  border-inline-start-color: #27272a;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_MenuBar_"] {
+  background: #27272a;
+  color: #f4f4f5;
+}
+
+/* --- کارت‌های پنل راست (دراور و درخت لایه‌ها) --- */
+[data-builder-dark="true"] [class*="_DrawerItem-draggable"] {
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_DrawerItem-draggable"]:hover {
+  background: #3f3f46 !important;
+  color: #f4f4f5 !important;
+}
+[data-builder-dark="true"] [class*="_Layer-inner"] {
+  color: #e4e4e7;
+}
+[data-builder-dark="true"] [class*="_Layer-inner"]:hover {
+  background: #27272a !important;
+  border-color: #3f3f46 !important;
+  color: #f4f4f5 !important;
+}
+[data-builder-dark="true"] [class*="_Layer--isSelected"] > [class*="_Layer-inner"] {
+  background: rgba(79, 70, 229, 0.22) !important;
+  color: #ffffff !important;
+}
+[data-builder-dark="true"] [class*="_SidebarSection-title"] {
+  background: #18181b;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_SidebarSection"] {
+  color: #e4e4e7;
+}
+
+/* --- فیلدها، سلکت‌ها، عددها و آرایه‌ها --- */
+[data-builder-dark="true"] [class*="_Input-input"],
+[data-builder-dark="true"] textarea {
+  background-color: #27272a;
+  border-color: #3f3f46;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_Input-input"]:focus {
+  border-color: #6366f1;
+}
+[data-builder-dark="true"] [class*="_ArrayField_"] {
+  background: #1f1f23;
+  border-color: #3f3f46;
+}
+[data-builder-dark="true"] [class*="_ArrayFieldItem-body"],
+[data-builder-dark="true"] [class*="_ArrayFieldItem-summary"],
+[data-builder-dark="true"] [class*="_ArrayField-addButton"],
+[data-builder-dark="true"] [class*="_ObjectField"] {
+  background: #27272a;
+  border-color: #3f3f46;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_ArrayField-addButton"]:hover {
+  background: #3f3f46;
+}
+[data-builder-dark="true"] [class*="_Modal-inner"] {
+  background: #18181b;
+  color: #f4f4f5;
+}
+[data-builder-dark="true"] [class*="_Modal_"] {
+  background: rgba(9, 9, 11, 0.75);
+}
+[data-builder-dark="true"] [class*="_Button--primary"] {
+  color: #ffffff;
+}
+[data-builder-dark="true"] [class*="_Button--secondary"]:hover,
+[data-builder-dark="true"] [class*="_Button--secondary"]:active {
+  background-color: #3f3f46;
+  color: #f4f4f5;
+}
+
+/* --- رادیوها: انتخاب فعال با اکسنت ایندیگو --- */
+[data-builder-dark="true"] [class*="_Input-radioGroupItems"] {
+  border-color: #3f3f46;
+  background: #18181b;
+  border-radius: 8px;
+  overflow: hidden;
+}
+[data-builder-dark="true"] [class*="_Input-radio_"] {
+  border-inline-end-color: #3f3f46;
+}
+[data-builder-dark="true"] [class*="_Input-radioInner"] {
+  background-color: #27272a;
+  color: #d4d4d8;
+  padding: 6px 10px;
+}
+[data-builder-dark="true"] [class*="_Input-radioInner"]:hover {
+  background-color: #3f3f46 !important;
+}
+[data-builder-dark="true"] [class*="_Input-radioInput"]:checked ~ [class*="_Input-radioInner"] {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   تب‌های پنل تنظیمات: فیلدهای تب غیرفعال فقط `display:none` می‌شوند
+   (نه unmount) تا state و binding فرم Puck دست‌نخورده بماند.
+   ========================================================================== */
+[data-builder-dark="true"] [data-active-tab="layout"] [data-field-tab]:not([data-field-tab="layout"]),
+[data-builder-dark="true"] [data-active-tab="style"] [data-field-tab]:not([data-field-tab="style"]),
+[data-builder-dark="true"] [data-active-tab="source"] [data-field-tab]:not([data-field-tab="source"]) {
+  display: none;
+}
+
+/* ==========================================================================
+   کنترل‌های تک‌خطی فشرده: لیبل سمت راست، سلکت/ورودی عدد سمت چپ، در یک ردیف
+   --------------------------------------------------------------------------
+   ساختار واقعی Puck: ردیف ← `_InputWrapper` ← `<label>` که هم متن لیبل و هم
+   خودِ input داخلش است. پس ردیف‌شدن باید داخل همان `<label>` اتفاق بیفتد.
+   ========================================================================== */
+[data-builder-dark="true"] [data-field-row][data-field-control="select"],
+[data-builder-dark="true"] [data-field-row][data-field-control="number"] {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+}
+[data-builder-dark="true"] [data-field-row][data-field-control="select"] > [class*="_InputWrapper"],
+[data-builder-dark="true"] [data-field-row][data-field-control="number"] > [class*="_InputWrapper"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+[data-builder-dark="true"] [data-field-row][data-field-control="select"] label,
+[data-builder-dark="true"] [data-field-row][data-field-control="number"] label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0;
+}
+[data-builder-dark="true"] [data-field-row][data-field-control="select"] [class*="_Input-label"],
+[data-builder-dark="true"] [data-field-row][data-field-control="number"] [class*="_Input-label"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-bottom: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #a1a1aa;
+}
+/* آیکون فیلدهای سلکتی خودش یک فلش است و کنار سلکت، دو فلش تکراری می‌سازد */
+[data-builder-dark="true"] [data-field-row][data-field-control="select"] [class*="_Input-labelIcon"] {
+  display: none;
+}
+[data-builder-dark="true"] [data-field-row][data-field-control="select"] select,
+[data-builder-dark="true"] [data-field-row][data-field-control="number"] input[type="number"] {
+  flex: 0 0 auto;
+  width: 9rem;
+  max-width: 55%;
+  height: 32px;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  border-radius: 8px;
+}

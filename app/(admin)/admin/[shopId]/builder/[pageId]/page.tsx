@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Copy, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { Puck, usePuck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
+import { cn } from "@/lib/utils";
 import { getPuckConfigForTheme } from "@/components/puck/puck.config";
 import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
 import { StoreProvider } from "@/components/storefront/store-context";
@@ -76,32 +77,140 @@ function ThinComponentOverlay({ hover, isSelected }: { hover: boolean; isSelecte
 }
 
 /**
- * هدر دست‌ساز بالای پنل تنظیمات: نام بلاک انتخاب‌شده و دکمه‌های تکثیر/حذف.
- * وقتی ریشه (صفحه) انتخاب است selectedItem تهی است، پس هدری نشان داده نمی‌شود و
- * فقط فیلدهای صفحه با همان فضای خالی انتها نمایش داده می‌شوند.
+ * تب‌های پنل تنظیمات، به سبک المنتور: یک ستون بلند فیلدها به سه گروه کوتاه
+ * شکسته می‌شود تا کاربر برای «وزن تیتر» مجبور نباشد از میان بیست فیلد بگذرد.
+ *
+ * فقط همین دو فهرست تعیین می‌کند هر فیلد در کدام تب بیفتد؛ هر کلید ناشناخته در
+ * «ساختار» می‌افتد تا هیچ فیلدی هرگز از پنل ناپدید نشود.
+ */
+type FieldTab = "layout" | "style" | "source";
+
+const STYLE_FIELDS = new Set([
+  "background",
+  "bgTone",
+  "tone",
+  "radius",
+  "font",
+  "weight",
+  "size",
+  "padding",
+  "gap",
+  "frame",
+  "frameShape",
+  "shape",
+  "ringTone",
+  "outline",
+  "grayscale",
+  "style",
+]);
+
+/** فیلدهای منبع/محتوای محصول؛ فقط وقتی بلاک یکی از این‌ها را دارد تب سوم ساخته می‌شود */
+const SOURCE_FIELDS = new Set(["productGroup", "source", "bannerGroup", "cardVariant", "items"]);
+
+const tabOfField = (name: string): FieldTab =>
+  STYLE_FIELDS.has(name) ? "style" : SOURCE_FIELDS.has(name) ? "source" : "layout";
+
+const TAB_META: { id: FieldTab; label: string }[] = [
+  { id: "layout", label: "ساختار" },
+  { id: "style", label: "استایل" },
+  { id: "source", label: "محتوا و منبع" },
+];
+
+/**
+ * نوع کنترل داخل یک ردیف فیلد. CSS با `[data-field-control="select"]` ردیف را
+ * تک‌خطی می‌کند (لیبل راست، سلکت چپ) و ردیف‌های رادیویی را دست‌نخورده می‌گذارد.
+ */
+const controlKind = (row: HTMLElement): string => {
+  if (row.querySelector("select")) return "select";
+  if (row.querySelector('input[type="number"]')) return "number";
+  if (row.querySelector('input[type="radio"]')) return "radio";
+  if (row.querySelector('input[type="checkbox"]')) return "checkbox";
+  if (row.querySelector("textarea")) return "textarea";
+  return "text";
+};
+
+/**
+ * هدر دست‌ساز بالای پنل تنظیمات: نام بلاک انتخاب‌شده، دکمه‌های تکثیر/حذف و
+ * نوار تب‌ها. وقتی ریشه (صفحه) انتخاب است selectedItem تهی است، پس هدر و تب‌ها
+ * نشان داده نمی‌شوند و فقط فیلدهای صفحه با همان فضای خالی انتها نمایش داده می‌شوند.
  */
 function FieldsWithActions({ children }: { children: ReactNode }) {
   const { selectedItem, getSelectorForId, config, dispatch } = usePuck();
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  const selectionId = selectedItem?.props.id;
+  const selectedType = selectedItem?.type;
+
+  /** کلیدهای فیلدهای همین بلاک، به همان ترتیبی که Puck رندر می‌کند */
+  const fieldNames = useMemo(() => {
+    const fields = selectedItem ? config.components[selectedType ?? ""]?.fields : config.root?.fields;
+    return fields ? Object.keys(fields) : [];
+  }, [config, selectedItem, selectedType]);
+
+  const tabs = useMemo(
+    () => TAB_META.filter((tab) => fieldNames.some((name) => tabOfField(name) === tab.id)),
+    [fieldNames]
+  );
+
+  /**
+   * تبِ انتخابی همراه شناسهٔ بلاک نگه داشته می‌شود تا با انتخاب بلاک تازه، بدون
+   * افکت و بدون یک فریم پرش، خودبه‌خود به «ساختار» برگردد.
+   */
+  const [picked, setPicked] = useState<{ id?: string; tab: FieldTab }>({ tab: "layout" });
+  const preferredTab = picked.id === selectionId ? picked.tab : "layout";
+  const activeTab = tabs.some((tab) => tab.id === preferredTab) ? preferredTab : (tabs[0]?.id ?? "layout");
+  const showTabs = tabs.length > 1;
+
+  /**
+   * Puck هر فیلد را در یک ردیف با کلاس `_PuckFields-field` می‌گذارد و ترتیبشان
+   * دقیقاً همان ترتیب کلیدهای `fields` است. این‌جا هر ردیف را با نام فیلد و تبش
+   * علامت می‌زنیم تا CSS بتواند تب‌های غیرفعال را `display:none` کند — بدون
+   * unmount کردن `children`؛ پس state و binding فرم Puck دست‌نخورده می‌ماند.
+   */
+  useEffect(() => {
+    const root = panelRef.current;
+    if (!root || fieldNames.length === 0) return;
+    /**
+     * ردیف‌های سطح بالا: هر ردیف فیلد یک `_PuckFields-field` است؛ ردیف‌های تودرتو
+     * (مثل فیلدهای داخل یک آیتم آرایه) والدشان خودشان یک ردیف فیلد است و کنار
+     * گذاشته می‌شوند، وگرنه تعدادشان با تعداد کلیدها جور درنمی‌آمد.
+     */
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[class*="PuckFields-field"]')).filter(
+      (el) => !el.parentElement?.closest('[class*="PuckFields-field"]')
+    );
+    // اگر ساختار DOM با انتظار ما یکی نبود، هیچ فیلدی پنهان نمی‌شود (امن‌ترین حالت)
+    if (rows.length !== fieldNames.length) return;
+    rows.forEach((row, index) => {
+      const name = fieldNames[index];
+      row.setAttribute("data-field-row", name);
+      row.setAttribute("data-field-tab", tabOfField(name));
+      row.setAttribute("data-field-control", controlKind(row));
+    });
+  });
 
   /**
    * نوار شناور پایین صفحه (fixed، ۴۲px ارتفاع + ۱۶px فاصله از لبه) روی انتهای پنل تنظیمات
    * می‌افتد و آخرین فیلدها را غیرقابل‌کلیک می‌کند؛ پنل هم ۵۶px پایین‌تر از ویوپورت تمام می‌شود.
    * این فضای خالی انتهای فیلدها تضمین می‌کند آخرین فیلد همیشه بالای نوار بماند.
    */
-  const body = <div className="pb-36">{children}</div>;
+  const body = (
+    <div ref={panelRef} data-active-tab={selectedItem ? activeTab : "all"} className="pb-36">
+      {children}
+    </div>
+  );
 
-  // ریشه (صفحه) انتخاب است: تنظیمات کلی صفحه، بدون دکمهٔ تکثیر/حذف
+  // ریشه (صفحه) انتخاب است: تنظیمات کلی صفحه، بدون دکمهٔ تکثیر/حذف و بدون تب
   if (!selectedItem || !selector) {
     return (
       <div className="pb-36">
-        <div dir="rtl" className="mb-3 border-b border-slate-200 pt-3 pb-2">
-          <span className="block text-sm font-bold text-slate-700">تنظیمات کلی صفحه</span>
-          <span className="mt-1 block text-xs leading-5 text-slate-500">
+        <div dir="rtl" className="mb-3 border-b border-zinc-800 pt-3 pb-2">
+          <span className="block text-sm font-bold text-zinc-100">تنظیمات کلی صفحه</span>
+          <span className="mt-1 block text-xs leading-5 text-zinc-400">
             این تنظیمات روی همهٔ بخش‌های همین صفحه اعمال می‌شود.
           </span>
         </div>
-        {children}
+        {body}
       </div>
     );
   }
@@ -112,16 +221,16 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
     <>
       <div
         dir="rtl"
-        className="mb-3 flex flex-col items-stretch gap-1.5 border-b border-slate-200 pt-3 pb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
+        className="mb-2 flex flex-col items-stretch gap-1.5 border-b border-zinc-800 pt-3 pb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
       >
-        <span className="min-w-0 truncate text-sm font-bold text-slate-700">{label}</span>
+        <span className="min-w-0 truncate text-sm font-bold text-zinc-100">{label}</span>
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={() =>
               dispatch({ type: "duplicate", sourceIndex: selector.index, sourceZone: selector.zone })
             }
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-600 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/15 hover:text-indigo-200"
           >
             <Copy className="size-4" aria-hidden />
             <span>تکثیر</span>
@@ -129,13 +238,45 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => dispatch({ type: "remove", index: selector.index, zone: selector.zone })}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+            className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-zinc-300 transition hover:border-red-500 hover:bg-red-500/15 hover:text-red-300"
           >
             <Trash2 className="size-4" aria-hidden />
             <span>حذف</span>
           </button>
         </div>
       </div>
+
+      {showTabs ? (
+        <div
+          dir="rtl"
+          role="tablist"
+          aria-label="گروه تنظیمات بلاک"
+          className="mb-3 flex items-stretch gap-1 rounded-xl bg-zinc-950/60 p-1 ring-1 ring-zinc-800"
+        >
+          {tabs.map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                data-builder-tab={tab.id}
+                onClick={() => setPicked({ id: selectionId, tab: tab.id })}
+                className={cn(
+                  "flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
+                  active
+                    ? "bg-indigo-600 text-white shadow-sm"
+                    : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                )}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
       {body}
     </>
   );
@@ -294,7 +435,7 @@ export default function BuilderPage() {
   const currentThemeName = themes[shop?.themeId ?? "market"]?.name ?? "مارکت";
 
   return (
-    <div className="relative h-screen w-full" dir="rtl">
+    <div className="relative h-screen w-full" dir="rtl" data-builder-dark="true">
       <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay} themeId={shop?.themeId}>
         <PageDataProvider value={pageData}>
           <Puck

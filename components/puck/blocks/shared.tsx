@@ -151,9 +151,15 @@ export const sectionWeightClass = {
 
 export type SectionWeight = keyof typeof sectionWeightClass;
 
-/** فیلدهای مشترک Puck برای فونت/وزن تیتر؛ در puck.config برای هر بلاک تکرار می‌شوند */
+/**
+ * فیلدهای مشترک Puck برای فونت/وزن تیتر؛ در puck.config برای هر بلاک تکرار می‌شوند.
+ *
+ * `select` است نه `radio`: سه جعبهٔ رادیویی روی هم، پنل تنظیمات را برای یک انتخاب
+ * دو/سه‌گزینه‌ای بی‌دلیل بلند می‌کرد. لیبل و گزینه‌ها عیناً همان قبلی‌اند و مقدار
+ * ذخیره‌شده هم تغییر نمی‌کند (`sans|display` و `medium|bold|black`).
+ */
 export const sectionFontField = {
-  type: "radio" as const,
+  type: "select" as const,
   label: "فونت تیتر",
   options: [
     { label: "معمولی", value: "sans" as const },
@@ -162,7 +168,7 @@ export const sectionFontField = {
 };
 
 export const sectionWeightField = {
-  type: "radio" as const,
+  type: "select" as const,
   label: "وزن تیتر",
   options: [
     { label: "متوسط", value: "medium" as const },

@@ -1219,6 +1219,32 @@ export const puckConfig: Config<Props> = {
         },
       },
       defaultProps: { align: "center", size: "medium", tag: "h2", tone: "zinc", font: "display", weight: "bold" },
+      /**
+       * همهٔ فیلدهای این بلاک `<select>`اند و مقدار خام `data.props` را می‌خوانند؛
+       * بلاکی که فقط با `{ id }` در قالب تم ذخیره شده هیچ‌کدام را ندارد و مرورگر
+       * بی‌سروصدا اولین گزینه را نشان می‌دهد. این‌جا مقدار خالی/نامعتبر به همان
+       * پیش‌فرضی برمی‌گردد که کامپوننت بدون پراپ رندر می‌کند (پیکسل‌به‌پیکسل یکی).
+       */
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          align: oneOf(data.props.align, ["start", "center", "end"] as const, "center"),
+          size: oneOf(data.props.size, ["small", "medium", "large", "xl", "xxl"] as const, "medium"),
+          tag: oneOf(
+            data.props.tag,
+            ["h1", "h2", "h3", "h4", "h5", "h6", "div", "span", "p"] as const,
+            "h2"
+          ),
+          tone: oneOf(
+            data.props.tone,
+            ["rose", "sky", "amber", "emerald", "violet", "zinc"] as const,
+            "zinc"
+          ),
+          font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
+          weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "bold"),
+        },
+      }),
       render: Heading,
     },
     Button: {
@@ -1507,6 +1533,23 @@ export const puckConfig: Config<Props> = {
         columns: 1,
         gap: "md",
       },
+      /** همان دلیل Heading: همهٔ کنترل‌ها `<select>`اند و باید مقدار واقعی داشته باشند. */
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          align: oneOf(data.props.align, ["start", "center", "end"] as const, "start"),
+          tone: oneOf(
+            data.props.tone,
+            ["rose", "sky", "amber", "emerald", "violet", "zinc"] as const,
+            "zinc"
+          ),
+          size: oneOf(data.props.size, ["sm", "md", "lg"] as const, "md"),
+          font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
+          columns: oneOfNumber(data.props.columns, [1, 2, 3] as const, 1),
+          gap: oneOf(data.props.gap, ["sm", "md", "lg"] as const, "md"),
+        },
+      }),
       render: TextEditor,
     },
     Icon: {
