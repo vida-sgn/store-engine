@@ -140,7 +140,11 @@ type Props = {
   RelatedProducts: RelatedProductsProps;
 };
 
-const limitField = (label = "تعداد محصول") => ({ type: "number" as const, label, min: 3, max: 24 });
+/**
+ * تعداد محصول. کف ۱ است نه ۳: انتخاب دستی کالاها هم با همین `limit` سقف می‌خورد،
+ * و با کف ۳ کاربر نمی‌توانست مثلاً «۲ کالا از ۵ کالای انتخابی» را امتحان کند.
+ */
+const limitField = (label = "تعداد محصول") => ({ type: "number" as const, label, min: 1, max: 24 });
 
 /* ==========================================================================
    Round L — کنترل‌های یکپارچهٔ «رنگ» و «اندازه»
@@ -1376,9 +1380,13 @@ export const puckConfig: Config<Props> = {
           bgTone: colorOr(data.props.bgTone, BG_SURFACE, "surface", data.props.bgCustom),
           layout: oneOf(data.props.layout, ["scroll", "grid"] as const, "scroll"),
           columns: oneOfNumber(data.props.columns, [2, 3, 4] as const, 4),
+          /*
+            هر شش گونه باید این‌جا باشند؛ وگرنه `oneOf` مقدارهای `overlay` و
+            `horizontal` را نامعتبر می‌داند و بی‌صدا به `theme` ریست می‌کند.
+          */
           cardVariant: oneOf(
             data.props.cardVariant,
-            ["theme", "classic", "minimal", "bordered"] as const,
+            ["theme", "classic", "minimal", "bordered", "overlay", "horizontal"] as const,
             "theme"
           ),
         },
@@ -2420,9 +2428,13 @@ export const puckConfig: Config<Props> = {
           ...data.props,
           layout: oneOf(data.props.layout, ["scroll", "grid"] as const, "scroll"),
           columns: oneOfNumber(data.props.columns, [2, 3, 4] as const, 4),
+          /*
+            هر شش گونه باید این‌جا باشند؛ وگرنه `oneOf` مقدارهای `overlay` و
+            `horizontal` را نامعتبر می‌داند و بی‌صدا به `theme` ریست می‌کند.
+          */
           cardVariant: oneOf(
             data.props.cardVariant,
-            ["theme", "classic", "minimal", "bordered"] as const,
+            ["theme", "classic", "minimal", "bordered", "overlay", "horizontal"] as const,
             "theme"
           ),
           bgTone: colorOr(data.props.bgTone, BG_WHITE, "white"),
@@ -2653,9 +2665,13 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
           layout: oneOf(data.props.layout, ["grid", "scroll"] as const, "grid"),
+          /*
+            هر شش گونه باید این‌جا باشند؛ وگرنه `oneOf` مقدارهای `overlay` و
+            `horizontal` را نامعتبر می‌داند و بی‌صدا به `theme` ریست می‌کند.
+          */
           cardVariant: oneOf(
             data.props.cardVariant,
-            ["theme", "classic", "minimal", "bordered"] as const,
+            ["theme", "classic", "minimal", "bordered", "overlay", "horizontal"] as const,
             "theme"
           ),
         },

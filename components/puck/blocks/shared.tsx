@@ -890,13 +890,19 @@ export type StylePreset = {
  * فهرست پریستی — معتبر باشند؛ گردی هم عدد پیکسلی است. متن‌ها، محصولات و
  * چیدمان هرگز دست نمی‌خورند.
  */
+/**
+ * هر پریست هم `background` و هم `bgTone` را می‌نویسد؛ بعضی بلاک‌ها فیلد رنگ را با
+ * نام `bgTone` دارند و اگر فقط `background` ست شود، آن بلاک‌ها رنگ نمی‌گرفتند و
+ * پریست عملاً فقط گردی/وزن را عوض می‌کرد. پنل فقط کلیدهایی را اعمال می‌کند که
+ * بلاک واقعاً دارد، پس کلید اضافه هیچ اثری روی بلاک‌های دیگر ندارد.
+ */
 export const STYLE_PRESETS: StylePreset[] = [
-  { id: "shop", label: "فروشگاهی", dot: "#4f46e5", props: { background: "#ffffff", radius: 18, weight: "black" } },
-  { id: "soft", label: "نرم و گرد", dot: "#7c3aed", props: { background: "#f6f4ff", radius: 28, weight: "bold" } },
-  { id: "minimal", label: "مینیمال", dot: "#71717a", props: { background: "none", radius: 12, weight: "bold" } },
-  { id: "dark", label: "تیره", dot: "#18181b", props: { background: "#101528", radius: 20, weight: "black" } },
-  { id: "festival", label: "جشنواره", dot: "#ec4899", props: { background: "#2a0e22", radius: 24, weight: "black" } },
-  { id: "amber", label: "کهربایی", dot: "#f59e0b", props: { background: "#fff7e8", radius: 16, weight: "black" } },
+  { id: "shop", label: "فروشگاهی", dot: "#4f46e5", props: { background: "#ffffff", bgTone: "#ffffff", radius: 18, weight: "black" } },
+  { id: "soft", label: "نرم و گرد", dot: "#7c3aed", props: { background: "#f6f4ff", bgTone: "#f6f4ff", radius: 28, weight: "bold" } },
+  { id: "minimal", label: "مینیمال", dot: "#71717a", props: { background: "none", bgTone: "transparent", radius: 12, weight: "bold" } },
+  { id: "dark", label: "تیره", dot: "#18181b", props: { background: "#101528", bgTone: "#101528", radius: 20, weight: "black" } },
+  { id: "festival", label: "جشنواره", dot: "#ec4899", props: { background: "#2a0e22", bgTone: "#2a0e22", radius: 24, weight: "black" } },
+  { id: "amber", label: "کهربایی", dot: "#f59e0b", props: { background: "#fff7e8", bgTone: "#fff7e8", radius: 16, weight: "black" } },
 ];
 
 /**
@@ -1076,7 +1082,11 @@ function ProductPickerControl({
   label: string;
 }) {
   const { catalog } = useStore();
-  const products = catalog.products;
+  /**
+   * کاتالوگ ممکن است در بعضی محیط‌ها (پیش‌نمایش مستقل، تست) خالی یا تعریف‌نشده
+   * باشد؛ این‌طور هرگز crash نمی‌کند و فهرست فقط «کالایی یافت نشد» نشان می‌دهد.
+   */
+  const products = catalog?.products ?? [];
   const ids = Array.isArray(value) ? value.map(String) : [];
   const [query, setQuery] = useState("");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -1232,5 +1242,11 @@ export function manualProductsOf<T extends { id: number }>(
   const picked = manual
     .map((id) => all.find((product) => String(product.id) === String(id)))
     .filter((product): product is T => Boolean(product));
-  return picked.length ? picked.slice(0, Math.max(limit, picked.length)) : null;
+  /**
+   * سقف انتخاب دستی همان `limit` بلاک است. پیش‌تر `Math.max(limit, picked.length)`
+   * بود که `limit` را عملاً بی‌اثر می‌کرد (همیشه به اندازهٔ تعداد انتخاب‌شده‌ها
+   * برمی‌گشت)؛ حالا اگر `limit` معتبر باشد رعایت می‌شود.
+   */
+  const cap = typeof limit === "number" && Number.isFinite(limit) && limit > 0 ? limit : picked.length;
+  return picked.length ? picked.slice(0, cap) : null;
 }

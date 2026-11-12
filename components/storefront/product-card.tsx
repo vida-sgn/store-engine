@@ -69,8 +69,11 @@ export function MarketProductCard({
 function OverlayProductCard({ product, className }: { product: Product; className?: string }) {
   const { basePath } = useStore();
   const href = `${basePath}/product/${product.id}`;
+  /** همان قاعدهٔ کارت‌های دیگر: موجودی صفر یعنی تصویر محو و نشان «ناموجود» */
+  const outOfStock = product.stock <= 0;
   return (
     <article
+      data-card-variant="overlay"
       className={cn(
         "group relative flex h-full min-h-56 flex-col justify-end overflow-hidden rounded-2xl bg-zinc-900 text-white",
         className
@@ -81,10 +84,18 @@ function OverlayProductCard({ product, className }: { product: Product; classNam
           src={product.image}
           alt={product.title}
           loading="lazy"
-          className="size-full object-cover transition duration-300 group-hover:scale-105"
+          className={cn(
+            "size-full object-cover transition duration-300 group-hover:scale-105",
+            outOfStock && "opacity-40 grayscale"
+          )}
         />
         <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
       </Link>
+      {outOfStock ? (
+        <span className="absolute top-2 end-2 rounded-full bg-black/70 px-2 py-0.5 text-[10px] leading-4 font-bold text-white">
+          ناموجود
+        </span>
+      ) : null}
       <div className="relative flex flex-col gap-2 p-3">
         <Link href={href} className="line-clamp-2 text-[13px] leading-[22px] font-bold hover:underline">
           {product.title}
@@ -105,6 +116,7 @@ function HorizontalProductCard({ product, className }: { product: Product; class
   const outOfStock = product.stock <= 0;
   return (
     <article
+      data-card-variant="horizontal"
       className={cn(
         "group flex h-full items-stretch gap-3 rounded-2xl bg-white p-2.5 transition hover:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)]",
         className
