@@ -42,3 +42,5 @@ next-env.d.ts
 
 # local page store (dev)
 /.data/
+
+.workbuddy-ai/
