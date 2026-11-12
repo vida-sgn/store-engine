@@ -434,6 +434,15 @@ export const puckConfig: Config<Props> = {
         font: "display",
         weight: "bold",
       },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          background: backgroundOr(data.props.background),
+          font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
+          weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "bold"),
+        },
+      }),
       render: ImageTiles,
     },
     TextColumns: {
@@ -874,6 +883,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { showHeading: true, background: "none" },
+      resolveData: (data) => ({
+        ...data,
+        props: { ...data.props, background: backgroundOr(data.props.background) },
+      }),
       render: CartPage,
     },
     CompareTable: {
@@ -902,6 +915,10 @@ export const puckConfig: Config<Props> = {
         showPriceRequest: true,
         background: "none",
       },
+      resolveData: (data) => ({
+        ...data,
+        props: { ...data.props, background: backgroundOr(data.props.background) },
+      }),
       render: ProductMain,
     },
     ProductDetailsTabs: {
@@ -960,6 +977,14 @@ export const puckConfig: Config<Props> = {
         font: "display",
         weight: "black",
       },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
+          weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
+        },
+      }),
       render: RelatedProducts,
     },
     ServiceBar: {
@@ -1016,6 +1041,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
       },
       defaultProps: { showCategoryChips: true, columns: 5, background: "none" },
+      resolveData: (data) => ({
+        ...data,
+        props: { ...data.props, background: backgroundOr(data.props.background) },
+      }),
       render: ProductListing,
     },
     Container: {
@@ -1975,6 +2004,29 @@ export const puckConfig: Config<Props> = {
         font: "display",
         weight: "black",
       },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          /**
+           * قالب‌های تم به‌جای `productGroup` پراپ قدیمی `source` را ذخیره می‌کنند
+           * (`source: "bestsellers"`) و کامپوننت هم هنوز آن را می‌خواند. اگر این‌جا
+           * مستقیم `"newest"` می‌گذاشتیم، «پرفروش‌ترین‌ها» به «جدیدترین‌ها» تبدیل
+           * می‌شد؛ پس ترتیب اولویت دقیقاً همان ترتیب خود کامپوننت است.
+           */
+          productGroup: data.props.productGroup ?? data.props.source ?? "newest",
+          gap: oneOf(data.props.gap, ["tight", "normal", "wide"] as const, "normal"),
+          bgTone:
+            data.props.bgTone === "transparent" || data.props.bgTone === "white" || isTone(data.props.bgTone)
+              ? data.props.bgTone
+              : "transparent",
+          showHeading: boolOr(data.props.showHeading, true),
+          showAllLink: boolOr(data.props.showAllLink, true),
+          radius: oneOf(data.props.radius, ["md", "lg"] as const, "lg"),
+          font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
+          weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
+        },
+      }),
       render: ProductGrid,
     },
   },
