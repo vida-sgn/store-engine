@@ -53,11 +53,13 @@ import {
   backgroundFieldCustom,
   bgCustomField,
   bgModeWithPresets,
+  cardVariantField,
   customBgValue,
   customFieldsFor,
   customPxValue,
   gapCustomField,
   isTone,
+  layoutField,
   paddingCustomField,
   radiusCustomField,
   radiusField,
@@ -1075,6 +1077,17 @@ export const puckConfig: Config<Props> = {
       label: "کالاهای مشابه",
       fields: {
         limit: limitField(),
+        layout: layoutField,
+        columns: {
+          type: "select",
+          label: "تعداد ستون‌ها",
+          options: [
+            { label: "۲ ستونه", value: 2 },
+            { label: "۳ ستونه", value: 3 },
+            { label: "۴ ستونه", value: 4 },
+          ],
+        },
+        cardVariant: cardVariantField,
         radius: {
           type: "radio",
           label: "گوشه‌ها",
@@ -1103,6 +1116,9 @@ export const puckConfig: Config<Props> = {
       },
       defaultProps: {
         limit: 12,
+        layout: "scroll",
+        columns: 4,
+        cardVariant: "theme",
         radius: "lg",
         bgTone: "surface",
         showHeading: true,
@@ -1125,6 +1141,13 @@ export const puckConfig: Config<Props> = {
             "surface"
           ),
           bgCustom: customBgValue(data.props.bgTone, data.props.bgCustom),
+          layout: oneOf(data.props.layout, ["scroll", "grid"] as const, "scroll"),
+          columns: oneOfNumber(data.props.columns, [2, 3, 4] as const, 4),
+          cardVariant: oneOf(
+            data.props.cardVariant,
+            ["theme", "classic", "minimal", "bordered"] as const,
+            "theme"
+          ),
         },
       }),
       resolveFields: (data, { fields }) =>
@@ -2052,6 +2075,17 @@ export const puckConfig: Config<Props> = {
       fields: {
         productGroup: { type: "select", label: "گروه محصولات", options: productSourceOptions },
         limit: limitField(),
+        layout: layoutField,
+        columns: {
+          type: "select",
+          label: "تعداد ستون‌ها",
+          options: [
+            { label: "۲ ستونه", value: 2 },
+            { label: "۳ ستونه", value: 3 },
+            { label: "۴ ستونه", value: 4 },
+          ],
+        },
+        cardVariant: cardVariantField,
         radius: {
           type: "radio",
           label: "گوشه‌ها",
@@ -2073,6 +2107,9 @@ export const puckConfig: Config<Props> = {
       defaultProps: {
         productGroup: "bestsellers",
         limit: 12,
+        layout: "scroll",
+        columns: 4,
+        cardVariant: "theme",
         radius: "lg",
         bgTone: "white",
         showSubtitle: true,
@@ -2080,6 +2117,19 @@ export const puckConfig: Config<Props> = {
         font: "display",
         weight: "black",
       },
+      resolveData: (data) => ({
+        ...data,
+        props: {
+          ...data.props,
+          layout: oneOf(data.props.layout, ["scroll", "grid"] as const, "scroll"),
+          columns: oneOfNumber(data.props.columns, [2, 3, 4] as const, 4),
+          cardVariant: oneOf(
+            data.props.cardVariant,
+            ["theme", "classic", "minimal", "bordered"] as const,
+            "theme"
+          ),
+        },
+      }),
       render: ProductCarousel,
     },
     RankedProducts: {
@@ -2222,6 +2272,7 @@ export const puckConfig: Config<Props> = {
       fields: {
         productGroup: { type: "select", label: "گروه محصولات", options: productSourceOptions },
         limit: limitField(),
+        layout: layoutField,
         columns: {
           type: "select",
           label: "تعداد ستون‌ها",
@@ -2231,6 +2282,7 @@ export const puckConfig: Config<Props> = {
             { label: "۴ ستونه", value: 4 },
           ],
         },
+        cardVariant: cardVariantField,
         gap: {
           type: "radio",
           label: "فاصله",
@@ -2278,6 +2330,8 @@ export const puckConfig: Config<Props> = {
       defaultProps: {
         productGroup: "newest",
         limit: 8,
+        layout: "grid",
+        cardVariant: "theme",
         columns: 4,
         gap: "normal",
         bgTone: "transparent",
@@ -2317,6 +2371,12 @@ export const puckConfig: Config<Props> = {
           radiusCustom: customPxValue(data.props.radius, data.props.radiusCustom),
           font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
+          layout: oneOf(data.props.layout, ["grid", "scroll"] as const, "grid"),
+          cardVariant: oneOf(
+            data.props.cardVariant,
+            ["theme", "classic", "minimal", "bordered"] as const,
+            "theme"
+          ),
         },
       }),
       render: ProductGrid,

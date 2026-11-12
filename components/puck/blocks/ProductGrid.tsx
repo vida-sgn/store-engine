@@ -1,6 +1,7 @@
 "use client";
 
 import { ProductCard } from "@/components/storefront/product-card";
+import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
@@ -12,14 +13,20 @@ import {
   isTone,
   sourceHref,
   toneSurface,
+  type ProductCardVariant,
   type SectionFont,
   type SectionWeight,
   type Tone,
 } from "./shared";
+import type { PuckEditProps } from "./product/shared";
 
 export interface ProductGridProps {
   productGroup?: ProductSource;
   limit?: number;
+  /** چیدمان: شبکه (پیش‌فرض امروز) یا ریل افقی */
+  layout?: "grid" | "scroll";
+  /** استایل کارت محصول داخل این بلاک */
+  cardVariant?: ProductCardVariant;
   columns?: 2 | 3 | 4;
   gap?: "tight" | "normal" | "wide" | "custom";
   bgTone?: "transparent" | "white" | Tone | "custom";
@@ -92,6 +99,8 @@ const bgMap: Record<"transparent" | "white" | Tone | "custom", string> = {
 export const ProductGrid = ({
   productGroup,
   limit = 8,
+  layout = "grid",
+  cardVariant = "theme",
   columns = 4,
   gap = "normal",
   bgTone = "transparent",
@@ -104,7 +113,8 @@ export const ProductGrid = ({
   font = "display",
   weight = "black",
   source,
-}: ProductGridProps) => {
+  puck,
+}: ProductGridProps & PuckEditProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
   // چیدمان‌های قدیمی source نداشتند؛ پیش‌فرض جدیدترین‌هاست
@@ -134,11 +144,19 @@ export const ProductGrid = ({
           weight={weight}
         />
       ) : null}
-      <div className={cn("grid", gapClass, gridCols[columns] ?? gridCols[4])} style={customGap(gap, gapCustom)}>
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      {layout === "scroll" ? (
+        <ScrollRow wrap={Boolean(puck?.isEditing)}>
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} variant={cardVariant !== "theme" ? cardVariant : undefined} />
+          ))}
+        </ScrollRow>
+      ) : (
+        <div className={cn("grid", gapClass, gridCols[columns] ?? gridCols[4])} style={customGap(gap, gapCustom)}>
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} variant={cardVariant !== "theme" ? cardVariant : undefined} />
+          ))}
+        </div>
+      )}
     </section>
   );
 };

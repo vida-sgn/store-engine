@@ -331,6 +331,34 @@ export const backgroundFieldCustom = {
 };
 
 /**
+ * استایل کارت محصول داخل بلاک‌های ویترین.
+ * `theme` همان رفتار امروز است (کارت تم فعال)، بقیه ظاهر کارت را مستقل از تم عوض می‌کنند.
+ */
+export type ProductCardVariant = "theme" | "classic" | "minimal" | "bordered";
+
+/** فیلد مشترک «استایل کارت محصول» برای RelatedProducts / ProductGrid / ProductCarousel */
+export const cardVariantField = {
+  type: "select" as const,
+  label: "استایل کارت محصول",
+  options: [
+    { label: "پیش‌فرض تم فعال", value: "theme" as const },
+    { label: "کلاسیک فروشگاهی", value: "classic" as const },
+    { label: "مینیمال بدون کادر", value: "minimal" as const },
+    { label: "کادردار برجسته", value: "bordered" as const },
+  ],
+};
+
+/** فیلد مشترک «چیدمان نمایش»: ریل افقی یا شبکهٔ چندستونه */
+export const layoutField = {
+  type: "radio" as const,
+  label: "چیدمان نمایش",
+  options: [
+    { label: "اسکرولی", value: "scroll" as const },
+    { label: "شبکه‌ای", value: "grid" as const },
+  ],
+};
+
+/**
  * مقیاس مشترک گردی گوشه‌ها برای بلاک‌های تم.
  * کلاس‌ها همه لیترال‌اند (نام کلاس هرگز در زمان اجرا ساخته نمی‌شود).
  * کلید `custom` عمداً کلاس خالی دارد: رنگ/گردی سفارشی با استایل درون‌خطی می‌آید.

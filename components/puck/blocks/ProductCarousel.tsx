@@ -5,12 +5,18 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, isTone, sourceHref, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import { SectionHeader, isTone, sourceHref, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "./shared";
 import type { PuckEditProps } from "./product/shared";
 
 export interface ProductCarouselProps {
   productGroup?: ProductSource;
   limit?: number;
+  /** چیدمان: ریل افقی (پیش‌فرض امروز) یا شبکهٔ چندستونه */
+  layout?: "scroll" | "grid";
+  /** تعداد ستون‌ها در حالت شبکه */
+  columns?: 2 | 3 | 4;
+  /** استایل کارت محصول داخل این بلاک */
+  cardVariant?: ProductCardVariant;
   radius?: "md" | "lg";
   bgTone?: "white" | Tone;
   showSubtitle?: boolean;
@@ -38,6 +44,13 @@ const GROUP_META: Record<string, { heading: string; subtitle: string }> = {
 
 const FALLBACK_META = { heading: "محصولات", subtitle: "" };
 
+/** ستون‌های شبکه؛ کلاس‌ها لیترال‌اند و در زمان اجرا ساخته نمی‌شوند */
+const gridCols = {
+  2: "grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
+} as const;
+
 const radiusMap = {
   md: "rounded-2xl",
   lg: "rounded-3xl",
@@ -57,6 +70,9 @@ const bgMap: Record<"white" | Tone, string> = {
 export const ProductCarousel = ({
   productGroup,
   limit = 12,
+  layout = "scroll",
+  columns = 4,
+  cardVariant = "theme",
   radius = "lg",
   bgTone = "white",
   showSubtitle = true,
@@ -88,11 +104,19 @@ export const ProductCarousel = ({
         font={font}
         weight={weight}
       />
-      <ScrollRow wrap={Boolean(puck?.isEditing)}>
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" />
-        ))}
-      </ScrollRow>
+      {layout === "grid" ? (
+        <div className={cn("grid gap-3", gridCols[columns] ?? gridCols[4])}>
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" variant={cardVariant !== "theme" ? cardVariant : undefined} />
+          ))}
+        </div>
+      ) : (
+        <ScrollRow wrap={Boolean(puck?.isEditing)}>
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" variant={cardVariant !== "theme" ? cardVariant : undefined} />
+          ))}
+        </ScrollRow>
+      )}
     </section>
   );
 };

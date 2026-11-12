@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import type { Product } from "@/lib/catalog";
+import type { ProductCardVariant } from "@/components/puck/blocks/shared";
 import { themeCards } from "@/components/themes/cards";
 import { cn } from "@/lib/utils";
 import { AddToCart, StockHint } from "./add-to-cart";
@@ -61,8 +62,25 @@ export function MarketProductCard({
 }
 
 /** کارت محصول تم فروشگاه جاری؛ هر تم کارت خودش را دارد و بقیه از کارت مارکت استفاده می‌کنند */
-export function ProductCard(props: { product: Product; className?: string }) {
+export function ProductCard(props: {
+  product: Product;
+  className?: string;
+  /**
+   * استایل کارت. پیش‌فرض `theme` یعنی دقیقاً رفتار قبلی (کارت تم فعال)، پس
+   * همهٔ فراخوانی‌های موجود بدون تغییر رندر می‌شوند.
+   */
+  variant?: ProductCardVariant;
+}) {
   const { themeId } = useStore();
+  const { variant = "theme", ...cardProps } = props;
   const Card = themeCards[themeId] ?? MarketProductCard;
-  return <Card {...props} />;
+
+  if (variant === "classic") return <MarketProductCard {...cardProps} />;
+  if (variant === "minimal") {
+    return <Card {...cardProps} className={cn(cardProps.className, "!bg-transparent !ring-0 !shadow-none !p-1.5")} />;
+  }
+  if (variant === "bordered") {
+    return <Card {...cardProps} className={cn(cardProps.className, "ring-2 ring-zinc-300/80 shadow-md")} />;
+  }
+  return <Card {...cardProps} />;
 }
