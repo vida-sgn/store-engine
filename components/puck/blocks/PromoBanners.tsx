@@ -28,6 +28,8 @@ export interface PromoBannersProps {
   ctaText?: string;
   /** فونت متن بنرها */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
 }
 
 /**
@@ -131,6 +133,7 @@ export const PromoBanners = ({
   radius = "lg",
   ctaText,
   font = "sans",
+  weight,
 }: PromoBannersProps) => {
   const { basePath } = useStore();
   const group = BANNER_GROUPS[bannerGroup] ?? BANNER_GROUPS.top_pair;
@@ -185,7 +188,7 @@ export const PromoBanners = ({
   const CTA = textOr(ctaText, "خرید کنید");
 
   return (
-    <section dir="rtl" className={cn("my-6 grid gap-3", gridClass, fontClassFor(font))}>
+    <section dir="rtl" className={cn("my-6 grid gap-3", gridClass, fontClassFor(font, weight))}>
       {banners.map((item, i) => (
         <Link
           key={i}

@@ -462,3 +462,150 @@
   text-align: center;
   direction: ltr;
 }
+
+/* ==========================================================================
+   Round M — پنل تنظیمات به سبک فایل مرجع (Elementor)
+   --------------------------------------------------------------------------
+   1) جستجو و آکاردئون فقط با `display:none` کار می‌کنند تا هیچ فیلدی از فرم
+      Puck خارج نشود و مقدارهای نیمه‌کاره از دست نروند.
+   2) دکمهٔ بازنشانی هر ردیف absolute است، پس چیدمان ردیف‌ها را جابه‌جا نمی‌کند.
+   ========================================================================== */
+
+/* ردیف‌هایی که در تب فعال یا در نتیجهٔ جستجو نیستند */
+[data-builder-dark="true"] [data-field-hidden],
+[data-builder-dark="true"] [data-field-collapsed] {
+  display: none !important;
+}
+
+/* هر ردیف باید مرجع موقعیت دکمهٔ بازنشانی باشد */
+[data-builder-dark="true"] [data-field-row] {
+  position: relative;
+}
+[data-builder-dark="true"] [data-field-row]:hover {
+  background-color: rgb(39 39 42 / 0.45);
+}
+
+/* دکمهٔ کوچک «بازنشانی این گزینه» — فقط در هاور دیده می‌شود */
+[data-builder-dark="true"] .se-field-reset {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: #a1a1aa;
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+[data-builder-dark="true"] [data-field-row]:hover .se-field-reset,
+[data-builder-dark="true"] .se-field-reset:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+[data-builder-dark="true"] .se-field-reset:hover {
+  color: #c7d2fe;
+  border-color: #6366f1;
+  background: rgb(79 70 229 / 0.25);
+}
+
+/* سرتیتر آکاردئونی هر گروه فیلدها */
+[data-builder-dark="true"] .se-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 12px 5px;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #a1a1aa;
+  text-align: start;
+  background: linear-gradient(to bottom, rgb(24 24 27 / 0.9), transparent);
+  border-top: 1px solid #27272a;
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+[data-builder-dark="true"] .se-group-head:hover {
+  color: #e4e4e7;
+}
+[data-builder-dark="true"] .se-group-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #6366f1;
+  flex: 0 0 auto;
+}
+[data-builder-dark="true"] .se-group-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-builder-dark="true"] .se-group-chev {
+  flex: 0 0 auto;
+  font-size: 13px;
+  line-height: 1;
+  color: #71717a;
+  transition: transform 150ms ease;
+}
+[data-builder-dark="true"] .se-group-head[data-se-collapsed] .se-group-chev {
+  transform: rotate(-90deg);
+}
+
+/* سوییچ کپسولی فیلدهای بولی؛ ردیفش تک‌خطی می‌شود */
+[data-builder-dark="true"] [data-field-row][data-field-control="text"]:has([data-switch-mode]) {
+  display: flex;
+  align-items: center;
+  padding: 4px 12px;
+}
+[data-builder-dark="true"] [data-switch-mode] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+/* انتخابگر گرافیکی گونهٔ کارت + انتخاب دستی کالاها + پریست‌ها */
+[data-builder-dark="true"] [data-card-variant],
+[data-builder-dark="true"] [data-product-picker],
+[data-builder-dark="true"] [data-color-mode],
+[data-builder-dark="true"] [data-px-mode],
+[data-builder-dark="true"] [data-style-presets] {
+  width: 100%;
+}
+[data-builder-dark="true"] [data-picker-list]::-webkit-scrollbar {
+  width: 6px;
+}
+[data-builder-dark="true"] [data-picker-list]::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 9999px;
+}
+
+/* اسلایدرهای پنل (گردی/فاصله) هم‌رنگ پوستهٔ تیره */
+[data-builder-dark="true"] [data-px-mode] input[type="range"] {
+  accent-color: #6366f1;
+}
+
+/* کشوی خروجی JSON */
+[data-builder-dark="true"] [data-json-drawer] {
+  box-shadow: -24px 0 60px -20px rgb(0 0 0 / 0.75);
+}
+[data-builder-dark="true"] [data-json-body]::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+[data-builder-dark="true"] [data-json-body]::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 9999px;
+}

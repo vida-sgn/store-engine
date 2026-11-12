@@ -8,7 +8,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { customBg, fontClassFor, isHexColor, pxClassFor, textOr, type Tone } from "./shared";
+import { customBg, fontClassFor, isHexColor, manualProductsOf, pxClassFor, textOr, type Tone } from "./shared";
 import type { PuckEditProps } from "./product/shared";
 
 export interface FlashDealsProps {
@@ -26,6 +26,10 @@ export interface FlashDealsProps {
   showAllLink?: boolean;
   /** فونت عنوان بخش */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
+  /** کالاهای انتخاب‌دستی (شناسه‌ها)؛ خالی یعنی همان منبع گروه محصول */
+  manualProducts?: string[];
 }
 
 // TODO: عنوان و زیرعنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید،
@@ -103,11 +107,13 @@ export const FlashDeals = ({
   showSubtitle = true,
   showAllLink = true,
   font = "sans",
+  weight,
+  manualProducts,
   puck,
 }: FlashDealsProps & PuckEditProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
-  const products = getProducts("discounted", limit);
+  const products = manualProductsOf(catalog.products, manualProducts, limit) ?? getProducts("discounted", limit);
   if (!products.length) return <></>;
 
   const allHref = `${basePath}/category/all?sort=discount`;
@@ -122,7 +128,7 @@ export const FlashDeals = ({
     <section
       id="deals"
       dir="rtl"
-      className={cn("my-6 scroll-mt-32 overflow-hidden p-3 md:p-4", radiusClass, bgClass, fontClassFor(font))}
+      className={cn("my-6 scroll-mt-32 overflow-hidden p-3 md:p-4", radiusClass, bgClass, fontClassFor(font, weight))}
       style={customBg(bgTone)}
     >
       <div className={cn("flex flex-col gap-3 md:flex-row md:items-stretch", onBg)}>

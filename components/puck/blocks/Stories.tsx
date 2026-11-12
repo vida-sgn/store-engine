@@ -30,6 +30,8 @@ export interface Story {
 export interface StoriesProps {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   size?: "small" | "medium" | "large";
   ringTone?: Tone;
   shape?: "circle" | "rounded";
@@ -386,6 +388,7 @@ export const Stories = ({
   background = "none",
   bgCustom,
   font,
+  weight,
 }: StoriesProps) => {
   const { shopSlug } = useStore();
   const [stories, setStories] = useState<Story[]>(SAMPLE_STORIES);
@@ -451,7 +454,7 @@ export const Stories = ({
   const surf = background === "custom" ? null : toneSurface(background);
 
   return (
-    <section dir="rtl" className={cn("my-4", surf && [surf.bg, surf.base])} style={{ ...customBg(background, bgCustom), ...fontStyle(font) }}>
+    <section dir="rtl" className={cn("my-4", surf && [surf.bg, surf.base])} style={{ ...customBg(background, bgCustom), ...fontStyle(font, weight) }}>
       <h2 className="sr-only">استوری‌ها</h2>
       <ul className={cn("flex overflow-x-auto px-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden", gp)}>
         {stories.map((story, i) => {

@@ -19,6 +19,8 @@ export interface TextEditorProps {
   size?: TextEditorSize;
   /** فونت متن یا فونت تیتر تم */
   font?: TextEditorFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** تقسیم متن به ستون‌های روزنامه‌ای */
   columns?: TextEditorColumns;
   /** فاصله بین ستون‌ها */
@@ -74,6 +76,7 @@ export const TextEditor = ({
   tone = "zinc",
   size = "md",
   font = "sans",
+  weight,
   columns = 1,
   gap = "md",
   background = "none",
@@ -90,13 +93,13 @@ export const TextEditor = ({
   return (
     <section
       dir="rtl"
-      className={cn("my-4", alignClass[align], toneBgClass(background), fontClassFor(font))}
+      className={cn("my-4", alignClass[align], toneBgClass(background), fontClassFor(font, weight))}
       style={customBg(background)}
     >
       <div
         className={cn(
           sizeClass[size],
-          fontClassFor(font),
+          fontClassFor(font, weight),
           toneText(tone),
           columnsClass[columns],
           columns > 1 && gapClass[gap]

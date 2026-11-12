@@ -23,6 +23,8 @@ export interface ProductListingProps {
   background?: "none" | Tone | string;
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
 }
 
 const gridCols = {
@@ -153,14 +155,14 @@ const MarketListing = ({ showCategoryChips = true, columns = 5 }: ProductListing
 };
 
 /** صفحه دسته/جستجو؛ هر تم چیدمان خودش را دارد (فیلتر کناری، نمای فهرستی، درخت دسته و …) */
-export const ProductListing = ({ background = "none", font, ...props }: ProductListingProps) => {
+export const ProductListing = ({ background = "none", font, weight, ...props }: ProductListingProps) => {
   const { themeId } = useStore();
   const Variant = themeListings[themeId] ?? MarketListing;
   const surf = toneSurface(background);
   /** رنگ سفارشی (هگز) کلاس ندارد؛ با استایل درون‌خطی روی همان قاب می‌آید */
   const custom = customBg(background);
   /** فونت انتخابی؛ «معمولی» استایلی نمی‌دهد تا پیش‌فرض دست‌نخورده بماند */
-  const fontCss = fontStyle(font);
+  const fontCss = fontStyle(font, weight);
   // چیدمان هر تم جداست و رنگ متنش را خودش تعیین می‌کند؛ پس تن به‌صورت قاب دور صفحه می‌آید
   // و محتوا روی سطح صفحهٔ خودش (bg-page) می‌ماند تا روی هر تمی خوانا باشد.
   // بدون قاب و بدون فونت، همان DOM قبلی برمی‌گردد (بدون هیچ wrapper اضافه).

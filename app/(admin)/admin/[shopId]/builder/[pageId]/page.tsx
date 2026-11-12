@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { Copy, Trash2 } from "lucide-react";
+import { Copy, Search, Trash2, X } from "lucide-react";
 import { useParams } from "next/navigation";
 import { Puck, usePuck, type Data } from "@measured/puck";
 import "@measured/puck/puck.css";
 import { cn } from "@/lib/utils";
 import { getPuckConfigForTheme } from "@/components/puck/puck.config";
+import { STYLE_PRESETS } from "@/components/puck/blocks/shared";
 import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
 import { StoreProvider } from "@/components/storefront/store-context";
 import { getCatalog } from "@/lib/catalog";
@@ -121,6 +122,7 @@ const SOURCE_FIELDS = new Set([
   "source",
   "bannerGroup",
   "cardVariant",
+  "manualProducts",
   "items",
   "panels",
   "tiles",
@@ -184,12 +186,107 @@ const controlKind = (row: HTMLElement): string => {
 };
 
 /**
- * هدر دست‌ساز بالای پنل تنظیمات: نام بلاک انتخاب‌شده، دکمه‌های تکثیر/حذف و
- * نوار تب‌ها. وقتی ریشه (صفحه) انتخاب است selectedItem تهی است، پس هدر و تب‌ها
- * نشان داده نمی‌شوند و فقط فیلدهای صفحه با همان فضای خالی انتها نمایش داده می‌شوند.
+ * گروه‌بندی آکاردئونی فیلدها. هر فیلد فقط یک گروه دارد و هر گروه یک سرتیتر
+ * تاشو در بالای ردیف‌های خودش می‌گیرد؛ ترتیب گروه‌ها همان ترتیب رسیدن اولین
+ * فیلدشان در `fields` است، پس چیدمان هر بلاک دست‌نخورده می‌ماند.
+ */
+const FIELD_GROUPS: { id: string; label: string }[] = [
+  { id: "text", label: "متن و محتوا" },
+  { id: "color", label: "رنگ و پس‌زمینه" },
+  { id: "type", label: "تایپوگرافی" },
+  { id: "shape", label: "کادر، گردی و فاصله" },
+  { id: "layout", label: "چیدمان و نمایش" },
+  { id: "source", label: "منبع کالا" },
+  { id: "other", label: "سایر تنظیمات" },
+];
+
+const GROUP_OF_FIELD: Record<string, string> = {
+  heading: "text",
+  title: "text",
+  subtitle: "text",
+  text: "text",
+  body: "text",
+  points: "text",
+  caption: "text",
+  alt: "text",
+  eyebrow: "text",
+  badge: "text",
+  centerText: "text",
+  emptyText: "text",
+  buttonText: "text",
+  ctaText: "text",
+  secondaryText: "text",
+  guaranteeText: "text",
+  deliveryText: "text",
+  descriptionTitle: "text",
+  specsTitle: "text",
+  reviewsTitle: "text",
+  searchPlaceholder: "text",
+  link: "text",
+  buttonLink: "text",
+  secondaryLink: "text",
+  imageUrl: "text",
+  videoId: "text",
+  location: "text",
+  background: "color",
+  bgTone: "color",
+  tone: "color",
+  ringTone: "color",
+  font: "type",
+  weight: "type",
+  size: "type",
+  radius: "shape",
+  padding: "shape",
+  gap: "shape",
+  frame: "shape",
+  frameShape: "shape",
+  shape: "shape",
+  outline: "shape",
+  layout: "layout",
+  columns: "layout",
+  direction: "layout",
+  contentWidth: "layout",
+  minHeight: "layout",
+  justify: "layout",
+  align: "layout",
+  objectFit: "layout",
+  interval: "layout",
+  iconSize: "layout",
+  showControls: "layout",
+  autoplay: "layout",
+  muted: "layout",
+  loop: "layout",
+  productGroup: "source",
+  source: "source",
+  bannerGroup: "source",
+  manualProducts: "source",
+  limit: "source",
+  items: "source",
+  panels: "source",
+  tiles: "source",
+};
+
+const groupOfField = (name: string): string => GROUP_OF_FIELD[name] ?? "other";
+
+/** فیلدهای ظاهری؛ «کپی استایل» فقط همین‌ها را برمی‌دارد */
+const styleKeysOf = (names: string[]) => names.filter((name) => tabOfField(name) === "style");
+
+/** دکمه‌های کوچک هدر پنل (کپی/چسباندن استایل، بازنشانی، خروجی JSON) */
+const headerButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/15 hover:text-indigo-200 disabled:cursor-not-allowed disabled:opacity-40";
+
+const dangerButtonClass =
+  "inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-300 transition hover:border-red-500 hover:bg-red-500/15 hover:text-red-300";
+
+/**
+ * هدر دست‌ساز بالای پنل تنظیمات + نوار تب + ابزارهای سبک المنتور.
+ *
+ * همهٔ کارهای سنگین (جستجو، آکاردئون، بازنشانی هر فیلد) روی DOM انجام می‌شود و
+ * فقط ویژگی (attribute) عوض می‌کند؛ هیچ ردیفی unmount نمی‌شود، پس binding فرم
+ * Puck و مقدارهای نیمه‌کاره دست‌نخورده می‌مانند.
  */
 function FieldsWithActions({ children }: { children: ReactNode }) {
-  const { selectedItem, getSelectorForId, config, dispatch } = usePuck();
+  const { selectedItem, getSelectorForId, config, dispatch, appState } = usePuck();
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
   const panelRef = useRef<HTMLDivElement | null>(null);
 
@@ -200,6 +297,16 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   const fieldNames = useMemo(() => {
     const fields = selectedItem ? config.components[selectedType ?? ""]?.fields : config.root?.fields;
     return fields ? Object.keys(fields) : [];
+  }, [config, selectedItem, selectedType]);
+
+  /** عنوان فارسی هر فیلد؛ جستجو هم روی عنوان کار می‌کند و هم روی کلید انگلیسی */
+  const fieldLabels = useMemo(() => {
+    const fields = selectedItem ? config.components[selectedType ?? ""]?.fields : config.root?.fields;
+    const map: Record<string, string> = {};
+    for (const [key, field] of Object.entries(fields ?? {})) {
+      map[key] = typeof (field as { label?: unknown }).label === "string" ? (field as { label: string }).label : "";
+    }
+    return map;
   }, [config, selectedItem, selectedType]);
 
   const tabs = useMemo(
@@ -216,32 +323,223 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   const activeTab = tabs.some((tab) => tab.id === preferredTab) ? preferredTab : (tabs[0]?.id ?? "layout");
   const showTabs = tabs.length > 1;
 
+  const [query, setQuery] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  const [copiedStyle, setCopiedStyle] = useState<Record<string, unknown> | null>(null);
+  const [jsonOpen, setJsonOpen] = useState(false);
+  const [jsonScope, setJsonScope] = useState<"page" | "block">("page");
+  const [collapsed, setCollapsed] = useState<string[]>([]);
+
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const notify = useCallback((message: string) => {
+    setToast(message);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2600);
+  }, []);
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
+
+  const normalizedQuery = query.trim();
+  const matches = useCallback(
+    (name: string) => {
+      if (!normalizedQuery) return true;
+      const label = fieldLabels[name] ?? "";
+      return label.includes(normalizedQuery) || name.toLowerCase().includes(normalizedQuery.toLowerCase());
+    },
+    [fieldLabels, normalizedQuery]
+  );
+
+  /** نوشتن چند prop روی بلاک انتخاب‌شده (پریست‌ها، چسباندن استایل، بازنشانی) */
+  const replaceProps = useCallback(
+    (patch: Record<string, unknown>) => {
+      if (!selectedItem || !selector) return;
+      dispatch({
+        type: "replace",
+        destinationIndex: selector.index,
+        destinationZone: selector.zone,
+        data: { ...selectedItem, props: { ...selectedItem.props, ...patch } },
+      });
+    },
+    [dispatch, selectedItem, selector]
+  );
+
+  const resetField = useCallback(
+    (name: string) => {
+      if (selectedItem && selectedType) {
+        const defaults = config.components[selectedType]?.defaultProps as Record<string, unknown> | undefined;
+        if (!defaults || defaults[name] === undefined) {
+          notify("این فیلد مقدار پیش‌فرض ندارد.");
+          return;
+        }
+        replaceProps({ [name]: defaults[name] });
+        notify(`«${fieldLabels[name] || name}» به پیش‌فرض برگشت.`);
+        return;
+      }
+      const defaults = config.root?.defaultProps as Record<string, unknown> | undefined;
+      if (!defaults || defaults[name] === undefined) {
+        notify("این فیلد مقدار پیش‌فرض ندارد.");
+        return;
+      }
+      dispatch({
+        type: "replaceRoot",
+        root: { ...appState.data.root, props: { ...appState.data.root.props, [name]: defaults[name] } },
+      });
+      notify(`«${fieldLabels[name] || name}» به پیش‌فرض برگشت.`);
+    },
+    [appState.data.root, config, dispatch, fieldLabels, notify, replaceProps, selectedItem, selectedType]
+  );
+
+  const copyStyle = useCallback(() => {
+    if (!selectedItem) return;
+    const keys = styleKeysOf(fieldNames);
+    const snapshot: Record<string, unknown> = {};
+    for (const key of keys) snapshot[key] = selectedItem.props[key];
+    setCopiedStyle(snapshot);
+    notify(`استایل این بلاک کپی شد (${keys.length} مورد).`);
+  }, [fieldNames, notify, selectedItem]);
+
+  const pasteStyle = useCallback(() => {
+    if (!copiedStyle) {
+      notify("اول استایل یک بلاک را کپی کنید.");
+      return;
+    }
+    const patch: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(copiedStyle)) {
+      if (fieldNames.includes(key)) patch[key] = value;
+    }
+    if (Object.keys(patch).length === 0) {
+      notify("این بلاک هیچ فیلد ظاهری مشترکی با استایل کپی‌شده ندارد.");
+      return;
+    }
+    replaceProps(patch);
+    notify(`استایل روی این بلاک اعمال شد (${Object.keys(patch).length} مورد).`);
+  }, [copiedStyle, fieldNames, notify, replaceProps]);
+
+  const resetBlock = useCallback(() => {
+    if (!selectedItem || !selectedType) return;
+    const defaults = (config.components[selectedType]?.defaultProps ?? {}) as Record<string, unknown>;
+    replaceProps(defaults);
+    notify("بلاک به پیش‌فرض قالب برگشت.");
+  }, [config, notify, replaceProps, selectedItem, selectedType]);
+
   /**
    * Puck هر فیلد را در یک ردیف با کلاس `_PuckFields-field` می‌گذارد و ترتیبشان
-   * دقیقاً همان ترتیب کلیدهای `fields` است. این‌جا هر ردیف را با نام فیلد و تبش
-   * علامت می‌زنیم تا CSS بتواند تب‌های غیرفعال را `display:none` کند — بدون
-   * unmount کردن `children`؛ پس state و binding فرم Puck دست‌نخورده می‌ماند.
+   * دقیقاً همان ترتیب کلیدهای `fields` است. این‌جا هر ردیف را با نام فیلد، تب،
+   * گروه آکاردئونی و نتیجهٔ جستجو علامت می‌زنیم تا CSS تب‌ها/گروه‌ها/جستجو را
+   * فقط با `display:none` مدیریت کند — بدون unmount کردن `children`.
    */
   useEffect(() => {
     const root = panelRef.current;
     if (!root || fieldNames.length === 0) return;
-    /**
-     * ردیف‌های سطح بالا: هر ردیف فیلد یک `_PuckFields-field` است؛ ردیف‌های تودرتو
-     * (مثل فیلدهای داخل یک آیتم آرایه) والدشان خودشان یک ردیف فیلد است و کنار
-     * گذاشته می‌شوند، وگرنه تعدادشان با تعداد کلیدها جور درنمی‌آمد.
-     */
     const rows = Array.from(root.querySelectorAll<HTMLElement>('[class*="PuckFields-field"]')).filter(
       (el) => !el.parentElement?.closest('[class*="PuckFields-field"]')
     );
     // اگر ساختار DOM با انتظار ما یکی نبود، هیچ فیلدی پنهان نمی‌شود (امن‌ترین حالت)
     if (rows.length !== fieldNames.length) return;
+
     rows.forEach((row, index) => {
       const name = fieldNames[index];
+      const tab = tabOfField(name);
       row.setAttribute("data-field-row", name);
-      row.setAttribute("data-field-tab", tabOfField(name));
+      row.setAttribute("data-field-tab", tab);
       row.setAttribute("data-field-control", controlKind(row));
+      row.setAttribute("data-field-group", groupOfField(name));
+      const hit = matches(name) && (normalizedQuery ? true : tab === activeTab || !showTabs);
+      row.toggleAttribute("data-field-hidden", !hit);
+      row.toggleAttribute("data-field-collapsed", collapsed.includes(groupOfField(name)));
+    });
+
+    /*
+      دکمهٔ «بازنشانی» هر ردیف: چون Puck ردیف‌ها را خودش می‌سازد، دکمه را یک‌بار
+      به انتهای ردیف اضافه می‌کنیم (کاملاً absolute، پس چیدمان را جابه‌جا نمی‌کند)
+      و کلیک‌ها را با delegation روی همین پنل می‌گیریم. اگر React ردیف را از نو
+      بسازد، در رندر بعدی دوباره اضافه می‌شود.
+    */
+    rows.forEach((row, index) => {
+      if (row.querySelector("[data-se-reset]")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.seReset = fieldNames[index];
+      button.setAttribute("aria-label", "بازنشانی این گزینه به پیش‌فرض");
+      button.setAttribute("title", "بازنشانی این گزینه");
+      button.className = "se-field-reset";
+      button.textContent = "↺";
+      row.appendChild(button);
     });
   });
+
+  /**
+   * آکاردئون: سرتیتر هر گروه یک‌بار بالای اولین ردیفِ **همان تب** تزریق می‌شود.
+   * ردیف‌های تب‌های دیگر پنهان‌اند، پس سرتیترشان هم نباید بماند؛ وگرنه یک
+   * سرتیتر بی‌محتوا بالای فهرست دیده می‌شد.
+   */
+  useEffect(() => {
+    const root = panelRef.current;
+    if (!root || fieldNames.length === 0 || normalizedQuery) return;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-field-row]"));
+    if (rows.length !== fieldNames.length) return;
+    const activeRows = rows.filter((row) => !showTabs || row.getAttribute("data-field-tab") === activeTab);
+
+    const wanted: string[] = [];
+    activeRows.forEach((row) => {
+      const group = row.getAttribute("data-field-group") ?? "other";
+      if (!wanted.includes(group)) wanted.push(group);
+    });
+
+    // سرتیترهای قدیمی (گروه‌هایی که دیگر فیلدی ندارند) پاک می‌شوند
+    root.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => {
+      if (!wanted.includes(head.dataset.seGroup ?? "")) head.remove();
+    });
+
+    activeRows.forEach((row) => {
+      const group = row.getAttribute("data-field-group") ?? "other";
+      if (root.querySelector(`[data-se-group="${group}"]`)) return;
+      const meta = FIELD_GROUPS.find((item) => item.id === group);
+      const head = document.createElement("button");
+      head.type = "button";
+      head.dataset.seGroup = group;
+      head.className = "se-group-head";
+      head.innerHTML = `<span class="se-group-dot"></span><span class="se-group-label">${
+        meta?.label ?? "سایر تنظیمات"
+      }</span><span class="se-group-chev">⌄</span>`;
+      row.parentElement?.insertBefore(head, row);
+    });
+  });
+
+  /**
+   * وضعیت تاشو بودن گروه‌ها روی خود ردیف‌ها نوشته می‌شود (attribute، نه حذف
+   * المان) تا باز و بسته کردن گروه هیچ فیلدی را از فرم Puck خارج نکند.
+   */
+  useEffect(() => {
+    const root = panelRef.current;
+    if (!root) return;
+    root.querySelectorAll<HTMLElement>("[data-field-row]").forEach((row) => {
+      row.toggleAttribute("data-field-collapsed", collapsed.includes(row.getAttribute("data-field-group") ?? "other"));
+    });
+    root.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => {
+      const isCollapsed = collapsed.includes(head.dataset.seGroup ?? "");
+      head.toggleAttribute("data-se-collapsed", isCollapsed);
+      head.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+    });
+  }, [collapsed]);
+
+  const onPanelClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    const reset = target.closest<HTMLElement>("[data-se-reset]");
+    if (reset?.dataset.seReset) {
+      event.preventDefault();
+      event.stopPropagation();
+      resetField(reset.dataset.seReset);
+      return;
+    }
+    const head = target.closest<HTMLElement>("[data-se-group]");
+    if (head?.dataset.seGroup) {
+      event.preventDefault();
+      const id = head.dataset.seGroup;
+      setCollapsed((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    }
+  };
 
   /**
    * نوار شناور پایین صفحه (fixed، ۴۲px ارتفاع + ۱۶px فاصله از لبه) روی انتهای پنل تنظیمات
@@ -249,10 +547,141 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
    * این فضای خالی انتهای فیلدها تضمین می‌کند آخرین فیلد همیشه بالای نوار بماند.
    */
   const body = (
-    <div ref={panelRef} data-active-tab={selectedItem ? activeTab : "all"} className="pb-36">
+    <div
+      ref={panelRef}
+      data-active-tab={selectedItem ? (normalizedQuery ? "all" : activeTab) : "all"}
+      data-search={normalizedQuery ? "on" : "off"}
+      onClick={onPanelClick}
+      className="pb-36"
+    >
       {children}
     </div>
   );
+
+  const jsonValue = useMemo(() => {
+    if (jsonScope === "block" && selectedItem) return selectedItem;
+    return appState.data;
+  }, [appState.data, jsonScope, selectedItem]);
+  const jsonText = useMemo(() => JSON.stringify(jsonValue, null, 2), [jsonValue]);
+
+  const searchBar = (
+    <div className="relative mb-2" dir="rtl">
+      <Search className="pointer-events-none absolute top-1/2 start-2.5 size-3.5 -translate-y-1/2 text-zinc-500" aria-hidden />
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="جستجو در تنظیمات…"
+        aria-label="جستجو در تنظیمات"
+        data-settings-search
+        className="h-8 w-full rounded-lg border border-zinc-700 bg-zinc-900 ps-8 pe-8 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+      />
+      {normalizedQuery ? (
+        <button
+          type="button"
+          onClick={() => setQuery("")}
+          aria-label="پاک کردن جستجو"
+          className="absolute top-1/2 end-1.5 grid size-5 -translate-y-1/2 place-items-center rounded-md text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+        >
+          <X className="size-3.5" aria-hidden />
+        </button>
+      ) : null}
+    </div>
+  );
+
+  const toastBox = toast ? (
+    <div
+      role="status"
+      data-builder-toast
+      className="pointer-events-none fixed bottom-24 left-1/2 z-[100000] -translate-x-1/2 rounded-full border border-zinc-700 bg-zinc-900/95 px-4 py-2 text-xs font-medium text-zinc-100 shadow-xl backdrop-blur"
+    >
+      {toast}
+    </div>
+  ) : null;
+
+  const jsonDrawer = jsonOpen ? (
+    <div className="fixed inset-0 z-[100001] flex" dir="rtl">
+      <button
+        type="button"
+        aria-label="بستن خروجی JSON"
+        onClick={() => setJsonOpen(false)}
+        className="flex-1 bg-black/60 backdrop-blur-sm"
+      />
+      <aside data-json-drawer className="flex w-[min(92vw,34rem)] flex-col gap-3 border-s border-zinc-700 bg-zinc-950 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-bold text-zinc-100">خروجی JSON</span>
+          <button type="button" onClick={() => setJsonOpen(false)} className={headerButtonClass}>
+            بستن
+          </button>
+        </div>
+        <div className="flex gap-1 rounded-lg bg-zinc-900 p-1" role="tablist" aria-label="دامنه خروجی">
+          {(
+            [
+              { id: "page", label: "کل صفحه" },
+              { id: "block", label: "بلاک انتخاب‌شده" },
+            ] as const
+          ).map((scope) => (
+            <button
+              key={scope.id}
+              type="button"
+              role="tab"
+              aria-selected={jsonScope === scope.id}
+              disabled={scope.id === "block" && !selectedItem}
+              onClick={() => setJsonScope(scope.id)}
+              className={cn(
+                "flex-1 rounded-md px-2 py-1 text-xs font-medium transition disabled:opacity-40",
+                jsonScope === scope.id ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-100"
+              )}
+            >
+              {scope.label}
+            </button>
+          ))}
+        </div>
+        <pre
+          data-json-body
+          dir="ltr"
+          className="max-h-[55vh] flex-1 overflow-auto rounded-lg border border-zinc-800 bg-zinc-900/70 p-3 font-mono text-[11px] leading-5 text-zinc-200"
+        >
+          {jsonText}
+        </pre>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(jsonText);
+                notify("JSON در کلیپ‌بورد کپی شد.");
+              } catch {
+                notify("کپی به کلیپ‌بورد ممکن نشد.");
+              }
+            }}
+            className={headerButtonClass}
+          >
+            <Copy className="size-3.5" aria-hidden />
+            کپی JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const blob = new Blob([jsonText], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = `${jsonScope === "page" ? "page" : (selectedType ?? "block")}.json`;
+              document.body.appendChild(link);
+              link.click();
+              link.remove();
+              setTimeout(() => URL.revokeObjectURL(url), 1500);
+              notify("فایل JSON دانلود شد.");
+            }}
+            className={headerButtonClass}
+          >
+            دانلود فایل
+          </button>
+        </div>
+      </aside>
+    </div>
+  ) : null;
 
   // ریشه (صفحه) انتخاب است: تنظیمات کلی صفحه، بدون دکمهٔ تکثیر/حذف و بدون تب
   if (!selectedItem || !selector) {
@@ -264,40 +693,66 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
             این تنظیمات روی همهٔ بخش‌های همین صفحه اعمال می‌شود.
           </span>
         </div>
+        {searchBar}
         {body}
+        {toastBox}
+        {jsonDrawer}
       </div>
     );
   }
 
   const label = config.components[selectedItem.type]?.label ?? selectedItem.type;
+  const styleKeys = styleKeysOf(fieldNames);
+  const visibleGroupIds = FIELD_GROUPS.map((group) => group.id).filter((id) =>
+    fieldNames.some((name) => groupOfField(name) === id && (tabOfField(name) === activeTab || !showTabs))
+  );
 
   return (
     <>
-      <div
-        dir="rtl"
-        className="mb-2 flex flex-col items-stretch gap-1.5 border-b border-zinc-800 pt-3 pb-2 sm:flex-row sm:items-center sm:justify-between sm:gap-2"
-      >
-        <span className="min-w-0 truncate text-sm font-bold text-zinc-100">{label}</span>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() =>
-              dispatch({ type: "duplicate", sourceIndex: selector.index, sourceZone: selector.zone })
-            }
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/15 hover:text-indigo-200"
-          >
-            <Copy className="size-4" aria-hidden />
-            <span>تکثیر</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => dispatch({ type: "remove", index: selector.index, zone: selector.zone })}
-            className="inline-flex items-center gap-2 rounded-lg border border-zinc-700 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-zinc-300 transition hover:border-red-500 hover:bg-red-500/15 hover:text-red-300"
-          >
-            <Trash2 className="size-4" aria-hidden />
-            <span>حذف</span>
-          </button>
+      <div dir="rtl" className="mb-2 flex flex-col gap-2 border-b border-zinc-800 pt-3 pb-2">
+        <div className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-sm font-bold text-zinc-100">{label}</span>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button type="button" onClick={copyStyle} title="کپی استایل این بلاک" className={headerButtonClass}>
+              <Copy className="size-3.5" aria-hidden />
+              کپی استایل
+            </button>
+            <button
+              type="button"
+              onClick={pasteStyle}
+              disabled={!copiedStyle}
+              title="چسباندن استایل کپی‌شده"
+              className={headerButtonClass}
+            >
+              چسباندن
+            </button>
+            <button type="button" onClick={resetBlock} title="بازنشانی بلاک به پیش‌فرض" className={headerButtonClass}>
+              بازنشانی
+            </button>
+            <button type="button" onClick={() => setJsonOpen(true)} title="خروجی JSON" className={headerButtonClass}>
+              JSON
+            </button>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: "duplicate", sourceIndex: selector.index, sourceZone: selector.zone })}
+              title="تکثیر بلاک"
+              className={headerButtonClass}
+            >
+              <Copy className="size-3.5" aria-hidden />
+              تکثیر
+            </button>
+            <button
+              type="button"
+              onClick={() => dispatch({ type: "remove", index: selector.index, zone: selector.zone })}
+              title="حذف بلاک"
+              className={dangerButtonClass}
+            >
+              <Trash2 className="size-3.5" aria-hidden />
+              حذف
+            </button>
+          </div>
         </div>
+        {searchBar}
       </div>
 
       {showTabs ? (
@@ -305,7 +760,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
           dir="rtl"
           role="tablist"
           aria-label="گروه تنظیمات بلاک"
-          className="mb-3 flex items-stretch gap-1 rounded-xl bg-zinc-950/60 p-1 ring-1 ring-zinc-800"
+          className="mb-2 flex items-stretch gap-1 rounded-xl bg-zinc-950/60 p-1 ring-1 ring-zinc-800"
         >
           {tabs.map((tab) => {
             const active = activeTab === tab.id;
@@ -319,9 +774,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
                 onClick={() => setPicked({ id: selectionId, tab: tab.id })}
                 className={cn(
                   "flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors",
-                  active
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                  active ? "bg-indigo-600 text-white shadow-sm" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
                 )}
               >
                 {tab.label}
@@ -331,7 +784,49 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
         </div>
       ) : null}
 
+      {activeTab === "style" && styleKeys.length > 0 && !normalizedQuery ? (
+        <div data-style-preset-bar className="mb-2 rounded-xl border border-zinc-800 bg-zinc-950/40 p-2" dir="rtl">
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="text-[11px] font-medium text-zinc-400">پریست‌های آماده سبک</span>
+            <span className="text-[10px] text-zinc-600">فقط ظاهر</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {STYLE_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                type="button"
+                data-style-preset={preset.id}
+                onClick={() => {
+                  const patch: Record<string, unknown> = {};
+                  for (const [key, value] of Object.entries(preset.props)) {
+                    if (fieldNames.includes(key)) patch[key] = value;
+                  }
+                  if (Object.keys(patch).length === 0) {
+                    notify("این بلاک فیلد ظاهری قابل اعمال ندارد.");
+                    return;
+                  }
+                  replaceProps(patch);
+                  notify(`پریست «${preset.label}» اعمال شد.`);
+                }}
+                className="flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-800/60 px-2 py-1.5 text-[11px] text-zinc-300 transition hover:border-indigo-400 hover:text-indigo-100"
+              >
+                <span className="size-2.5 shrink-0 rounded-full" style={{ background: preset.dot }} />
+                <span className="truncate">{preset.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {normalizedQuery && visibleGroupIds.length === 0 ? (
+        <p className="mb-2 rounded-lg border border-dashed border-zinc-700 px-3 py-2 text-center text-[11px] text-zinc-400">
+          چیزی با «{normalizedQuery}» پیدا نشد. مثلاً: رنگ، گردی، وزن، متن.
+        </p>
+      ) : null}
+
       {body}
+      {toastBox}
+      {jsonDrawer}
     </>
   );
 }
@@ -344,10 +839,11 @@ function storefrontHref(shopSlug: string, pageId: string, pageData: PageData | n
   return `${base}/${pageId}`;
 }
 
-type SaveState = "idle" | "saving" | "saved" | "error";
+type SaveState = "idle" | "saving" | "saved" | "error" | "dirty";
 
 const saveStateLabels: Record<SaveState, string> = {
   idle: "",
+  dirty: "تغییرات ذخیره‌نشده",
   saving: "در حال انتشار…",
   saved: "منتشر شد ✓",
   error: "انتشار ناموفق بود!",
@@ -406,6 +902,8 @@ export default function BuilderPage() {
 
   const [loaded, setLoaded] = useState<{ key: string; data: Data } | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  /** آیا از آخرین انتشار تغییری مانده است؟ (نشانگر وضعیت نوار پایین) */
+  const [dirty, setDirty] = useState(false);
   const [previewProduct, setPreviewProduct] = useState<number | null>(null);
   const [preview, setPreview] = useState<{ key: string; data: PageData | null } | null>(null);
   const previewKey = `${pageId}/${previewProduct ?? ""}`;
@@ -470,6 +968,7 @@ export default function BuilderPage() {
           body: JSON.stringify(data),
         });
         if (!res.ok) throw new Error(await res.text());
+        setDirty(false);
         setSaveState("saved");
       } catch {
         setSaveState("error");
@@ -496,6 +995,13 @@ export default function BuilderPage() {
             config={activeConfig}
             data={initialData}
             onPublish={handlePublish}
+            /**
+             * هر تغییری که به داده دست بزند «ذخیره‌نشده» را روشن می‌کند؛
+             * تغییرهای صرفاً رابط کاربری (`setUi`) حساب نمی‌شوند.
+             */
+            onAction={(action) => {
+              if (action.type !== "setUi") setDirty(true);
+            }}
             overrides={overrides}
           />
         </PageDataProvider>
@@ -552,19 +1058,26 @@ export default function BuilderPage() {
           رنگ‌ها
         </button>
 
-        {saveState !== "idle" && (
-          <span
-            className={
-              saveState === "error"
-                ? "font-medium text-red-600"
-                : saveState === "saved"
-                  ? "font-medium text-emerald-600"
-                  : "text-slate-500"
-            }
-          >
-            {saveStateLabels[saveState]}
-          </span>
-        )}
+        {(() => {
+          const state: SaveState = saveState === "saving" || saveState === "error" ? saveState : dirty ? "dirty" : saveState;
+          if (state === "idle") return null;
+          return (
+            <span
+              data-save-state={state}
+              className={
+                state === "error"
+                  ? "font-medium text-red-600"
+                  : state === "saved"
+                    ? "font-medium text-emerald-600"
+                    : state === "dirty"
+                      ? "font-medium text-amber-600"
+                      : "text-slate-500"
+              }
+            >
+              {saveStateLabels[state]}
+            </span>
+          );
+        })()}
         {pageId === "product" && (
           <label className="flex items-center gap-2 text-slate-600">
             پیش‌نمایش با

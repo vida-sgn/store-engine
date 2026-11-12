@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useStore } from "@/components/storefront/store-context";
 import { formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, customBg, fontClassFor, isHexColor, isTone, pxClassFor, textOr, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import { SectionHeader, customBg, fontClassFor, isHexColor, isTone, manualProductsOf, pxClassFor, textOr, toneSurface, type SectionFont, type SectionWeight, type Tone } from "./shared";
 
 export interface RankedProductsProps {
   /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
@@ -21,6 +21,8 @@ export interface RankedProductsProps {
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
   weight?: SectionWeight;
+  /** کالاهای انتخاب‌دستی (شناسه‌ها)؛ خالی یعنی همان منبع گروه محصول */
+  manualProducts?: string[];
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
@@ -47,6 +49,7 @@ const bgMap: Record<"white" | Tone, string> = {
 
 export const RankedProducts = ({
   heading,
+  manualProducts,
   limit = 12,
   radius = "lg",
   bgTone = "white",
@@ -57,7 +60,7 @@ export const RankedProducts = ({
 }: RankedProductsProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
-  const products = getProducts("bestsellers", limit);
+  const products = manualProductsOf(catalog.products, manualProducts, limit) ?? getProducts("bestsellers", limit);
   if (!products.length) return <></>;
 
   const radiusClass = pxClassFor(radiusMap, radius) || radiusMap.lg;

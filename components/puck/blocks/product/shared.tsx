@@ -12,14 +12,11 @@ export function NeedsContext({ label }: { label: string }) {
   );
 }
 
-export const booleanField = (label: string) => ({
-  type: "radio" as const,
-  label,
-  options: [
-    { label: "نمایش", value: true },
-    { label: "مخفی", value: false },
-  ],
-});
+/**
+ * فیلد بولی بلاک‌های محصول. از Round M سوییچ کپسولی است (نه رادیوی
+ * «نمایش/مخفی») و همان مقدار `boolean` قبلی را می‌نویسد.
+ */
+export { switchField as booleanField } from "../shared";
 
 /**
  * پراپی که Puck به هر کامپوننت می‌دهد: در ادیتور `isEditing: true` و در

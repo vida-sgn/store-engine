@@ -30,6 +30,8 @@ export interface SideCard {
 export interface HeroSliderProps {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   interval?: number;
   size?: "small" | "medium" | "large";
   /** گردی گوشه‌ها: پریست (`md`/`lg`/`xl`) یا عدد پیکسلی سفارشی */
@@ -213,6 +215,7 @@ export const HeroSlider = ({
   background = "none",
   bgCustom,
   font,
+  weight,
 }: HeroSliderProps) => {
   const { basePath } = useStore();
   const [slides, setSlides] = useState<HeroSlide[]>(SAMPLE_SLIDES);
@@ -282,7 +285,7 @@ export const HeroSlider = ({
         framed && "rounded-3xl p-4",
         toneBgClass(background)
       )}
-      style={{ ...customBg(background, bgCustom), ...fontStyle(font) }}
+      style={{ ...customBg(background, bgCustom), ...fontStyle(font, weight) }}
     >
       <div
         className={cn(

@@ -21,6 +21,7 @@ import {
   type SectionFont,
   type SectionWeight,
   type Tone,
+  manualProductsOf,
 } from "./shared";
 import type { PuckEditProps } from "./product/shared";
 
@@ -55,6 +56,8 @@ export interface ProductGridProps {
    * منسوخ (legacy): فقط برای صفحه‌های قدیمی ذخیره‌شده در Puck که هنوز `source` دارند
    * و `productGroup` ندارند. این پراپ در puck.config.tsx فیلد ندارد.
    */
+  /** کالاهای انتخاب‌دستی (شناسه‌ها)؛ خالی یعنی همان منبع گروه محصول */
+  manualProducts?: string[];
   source?: ProductSource;
 }
 
@@ -121,6 +124,7 @@ export const ProductGrid = ({
   heading,
   font = "display",
   weight = "black",
+  manualProducts,
   source,
   puck,
 }: ProductGridProps & PuckEditProps) => {
@@ -128,7 +132,8 @@ export const ProductGrid = ({
   const { getProducts } = catalog;
   // چیدمان‌های قدیمی source نداشتند؛ پیش‌فرض جدیدترین‌هاست
   const group = productGroup ?? source ?? "newest";
-  const products = getProducts(group, limit);
+  /** انتخاب دستی بر گروه محصول مقدم است؛ خالی بودنش یعنی همان رفتار قبلی */
+  const products = manualProductsOf(catalog.products, manualProducts, limit) ?? getProducts(group, limit);
 
   const meta = GROUP_META[group] ?? FALLBACK_META;
   const gapClass = pxClassFor(gapMap, gap) || gapMap.normal;

@@ -13,6 +13,8 @@ export type ImageHeight = "auto" | 200 | 320 | 480;
 export interface ImageProps {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** آدرس تصویر؛ پیش‌فرض همان عکس نمونهٔ امروز است */
   imageUrl?: string;
   /** متن جایگزین تصویر (alt) برای دسترس‌پذیری و سئو */
@@ -84,6 +86,7 @@ export const Image = ({
   showCaption = false,
   background = "none",
   font,
+  weight,
 }: ImageProps) => {
   const IMAGE_URL = textOr(imageUrl, "/demo/sabzineh/veg-hero.jpg");
   const CAPTION = textOr(caption, "توضیح تصویر");
@@ -102,7 +105,7 @@ export const Image = ({
     <figure
       dir="rtl"
       className={cn("my-4 flex flex-col gap-2", alignClass[align], toneBgClass(background))}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       <div
         className={cn(

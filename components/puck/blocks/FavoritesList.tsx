@@ -13,6 +13,8 @@ import { customBg, fontStyle, textOr, toneBgClass, type SectionFont, type Tone }
 export interface FavoritesListProps {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** عنوان صفحه؛ پیش‌فرض همان متن امروز است */
   heading?: string;
   /** متن حالت خالی */
@@ -37,6 +39,7 @@ export const FavoritesList = ({
   background = "none",
   puck,
   font,
+  weight,
 }: FavoritesListProps & PuckEditProps) => {
   const HEADING = textOr(heading, "علاقه‌مندی‌ها");
   const EMPTY_TEXT = textOr(emptyText, "هنوز کالایی را به علاقه‌مندی‌ها اضافه نکرده‌اید.");
@@ -54,7 +57,7 @@ export const FavoritesList = ({
     <section
       dir="rtl"
       className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}
-      style={{ ...surface, ...fontStyle(font) }}
+      style={{ ...surface, ...fontStyle(font, weight) }}
     >
       {showHeading ? (
         <h1 className={cn("mb-4 flex items-center gap-2 text-lg font-black", surface ? "" : "text-zinc-900")}>

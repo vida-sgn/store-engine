@@ -9,6 +9,8 @@ import { customBg, fontStyle, resolveHref, textOr, toneBgClass, type SectionFont
 export type ArchHeroProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -63,6 +65,7 @@ export const ArchHero = ({
   imageSide = "end",
   showSecondaryCta = true,
   font,
+  weight,
 }: ArchHeroProps) => {
   const IMAGE = textOr(imageUrl, "/demo/golbarg/model.jpg");
   const EYEBROW = textOr(eyebrow, "روتین پاییزی");
@@ -87,7 +90,7 @@ export const ArchHero = ({
         archColumns[imageSide],
         toneBgClass(background)
       )}
-      style={{ ...surface, ...fontStyle(font) }}
+      style={{ ...surface, ...fontStyle(font, weight) }}
     >
       <div className="flex flex-col gap-4">
         {EYEBROW ? <span className="self-start rounded-full bg-white px-3 py-1 text-xs font-bold text-brand">{EYEBROW}</span> : null}
@@ -122,6 +125,8 @@ export const ArchHero = ({
 export type SkinFinderProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -152,6 +157,7 @@ export const SkinFinder = ({
   align = "center",
   showHint = true,
   font,
+  weight,
 }: SkinFinderProps) => {
   const HEADING = textOr(heading, "پوستت کدام نوع است؟");
   const TEXT = textOr(
@@ -176,7 +182,7 @@ export const SkinFinder = ({
         align === "center" ? "items-center text-center" : "items-start text-start",
         toneBgClass(background)
       )}
-      style={{ ...surface, ...fontStyle(font) }}
+      style={{ ...surface, ...fontStyle(font, weight) }}
     >
       <h2 className="font-display text-4xl font-bold">{HEADING}</h2>
       {TEXT ? <p className={cn("max-w-lg text-sm leading-7", surface ? "" : "text-[#7a5b62]")}>{TEXT}</p> : null}

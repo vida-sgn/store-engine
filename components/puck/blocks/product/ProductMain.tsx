@@ -32,6 +32,8 @@ export interface ProductMainProps {
   background?: "none" | Tone | string;
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
 }
 
 const MAX_HIGHLIGHTS = 6;
@@ -259,7 +261,7 @@ const MarketProductMain = ({
 };
 
 /** بخش اصلی صفحه محصول؛ هر تم چیدمان خودش را دارد */
-export const ProductMain = ({ background = "none", font, puck, ...props }: ProductMainProps & PuckEditProps) => {
+export const ProductMain = ({ background = "none", font, weight, puck, ...props }: ProductMainProps & PuckEditProps) => {
   const { themeId } = useStore();
   const Variant = themeProductMains[themeId] ?? MarketProductMain;
   /**
@@ -273,7 +275,7 @@ export const ProductMain = ({ background = "none", font, puck, ...props }: Produ
     <PageDataProvider value={page}>
       <div
         className={toneBgClass(background) || undefined}
-        style={{ ...customBg(background), ...fontStyle(font) }}
+        style={{ ...customBg(background), ...fontStyle(font, weight) }}
       >
         <Variant {...props} />
       </div>

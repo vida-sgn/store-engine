@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useProductPageOrSample } from "./sample";
 import { useStore } from "@/components/storefront/store-context";
 import { cn } from "@/lib/utils";
-import { SectionHeader, customBg, customRadius, fontClassFor, isHexColor, isTone, pxClassFor, textOr, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "../shared";
+import { SectionHeader, customBg, customRadius, fontClassFor, isHexColor, isTone, manualProductsOf, pxClassFor, textOr, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "../shared";
 import { NeedsContext, type PuckEditProps } from "./shared";
 
 export interface RelatedProductsProps {
@@ -32,6 +32,8 @@ export interface RelatedProductsProps {
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
   weight?: SectionWeight;
+  /** کالاهای انتخاب‌دستی (شناسه‌ها)؛ خالی یعنی همان منبع گروه محصول */
+  manualProducts?: string[];
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
@@ -78,13 +80,15 @@ export const RelatedProducts = ({
   showAllLink = true,
   font = "display",
   weight = "black",
+  manualProducts,
   puck,
 }: RelatedProductsProps & PuckEditProps) => {
   const page = useProductPageOrSample(Boolean(puck?.isEditing));
-  const { basePath } = useStore();
+  const { basePath, catalog } = useStore();
   if (!page) return <NeedsContext label="کالاهای مشابه" />;
 
-  const products = page.related.slice(0, limit);
+  /** انتخاب دستی بر «هم‌دسته» مقدم است */
+  const products = manualProductsOf(catalog.products, manualProducts, limit) ?? page.related.slice(0, limit);
   if (!products.length) return <></>;
   const category = page.product.categories[0];
 

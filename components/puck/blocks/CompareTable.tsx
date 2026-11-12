@@ -33,6 +33,8 @@ const sampleSpecsFor = (product: Product, categoryTitle: string): [string, strin
 export interface CompareTableProps {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** عنوان بخش؛ پیش‌فرض همان متن امروز است */
   heading?: string;
   showHeading?: boolean;
@@ -54,6 +56,7 @@ export const CompareTable = ({
   background = "none",
   puck,
   font,
+  weight,
 }: CompareTableProps & PuckEditProps) => {
   const HEADING = textOr(heading, "مقایسه کالاها");
 
@@ -97,7 +100,7 @@ export const CompareTable = ({
     <section
       dir="rtl"
       className={cn("my-4 rounded-3xl bg-white p-4 md:p-6", toneBgClass(background))}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         {showHeading ? (

@@ -12,6 +12,8 @@ export interface RichTextProps {
   boxed?: boolean;
   /** فونت متن */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
 }
@@ -26,6 +28,7 @@ export const RichText = ({
   align = "start",
   boxed = true,
   font = "sans",
+  weight,
   background = "none",
 }: RichTextProps) => {
   const HEADING = textOr(heading, "عنوان");
@@ -43,7 +46,7 @@ export const RichText = ({
         boxed && "rounded-3xl bg-white p-5 md:p-8",
         align === "center" && "text-center",
         toneBgClass(background),
-        fontClassFor(font)
+        fontClassFor(font, weight)
       )}
       style={surface}
     >

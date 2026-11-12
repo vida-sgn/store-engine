@@ -21,6 +21,8 @@ export interface HeroProps {
   background?: "none" | Tone | string;
   /** فونت متن بنر */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
 }
 
 export const Hero = ({
@@ -32,6 +34,7 @@ export const Hero = ({
   align = "center",
   background = "none",
   font = "sans",
+  weight,
 }: HeroProps) => {
   const TITLE = textOr(title, "فروشگاه آنلاین نسل جدید");
   const SUBTITLE = textOr(subtitle, "طراحی شده با معماری Server-Driven UI و سرعت بارگذاری فوق‌العاده");
@@ -49,7 +52,7 @@ export const Hero = ({
       className={cn(
         "relative my-6 overflow-hidden rounded-3xl",
         surf ? [surf.bg, surf.base] : "bg-brand-ink text-on-brand-ink",
-        fontClassFor(font)
+        fontClassFor(font, weight)
       )}
       style={customBg(background)}
     >

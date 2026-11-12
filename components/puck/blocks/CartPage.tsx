@@ -21,6 +21,8 @@ export interface CartPageProps {
   background?: "none" | Tone | string;
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
 }
 
 /** صفحه سبد مارکت: فهرست اقلام کنار خلاصه سفارش و باکس اسنپ‌پی */
@@ -131,14 +133,14 @@ export function EmptyCart({ text, href }: { text: string; href: string }) {
 }
 
 /** صفحه سبد خرید؛ هر تم چیدمان خودش را دارد (انتخاب زمان ارسال، نمونه هدیه، بسته‌بندی هدیه و …) */
-export const CartPage = ({ background = "none", font, ...props }: CartPageProps) => {
+export const CartPage = ({ background = "none", font, weight, ...props }: CartPageProps) => {
   const { themeId } = useStore();
   const Variant = themeCartPages[themeId] ?? MarketCartPage;
   const surf = toneSurface(background);
   /** رنگ سفارشی (هگز) کلاس ندارد؛ با استایل درون‌خطی روی همان قاب می‌آید */
   const custom = customBg(background);
   /** فونت انتخابی؛ «معمولی» استایلی نمی‌دهد تا پیش‌فرض دست‌نخورده بماند */
-  const fontCss = fontStyle(font);
+  const fontCss = fontStyle(font, weight);
   // چیدمان هر تم جداست و رنگ متنش را خودش تعیین می‌کند؛ پس تن به‌صورت قاب دور صفحه می‌آید
   // و محتوا روی سطح صفحهٔ خودش (bg-page) می‌ماند تا روی هر تمی خوانا باشد.
   // بدون قاب و بدون فونت، همان DOM قبلی برمی‌گردد (بدون هیچ wrapper اضافه).

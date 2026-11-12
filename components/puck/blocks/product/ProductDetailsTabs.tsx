@@ -24,6 +24,8 @@ export interface ProductDetailsTabsProps {
   background?: "none" | Tone | string;
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
 }
 
 const sections = ["description", "specs", "reviews"] as const;
@@ -76,6 +78,7 @@ export const ProductDetailsTabs = ({
   reviewsTitle,
   background = "none",
   font,
+  weight,
   puck,
 }: ProductDetailsTabsProps & PuckEditProps) => {
   const DESCRIPTION_TITLE = textOr(descriptionTitle, "معرفی محصول");
@@ -124,7 +127,7 @@ export const ProductDetailsTabs = ({
     <section
       dir="rtl"
       className={cn("my-4 rounded-3xl bg-white", toneBgClass(background))}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       <nav className="sticky top-[118px] z-20 flex gap-1 overflow-x-auto rounded-t-3xl border-b border-zinc-100 bg-white/95 px-4 backdrop-blur md:top-[73px]">
         {visibleTabs.map((tab) => (

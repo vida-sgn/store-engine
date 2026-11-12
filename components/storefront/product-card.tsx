@@ -61,6 +61,85 @@ export function MarketProductCard({
   );
 }
 
+/**
+ * گونهٔ «روی تصویر»: تصویر کل کارت را می‌پوشاند و متن روی یک لایهٔ گرادیان
+ * پایین کارت می‌نشیند. همان دکمهٔ افزودن و قیمت مارکت استفاده می‌شوند تا رفتار
+ * سبد خرید عوض نشود.
+ */
+function OverlayProductCard({ product, className }: { product: Product; className?: string }) {
+  const { basePath } = useStore();
+  const href = `${basePath}/product/${product.id}`;
+  return (
+    <article
+      className={cn(
+        "group relative flex h-full min-h-56 flex-col justify-end overflow-hidden rounded-2xl bg-zinc-900 text-white",
+        className
+      )}
+    >
+      <Link href={href} className="absolute inset-0">
+        <img
+          src={product.image}
+          alt={product.title}
+          loading="lazy"
+          className="size-full object-cover transition duration-300 group-hover:scale-105"
+        />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+      </Link>
+      <div className="relative flex flex-col gap-2 p-3">
+        <Link href={href} className="line-clamp-2 text-[13px] leading-[22px] font-bold hover:underline">
+          {product.title}
+        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <Price product={product} />
+          <AddToCart product={product} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** گونهٔ «افقی»: تصویر کنار متن، مناسب فهرست‌های جمع‌وجور */
+function HorizontalProductCard({ product, className }: { product: Product; className?: string }) {
+  const { basePath } = useStore();
+  const href = `${basePath}/product/${product.id}`;
+  const outOfStock = product.stock <= 0;
+  return (
+    <article
+      className={cn(
+        "group flex h-full items-stretch gap-3 rounded-2xl bg-white p-2.5 transition hover:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.18)]",
+        className
+      )}
+    >
+      <Link href={href} className="block w-24 shrink-0 overflow-hidden rounded-xl bg-zinc-50">
+        <img
+          src={product.image}
+          alt={product.title}
+          loading="lazy"
+          className={cn(
+            "size-full object-contain p-1.5 mix-blend-multiply transition duration-300 group-hover:scale-105",
+            outOfStock && "opacity-40 grayscale"
+          )}
+        />
+      </Link>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Link
+          href={href}
+          className="line-clamp-2 text-[13px] leading-[22px] font-medium text-zinc-700 hover:text-brand"
+        >
+          {product.title}
+        </Link>
+        <div className="mt-1 h-4">
+          <StockHint product={product} />
+        </div>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+          <Price product={product} />
+          <AddToCart product={product} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
 /** کارت محصول تم فروشگاه جاری؛ هر تم کارت خودش را دارد و بقیه از کارت مارکت استفاده می‌کنند */
 export function ProductCard(props: {
   product: Product;
@@ -82,5 +161,7 @@ export function ProductCard(props: {
   if (variant === "bordered") {
     return <Card {...cardProps} className={cn(cardProps.className, "ring-2 ring-zinc-300/80 shadow-md")} />;
   }
+  if (variant === "overlay") return <OverlayProductCard {...cardProps} />;
+  if (variant === "horizontal") return <HorizontalProductCard {...cardProps} />;
   return <Card {...cardProps} />;
 }

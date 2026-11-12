@@ -30,6 +30,8 @@ export type SplitHeroProps = {
   height?: "md" | "lg";
   /** فونت متن پنل‌ها */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پنل‌ها؛ خالی یعنی همان دو پنل پیش‌فرض امروز */
   panels?: SplitPanel[];
 };
@@ -51,6 +53,7 @@ export const SplitHero = ({
   contentAlign = "start",
   height = "md",
   font = "sans",
+  weight,
   panels,
 }: SplitHeroProps) => {
   const PANELS: SplitPanel[] = panels?.length
@@ -76,9 +79,9 @@ export const SplitHero = ({
         PANELS.length > 1 && splitHeroColumns[layout],
         toneBgClass(background),
         framed && "p-2 md:p-3",
-        fontClassFor(font)
+        fontClassFor(font, weight)
       )}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       {PANELS.map((p, i) => (
         <Link
@@ -118,6 +121,8 @@ export const SplitHero = ({
 export type MarqueeProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -158,6 +163,7 @@ export const Marquee = ({
   padding = "md",
   separator = "dot",
   font,
+  weight,
 }: MarqueeProps) => {
   const TEXT = textOr(
     text,
@@ -174,7 +180,7 @@ export const Marquee = ({
         "-mx-4 overflow-hidden text-center whitespace-nowrap md:mx-0",
         // نوار از قبل `font-display` بود؛ با فیلد فونت، مقدار ذخیره‌شده تعیین‌کننده
         // است و نبودِ مقدار (صفحه‌های قدیمی/سایت) همان تیتر تم قبلی می‌ماند.
-        font ? fontClassFor(font) : "font-display",
+        font ? fontClassFor(font, weight) : "font-display",
         marqueeSize[size],
         marqueePadding[padding],
         // نوار مشکی با متن روشن است؛ با پالت، هم پس‌زمینه و هم رنگ متن عوض می‌شود
@@ -190,6 +196,8 @@ export const Marquee = ({
 export type LookbookProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -237,6 +245,7 @@ export const Lookbook = ({
   columns = 2,
   showPrice = true,
   font,
+  weight,
 }: LookbookProps) => {
   const IMAGE = textOr(imageUrl, "/demo/terme/jacket.jpg");
   const EYEBROW = textOr(eyebrow, "لوک برگزیده هفته");
@@ -279,7 +288,7 @@ export const Lookbook = ({
         lookbookRow[imageSide],
         surf && [surf.bg, surf.base]
       )}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       <img
         src={IMAGE}

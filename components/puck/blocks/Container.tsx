@@ -55,6 +55,8 @@ export interface ContainerProps {
   tag?: ContainerTag;
   /** فونت محتوای کانتینر (به بچه‌ها ارث می‌رسد) */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
 }
 
 const directionClass: Record<ContainerDirection, string> = {
@@ -143,6 +145,7 @@ export const Container = ({
   frame = "none",
   tag = "div",
   font,
+  weight,
 }: ContainerProps) => {
   const Tag = tag;
   /**
@@ -162,7 +165,7 @@ export const Container = ({
         pxClassFor(radiusClass, radius),
         pxClassFor(paddingClass, padding),
         frameClass[frame],
-        fontClassFor(font)
+        fontClassFor(font, weight)
       )}
       style={{
         minHeight,

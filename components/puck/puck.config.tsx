@@ -57,10 +57,12 @@ import {
   inkPresets,
   layoutField,
   linkField,
+  productPickerField,
   pxField,
   pxOr,
   sectionFontField,
   sectionWeightField,
+  weightField,
   textAreaField,
   textField,
   toneKeys,
@@ -508,6 +510,7 @@ export const puckConfig: Config<Props> = {
         showTitle: booleanField("نمایش عنوان"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         size: "medium",
@@ -536,6 +539,7 @@ export const puckConfig: Config<Props> = {
         showHeading: booleanField("نمایش عنوان"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { showHeading: true, background: "none", font: "sans" },
       resolveData: (data) => ({
@@ -643,6 +647,7 @@ export const puckConfig: Config<Props> = {
           getItemSummary: (item: { title?: string }) => item?.title || "ستون بدون عنوان",
         },
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         align: "start",
@@ -709,6 +714,7 @@ export const puckConfig: Config<Props> = {
         },
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -763,6 +769,7 @@ export const puckConfig: Config<Props> = {
         },
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { background: "none", size: "md", padding: "md", separator: "dot", font: "display" },
       resolveData: (data) => ({
@@ -806,6 +813,7 @@ export const puckConfig: Config<Props> = {
         showPrice: booleanField("نمایش قیمت"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -870,6 +878,7 @@ export const puckConfig: Config<Props> = {
         radius: radiusPxField,
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { background: "none", mainSide: "start", gap: "md", radius: "lg", font: "sans" },
       resolveData: (data) => ({
@@ -902,6 +911,7 @@ export const puckConfig: Config<Props> = {
         showBadge: booleanField("نمایش شمارندهٔ زمان"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { limit: 8, background: "none", columns: 4, showBadge: true, font: "sans" },
       resolveData: (data) => ({
@@ -942,6 +952,7 @@ export const puckConfig: Config<Props> = {
         showPoints: booleanField("نمایش فهرست ویژگی‌ها"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -996,6 +1007,7 @@ export const puckConfig: Config<Props> = {
         radius: radiusPxField,
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -1048,6 +1060,7 @@ export const puckConfig: Config<Props> = {
         showSecondaryCta: booleanField("نمایش دکمهٔ دوم"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -1093,6 +1106,7 @@ export const puckConfig: Config<Props> = {
         showHint: booleanField("نمایش توضیح هر گزینه"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -1142,6 +1156,7 @@ export const puckConfig: Config<Props> = {
         showSearch: booleanField("نمایش نوار جستجو"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -1182,6 +1197,7 @@ export const puckConfig: Config<Props> = {
         showImages: booleanField("نمایش تصویرها"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         background: "none",
@@ -1211,6 +1227,7 @@ export const puckConfig: Config<Props> = {
         showHeading: booleanField("عنوان صفحه"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { showHeading: true, background: "none", font: "sans" },
       resolveData: (data) => ({
@@ -1230,6 +1247,7 @@ export const puckConfig: Config<Props> = {
         showHeading: booleanField("عنوان صفحه"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { showHeading: true, background: "none", font: "sans" },
       resolveData: (data) => ({
@@ -1255,6 +1273,7 @@ export const puckConfig: Config<Props> = {
         showPriceRequest: booleanField("درخواست قیمت"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         showThumbnails: true,
@@ -1293,6 +1312,7 @@ export const puckConfig: Config<Props> = {
         },
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         showReviews: true,
@@ -1315,6 +1335,7 @@ export const puckConfig: Config<Props> = {
       fields: {
         heading: textField("عنوان بخش"),
         limit: limitField(),
+        manualProducts: productPickerField(),
         layout: layoutField,
         columns: {
           type: "select",
@@ -1399,6 +1420,7 @@ export const puckConfig: Config<Props> = {
           getItemSummary: (item: { title?: string }) => item?.title || "خدمت بدون عنوان",
         },
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         iconSize: "medium",
@@ -1433,6 +1455,7 @@ export const puckConfig: Config<Props> = {
         },
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { showCategoryChips: true, columns: 5, background: "none", font: "sans" },
       resolveData: (data) => ({
@@ -1517,6 +1540,7 @@ export const puckConfig: Config<Props> = {
           ],
         },
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         direction: "column",
@@ -1720,6 +1744,7 @@ export const puckConfig: Config<Props> = {
           ],
         },
         font: fontField,
+        weight: weightField,
         background: backgroundField,
       },
       defaultProps: {
@@ -1911,6 +1936,7 @@ export const puckConfig: Config<Props> = {
         showCaption: booleanField("زیرنویس"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         align: "center",
@@ -1963,6 +1989,7 @@ export const puckConfig: Config<Props> = {
             { label: "تیتر تم", value: "display" },
           ],
         },
+        weight: weightField,
         columns: {
           type: "select",
           label: "ستون‌ها",
@@ -2208,6 +2235,7 @@ export const puckConfig: Config<Props> = {
         },
         boxed: booleanField("کادر سفید"),
         font: fontField,
+        weight: weightField,
         background: backgroundField,
       },
       defaultProps: { align: "start", boxed: true, font: "sans", background: "none" },
@@ -2239,6 +2267,7 @@ export const puckConfig: Config<Props> = {
         showDots: booleanField("نمایش نقطه‌ها"),
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         interval: 6,
@@ -2317,12 +2346,14 @@ export const puckConfig: Config<Props> = {
         heading: textField("عنوان بخش"),
         subtitle: textField("زیرعنوان"),
         limit: limitField(),
+        manualProducts: productPickerField(),
         radius: radiusPxField,
         showCountdown: booleanField("نمایش شمارش معکوس"),
         bgTone: bgBrandField,
         showSubtitle: booleanField("نمایش زیرعنوان"),
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         limit: 10,
@@ -2350,6 +2381,7 @@ export const puckConfig: Config<Props> = {
         heading: textField("عنوان بخش"),
         subtitle: textField("زیرعنوان"),
         productGroup: { type: "select", label: "گروه محصولات", options: productSourceOptions },
+        manualProducts: productPickerField(),
         limit: limitField(),
         layout: layoutField,
         columns: {
@@ -2406,6 +2438,7 @@ export const puckConfig: Config<Props> = {
       fields: {
         heading: textField("عنوان بخش"),
         limit: limitField(),
+        manualProducts: productPickerField(),
         radius: radiusPxField,
         bgTone: bgWhiteField,
         showHeading: booleanField("نمایش عنوان"),
@@ -2456,6 +2489,7 @@ export const puckConfig: Config<Props> = {
         tone: toneField,
         radius: radiusPxField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         bannerGroup: "top_pair",
@@ -2492,6 +2526,7 @@ export const puckConfig: Config<Props> = {
         },
         background: backgroundField,
         font: fontField,
+        weight: weightField,
       },
       defaultProps: { align: "center", background: "none", font: "sans" },
       resolveData: (data) => ({
@@ -2538,6 +2573,7 @@ export const puckConfig: Config<Props> = {
           getItemSummary: (item: { title?: string }) => item?.title || "آیتم بدون عنوان",
         },
         font: fontField,
+        weight: weightField,
       },
       defaultProps: {
         tone: "zinc",
@@ -2563,6 +2599,7 @@ export const puckConfig: Config<Props> = {
       fields: {
         heading: textField("عنوان بخش"),
         productGroup: { type: "select", label: "گروه محصولات", options: productSourceOptions },
+        manualProducts: productPickerField(),
         limit: limitField(),
         layout: layoutField,
         columns: {

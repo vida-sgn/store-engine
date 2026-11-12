@@ -1,11 +1,13 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- پیش‌نمایش تصویر کالا داخل پنل ادیتور است و next/image لازم ندارد */
 import { useState, type CSSProperties, type ReactElement } from "react";
-import type { CustomFieldRender } from "@measured/puck";
+import { usePuck, type CustomFieldRender } from "@measured/puck";
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, GripVertical, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ProductSource } from "@/lib/catalog";
+import { formatNumber, type ProductSource } from "@/lib/catalog";
+import { useStore } from "@/components/storefront/store-context";
 
 /** تم‌های رنگی روشن برای بنرها؛ تصویر محصول با mix-blend-multiply روی آن‌ها بی‌زمینه دیده می‌شود */
 export const tones = {
@@ -230,13 +232,27 @@ export const inkPresets: ColorPreset[] = toneOptions.map((option) => ({
 }));
 
 /**
- * کنترل رنگ: سلکت پریست + (در حالت سفارشی) سواچ و جعبهٔ هگز، همه در یک فیلد.
- *
- * `value` می‌تواند هگز باشد؛ در آن صورت سلکت گزینهٔ «سفارشی…» را انتخاب‌شده نشان
- * می‌دهد. متن هگز فقط وقتی commit می‌شود که شش‌رقمی معتبر باشد، پس تایپ نیمه‌کاره
- * مقدار بلاک را خراب نمی‌کند.
+ * رنگ نمایشی هر پریست روی سواچ پنل. پریست‌های پالت همان رنگ‌های ۵۰ تیلویند
+ * هستند تا سواچ پنل با رنگی که بلاک واقعاً می‌گیرد یکی باشد.
  */
-function ColorModeControl({
+const SWATCH_HEX: Record<string, string> = {
+  ...PRESET_HEX,
+  none: "transparent",
+  transparent: "transparent",
+};
+
+const isTransparentPreset = (value: string) => value === "none" || value === "transparent";
+
+/**
+ * کنترل رنگ یکپارچه (الهام از `mkColor` در فایل مرجع):
+ * سواچ پریست‌ها + کالرپیکر + باکس هگز، همه در **یک** فیلد و با **یک** مقدار.
+ *
+ * مقدار ذخیره‌شده یا یکی از پریست‌هاست (`none`، `white`، `rose`، …) یا هگز
+ * `#rrggbb`. هر کلیک/تایپ مستقیم همان مقدار را می‌نویسد، پس نه فیلد همراهی
+ * لازم است و نه حالت «سفارشی…» که قبلاً کنترل را پنهان می‌کرد.
+ * کنتراست متن (روشن/تیره) هنگام رندر بلاک با `customBg` خودکار انتخاب می‌شود.
+ */
+function ColorControl({
   value,
   onChange,
   presets,
@@ -250,82 +266,107 @@ function ColorModeControl({
   label: string;
 }) {
   const raw = typeof value === "string" ? value : "";
-  const custom = isHexColor(raw);
-  const mode = custom
-    ? CUSTOM_VALUE
+  const hex = isHexColor(raw) ? raw.toLowerCase() : null;
+  const active = hex
+    ? null
     : presets.some((preset) => preset.value === raw)
       ? raw
       : (presets[0]?.value ?? "none");
   /** متن در حال تایپ؛ `null` یعنی «همان مقدار prop» (بدون useEffect و رندر آبشاری) */
   const [draft, setDraft] = useState<string | null>(null);
-  const text = draft ?? (custom ? raw.toLowerCase() : "");
+  const text = draft ?? hex ?? "";
+  const shown = hex ?? PRESET_HEX[active ?? ""] ?? "#ffffff";
+  const activeLabel = hex ? hex : (presets.find((preset) => preset.value === active)?.label ?? "—");
 
   const commit = (next: string) => {
     if (isHexColor(next)) onChange(next.toLowerCase());
   };
 
   return (
-    <div data-color-mode className="flex w-full flex-col gap-1.5">
-      {/*
-        Puck برای فیلد `custom` هیچ لیبلی رندر نمی‌کند (برخلاف سلکت‌های معمولی)،
-        پس عنوان فیلد را خودمان می‌گذاریم؛ وگرنه ردیف در پنل بی‌نام می‌ماند.
-      */}
-      <span data-color-label className="text-[12px] leading-4 font-medium text-zinc-400">
-        {label}
-      </span>
-      <select
-        id={id}
-        value={mode}
-        onChange={(event) => {
-          const next = event.target.value;
-          setDraft(null);
-          onChange(next === CUSTOM_VALUE ? (PRESET_HEX[mode] ?? "#ffffff") : next);
-        }}
-        className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-xs text-zinc-100 outline-none focus:border-indigo-500"
-      >
-        {presets.map((preset) => (
-          <option key={preset.value} value={preset.value}>
-            {preset.label}
-          </option>
-        ))}
-        <option value={CUSTOM_VALUE}>سفارشی…</option>
-      </select>
-      {custom ? (
-        <div data-color-picker dir="ltr" className="flex items-center gap-2">
-          <input
-            type="color"
-            value={raw.toLowerCase()}
-            onChange={(event) => {
-              setDraft(null);
-              commit(event.target.value);
-            }}
-            aria-label="انتخاب رنگ"
-            className="h-8 w-8 shrink-0 cursor-pointer rounded-lg border border-zinc-600 bg-zinc-800 p-0.5"
-          />
-          <input
-            type="text"
-            dir="ltr"
-            value={text}
-            onChange={(event) => {
-              setDraft(event.target.value);
-              commit(event.target.value);
-            }}
-            onBlur={() => setDraft(null)}
-            aria-label="کد رنگ هگز"
-            spellCheck={false}
-            className="h-8 w-full rounded-lg border border-zinc-600 bg-zinc-800 px-2 text-center font-mono text-xs text-zinc-100"
-          />
-        </div>
-      ) : null}
+    <div data-color-mode className="flex w-full flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        {/* Puck برای فیلد `custom` هیچ لیبلی رندر نمی‌کند؛ عنوان را خودمان می‌گذاریم */}
+        <span data-color-label className="text-[12px] leading-4 font-medium text-zinc-400">
+          {label}
+        </span>
+        <span
+          data-color-chip
+          className="max-w-[7.5rem] truncate rounded-md bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] leading-4 text-zinc-300"
+        >
+          {activeLabel}
+        </span>
+      </div>
+
+      <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1.5">
+        {presets.map((preset) => {
+          const on = !hex && preset.value === active;
+          const transparent = isTransparentPreset(preset.value);
+          return (
+            <button
+              key={preset.value}
+              type="button"
+              title={preset.label}
+              aria-label={preset.label}
+              aria-pressed={on}
+              data-swatch={preset.value}
+              onClick={() => onChange(preset.value)}
+              style={transparent ? undefined : { backgroundColor: SWATCH_HEX[preset.value] ?? "#71717a" }}
+              className={cn(
+                "relative grid size-6 place-items-center rounded-full border text-[11px] leading-none transition",
+                on
+                  ? "border-indigo-400 ring-2 ring-indigo-500/60"
+                  : "border-zinc-600 hover:border-zinc-400",
+                transparent &&
+                  "bg-[linear-gradient(45deg,#52525b_25%,transparent_25%,transparent_75%,#52525b_75%),linear-gradient(45deg,#52525b_25%,transparent_25%,transparent_75%,#52525b_75%)] bg-[length:6px_6px] bg-[position:0_0,3px_3px] text-zinc-300"
+              )}
+            >
+              {transparent ? "⊘" : null}
+            </button>
+          );
+        })}
+      </div>
+
+      <div data-color-picker dir="ltr" className="flex items-center gap-2">
+        <input
+          type="color"
+          value={shown}
+          onChange={(event) => {
+            setDraft(null);
+            commit(event.target.value);
+          }}
+          aria-label={`کالر پیکر ${label}`}
+          className="h-8 w-8 shrink-0 cursor-pointer rounded-lg border border-zinc-600 bg-zinc-800 p-0.5"
+        />
+        <input
+          type="text"
+          dir="ltr"
+          value={text}
+          placeholder={PRESET_HEX[active ?? ""] ?? "#ffffff"}
+          maxLength={7}
+          onChange={(event) => {
+            setDraft(event.target.value);
+            commit(event.target.value);
+          }}
+          onBlur={() => setDraft(null)}
+          aria-label={`کد رنگ ${label}`}
+          spellCheck={false}
+          className="h-8 w-full rounded-lg border border-zinc-600 bg-zinc-800 px-2 text-center font-mono text-xs text-zinc-100 placeholder:text-zinc-500"
+        />
+      </div>
+      {id ? <input type="hidden" id={id} value={raw} readOnly /> : null}
     </div>
   );
 }
 
 /**
- * کنترل اندازه: سلکت پریست + ورودی عدد در همان فیلد. مقدار عددی یعنی «سفارشی».
- * `fallback` عددی است که با انتخاب «سفارشی…» نوشته می‌شود.
+ * کنترل اندازه یکپارچه (الهام از `mkRadius` و `mkSlider` در فایل مرجع):
+ * دکمه‌های پریست + اسلایدر پیوسته + ورودی عدد پیکسل، همه در یک فیلد.
+ *
+ * مقدار ذخیره‌شده یا یکی از پریست‌هاست (`md`، `lg`، …) یا عدد پیکسلی. کشیدن
+ * اسلایدر یا تایپ عدد، مقدار را به «سفارشی» تبدیل می‌کند و بی‌درنگ روی بوم
+ * اعمال می‌شود؛ زدن پریست دوباره مقدار رشته‌ای می‌نویسد.
  */
-function PxModeControl({
+function PxControl({
   value,
   onChange,
   presets,
@@ -347,44 +388,78 @@ function PxModeControl({
   label: string;
 }) {
   const numeric = typeof value === "number" && Number.isFinite(value);
-  const mode = numeric
-    ? CUSTOM_VALUE
+  const clamped = numeric ? Math.min(max, Math.max(min, Math.round(value))) : null;
+  const active = numeric
+    ? null
     : presets.some((preset) => preset.value === value)
       ? String(value)
       : (presets[0]?.value ?? "");
   const [draft, setDraft] = useState<string | null>(null);
+  const sliderValue = clamped ?? Math.min(max, Math.max(min, fallback));
+  const activeLabel = numeric
+    ? `${clamped}px`
+    : (presets.find((preset) => preset.value === active)?.label ?? "—");
 
   return (
-    <div data-px-mode className="flex w-full flex-col gap-1.5">
-      {/* همان دلیل ColorModeControl: فیلد custom لیبل خودکار ندارد */}
-      <span data-px-label className="text-[12px] leading-4 font-medium text-zinc-400">
-        {label}
-      </span>
-      <select
-        id={id}
-        value={mode}
-        onChange={(event) => {
-          const next = event.target.value;
-          setDraft(null);
-          onChange(next === CUSTOM_VALUE ? fallback : next);
-        }}
-        className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-2 py-1.5 text-xs text-zinc-100 outline-none focus:border-indigo-500"
-      >
-        {presets.map((preset) => (
-          <option key={preset.value} value={preset.value}>
-            {preset.label}
-          </option>
-        ))}
-        <option value={CUSTOM_VALUE}>سفارشی…</option>
-      </select>
-      {numeric ? (
+    <div data-px-mode className="flex w-full flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        {/* همان دلیل ColorControl: فیلد custom لیبل خودکار ندارد */}
+        <span data-px-label className="text-[12px] leading-4 font-medium text-zinc-400">
+          {label}
+        </span>
+        <span
+          data-px-chip
+          className="rounded-md bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] leading-4 text-zinc-300"
+        >
+          {activeLabel}
+        </span>
+      </div>
+
+      <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+        {presets.map((preset) => {
+          const on = !numeric && preset.value === active;
+          return (
+            <button
+              key={preset.value}
+              type="button"
+              aria-pressed={on}
+              data-px-preset={preset.value}
+              onClick={() => onChange(preset.value)}
+              className={cn(
+                "rounded-md border px-2 py-1 text-[11px] leading-4 transition",
+                on
+                  ? "border-indigo-400 bg-indigo-500/20 text-indigo-100"
+                  : "border-zinc-700 bg-zinc-800/60 text-zinc-300 hover:border-zinc-500"
+              )}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div dir="ltr" className="flex items-center gap-2">
+        <input
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={sliderValue}
+          onChange={(event) => {
+            setDraft(null);
+            onChange(Number(event.target.value));
+          }}
+          aria-label={`اسلایدر ${label}`}
+          className="h-1.5 w-full cursor-pointer accent-indigo-500"
+        />
         <input
           type="number"
           dir="ltr"
           min={min}
           max={max}
           step={step}
-          value={draft ?? String(value)}
+          value={draft ?? (clamped === null ? "" : String(clamped))}
+          placeholder={String(fallback)}
           onChange={(event) => {
             setDraft(event.target.value);
             const parsed = Number(event.target.value);
@@ -393,10 +468,11 @@ function PxModeControl({
             }
           }}
           onBlur={() => setDraft(null)}
-          aria-label="مقدار سفارشی به پیکسل"
-          className="h-8 w-full rounded-lg border border-zinc-600 bg-zinc-800 px-2 text-center text-xs text-zinc-100"
+          aria-label={`مقدار پیکسلی ${label}`}
+          className="h-8 w-16 shrink-0 rounded-lg border border-zinc-600 bg-zinc-800 px-1 text-center text-xs text-zinc-100 placeholder:text-zinc-500"
         />
-      ) : null}
+      </div>
+      {id ? <input type="hidden" id={id} value={String(value ?? "")} readOnly /> : null}
     </div>
   );
 }
@@ -413,7 +489,7 @@ function PxModeControl({
 export function colorField(label: string, presets: readonly ColorPreset[] = bgPresets) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Puck نوع مقدار فیلد را از پراپ کامپوننت استنتاج می‌کند و این فیلد عمداً هر رشته‌ای را می‌پذیرد
   const render: CustomFieldRender<any> = (props): ReactElement => (
-    <ColorModeControl
+    <ColorControl
       value={props.value}
       onChange={props.onChange}
       id={props.id}
@@ -433,7 +509,7 @@ export function pxField(
   const { min = 0, max = 64, step = 1, fallback } = options;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Puck نوع مقدار فیلد را از پراپ کامپوننت استنتاج می‌کند و این فیلد عمداً هر رشته‌ای را می‌پذیرد
   const render: CustomFieldRender<any> = (props): ReactElement => (
-    <PxModeControl
+    <PxControl
       value={props.value}
       onChange={props.onChange}
       id={props.id}
@@ -518,8 +594,21 @@ export const customInk = (value: unknown): CSSProperties | undefined =>
  * کلاس فونت را در ریشهٔ خود هاردکد کرده (مثل نوار متن) به‌جای این تابع از
  * `fontClassFor` با پیش‌فرض خودش استفاده می‌کند تا هر دو گزینه اثر داشته باشد.
  */
-export const fontStyle = (value: unknown): CSSProperties | undefined =>
-  value === "display" ? { fontFamily: "var(--font-display)" } : undefined;
+export const fontStyle = (value: unknown, weight?: unknown): CSSProperties | undefined => {
+  const css: CSSProperties = {};
+  if (value === "display") css.fontFamily = "var(--font-display)";
+  const weightCss = weightStyleOf(weight);
+  if (weightCss) css.fontWeight = weightCss;
+  return Object.keys(css).length ? css : undefined;
+};
+
+/**
+ * وزن متن به‌صورت استایل درون‌خطی. «پیش‌فرض» (`inherit`) هیچ استایلی نمی‌دهد،
+ * پس تا وقتی کاربر وزن را عوض نکرده، DOM بلاک دقیقاً همان قبلی است. عمداً از
+ * کلاس استفاده نمی‌شود تا شمارش المان‌های دارای کلاس (معیار رگرسیون ظاهر) ثابت بماند.
+ */
+export const weightStyleOf = (value: unknown): number | undefined =>
+  value === "medium" ? 600 : value === "bold" ? 700 : value === "black" ? 900 : undefined;
 
 /**
  * متن قابل‌ویرایش بلاک: مقدار ذخیره‌شده اگر رشته باشد (حتی خالی)، وگرنه متن
@@ -539,22 +628,11 @@ export const textAreaField = (label: string) => ({ type: "textarea" as const, la
 export const linkField = (label = "لینک") => ({ type: "text" as const, label });
 
 /**
- * استایل کارت محصول داخل بلاک‌های ویترین.
- * `theme` همان رفتار امروز است (کارت تم فعال)، بقیه ظاهر کارت را مستقل از تم عوض می‌کنند.
+ * فیلد مشترک «استایل کارت محصول» برای RelatedProducts / ProductGrid /
+ * ProductCarousel / RankedProducts. از Round M انتخابگر گرافیکی مینیاتوری است
+ * (شش گونه، شامل «روی تصویر» و «افقی»).
  */
-export type ProductCardVariant = "theme" | "classic" | "minimal" | "bordered";
-
-/** فیلد مشترک «استایل کارت محصول» برای RelatedProducts / ProductGrid / ProductCarousel */
-export const cardVariantField = {
-  type: "select" as const,
-  label: "استایل کارت محصول",
-  options: [
-    { label: "پیش‌فرض تم فعال", value: "theme" as const },
-    { label: "کلاسیک فروشگاهی", value: "classic" as const },
-    { label: "مینیمال بدون کادر", value: "minimal" as const },
-    { label: "کادردار برجسته", value: "bordered" as const },
-  ],
-};
+export const cardVariantField = cardVariantControlField();
 
 /** فیلد مشترک «چیدمان نمایش»: ریل افقی یا شبکهٔ چندستونه */
 export const layoutField = {
@@ -588,8 +666,15 @@ export const radiusClassFor = (value: unknown): string =>
   typeof value === "string" && value in radiusClass ? radiusClass[value as RadiusToken] : "";
 
 /** فونت امن برای هر مقدار ذخیره‌شده؛ ناشناخته = فونت معمولی */
-export const fontClassFor = (value: unknown): string =>
-  value === "display" ? sectionFontClass.display : sectionFontClass.sans;
+export const fontClassFor = (value: unknown, weight?: unknown): string => {
+  const font = value === "display" ? sectionFontClass.display : sectionFontClass.sans;
+  const w =
+    weight === "medium" ? sectionWeightClass.medium
+    : weight === "bold" ? sectionWeightClass.bold
+    : weight === "black" ? sectionWeightClass.black
+    : "";
+  return w ? `${font} ${w}` : font;
+};
 
 /**
  * کلاس متناظر یک پریست از هر جدول کلاس (گردی، فاصله، پدینگ).
@@ -673,6 +758,22 @@ export const sectionWeightField = {
   ],
 };
 
+/**
+ * وزن متن برای بلاک‌هایی که تیتر بخش ندارند (یا وزن تیترشان جداست).
+ * گزینهٔ اول «پیش‌فرض» است و هیچ استایلی نمی‌دهد؛ بنابراین بلاک‌های ذخیره‌شده
+ * بدون این کلید، بدون تغییر رندر می‌شوند و پنل هم مقدار درست را نشان می‌دهد.
+ */
+export const weightField = {
+  type: "select" as const,
+  label: "وزن متن",
+  options: [
+    { label: "پیش‌فرض", value: "inherit" as const },
+    { label: "متوسط", value: "medium" as const },
+    { label: "پررنگ", value: "bold" as const },
+    { label: "خیلی پررنگ", value: "black" as const },
+  ],
+};
+
 export function SectionHeader({
   title,
   subtitle,
@@ -715,4 +816,421 @@ export function SectionHeader({
       ) : null}
     </div>
   );
+}
+
+
+/* ==========================================================================
+   Round M — ویجت‌های پنل تنظیمات به سبک فایل مرجع (Elementor)
+   --------------------------------------------------------------------------
+   همهٔ این‌ها `type: "custom"` هستند، پس مقدارشان همان prop بلاک است و هیچ
+   فیلد همراه/مخفی و هیچ `resolveFields` لازم نیست.
+   ========================================================================== */
+
+/**
+ * سوییچ کپسولی برای فیلدهای بولی (نمایش/مخفی). جای رادیوی دوگزینه‌ای قبلی
+ * می‌نشیند و همان مقدار `boolean` را می‌نویسد، پس داده‌های قبلی دست‌نخورده‌اند.
+ */
+function SwitchControl({
+  value,
+  onChange,
+  label,
+}: {
+  value?: unknown;
+  onChange: (next: boolean) => void;
+  label: string;
+}) {
+  const on = Boolean(value);
+  return (
+    <div data-switch-mode className="flex items-center justify-between gap-3 py-0.5">
+      <span data-switch-label className="text-[12px] leading-4 font-medium text-zinc-400">
+        {label}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label={label}
+        data-switch={on ? "on" : "off"}
+        onClick={() => onChange(!on)}
+        className={cn(
+          "relative h-5 w-9 shrink-0 rounded-full border transition-colors",
+          on ? "border-indigo-500 bg-indigo-600" : "border-zinc-600 bg-zinc-700"
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-0.5 size-3.5 rounded-full bg-white shadow transition-all",
+            on ? "start-0.5" : "start-[18px]"
+          )}
+        />
+      </button>
+    </div>
+  );
+}
+
+/** فیلد بولی کپسولی؛ جای `booleanField` قدیمی در config */
+export function switchField(label: string) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Puck نوع مقدار را از پراپ بلاک استنتاج می‌کند
+  const render: CustomFieldRender<any> = (props): ReactElement => (
+    <SwitchControl value={props.value} onChange={props.onChange} label={label} />
+  );
+  return { type: "custom" as const, label, render };
+}
+
+export type StylePreset = {
+  id: string;
+  label: string;
+  dot: string;
+  /** فقط کلیدهایی اعمال می‌شوند که بلاک واقعاً آن‌ها را دارد */
+  props: Record<string, string | number>;
+};
+
+/**
+ * پریست‌های آمادهٔ سبک (فقط ظاهر). رنگ‌ها هگز هستند تا روی هر بلاکی — با هر
+ * فهرست پریستی — معتبر باشند؛ گردی هم عدد پیکسلی است. متن‌ها، محصولات و
+ * چیدمان هرگز دست نمی‌خورند.
+ */
+export const STYLE_PRESETS: StylePreset[] = [
+  { id: "shop", label: "فروشگاهی", dot: "#4f46e5", props: { background: "#ffffff", radius: 18, weight: "black" } },
+  { id: "soft", label: "نرم و گرد", dot: "#7c3aed", props: { background: "#f6f4ff", radius: 28, weight: "bold" } },
+  { id: "minimal", label: "مینیمال", dot: "#71717a", props: { background: "none", radius: 12, weight: "bold" } },
+  { id: "dark", label: "تیره", dot: "#18181b", props: { background: "#101528", radius: 20, weight: "black" } },
+  { id: "festival", label: "جشنواره", dot: "#ec4899", props: { background: "#2a0e22", radius: 24, weight: "black" } },
+  { id: "amber", label: "کهربایی", dot: "#f59e0b", props: { background: "#fff7e8", radius: 16, weight: "black" } },
+];
+
+/**
+ * پریست‌های سبک. یک فیلد `custom` است که با `dispatch` چند prop را هم‌زمان
+ * عوض می‌کند؛ فقط کلیدهایی که بلاک در `fields` دارد اعمال می‌شوند تا هیچ بلاکی
+ * prop ناشناخته نگیرد.
+ */
+function StylePresetControl({ label }: { label: string }) {
+  const { selectedItem, config, dispatch, getSelectorForId } = usePuck();
+  const type = selectedItem?.type;
+  const fieldKeys = type ? Object.keys(config.components[type]?.fields ?? {}) : [];
+  const [applied, setApplied] = useState<string | null>(null);
+
+  const apply = (preset: StylePreset) => {
+    if (!selectedItem || !type) return;
+    const selector = getSelectorForId(selectedItem.props.id);
+    if (!selector) return;
+    const props: Record<string, unknown> = { ...selectedItem.props };
+    for (const [key, value] of Object.entries(preset.props)) {
+      if (fieldKeys.includes(key)) props[key] = value;
+    }
+    dispatch({
+      type: "replace",
+      destinationIndex: selector.index,
+      destinationZone: selector.zone,
+      data: { ...selectedItem, props: props as typeof selectedItem.props },
+    });
+    setApplied(preset.id);
+  };
+
+  return (
+    <div data-style-presets className="flex w-full flex-col gap-2">
+      <span data-preset-label className="text-[12px] leading-4 font-medium text-zinc-400">
+        {label}
+      </span>
+      <div className="grid grid-cols-3 gap-1.5">
+        {STYLE_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            onClick={() => apply(preset)}
+            aria-pressed={applied === preset.id}
+            data-preset={preset.id}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] leading-4 transition",
+              applied === preset.id
+                ? "border-indigo-400 bg-indigo-500/15 text-indigo-100"
+                : "border-zinc-700 bg-zinc-800/60 text-zinc-300 hover:border-zinc-500"
+            )}
+          >
+            <span className="size-2.5 shrink-0 rounded-full" style={{ background: preset.dot }} />
+            <span className="truncate">{preset.label}</span>
+          </button>
+        ))}
+      </div>
+      <span className="text-[10px] leading-4 text-zinc-500">
+        پریست فقط ظاهر (رنگ، گردی، وزن تیتر) را عوض می‌کند؛ متن و محصولات دست‌نخورده می‌مانند.
+      </span>
+    </div>
+  );
+}
+
+export function stylePresetField(label = "پریست‌های آماده سبک") {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- این فیلد مقدار مستقل ندارد و چند prop را با dispatch عوض می‌کند
+  const render: CustomFieldRender<any> = (): ReactElement => <StylePresetControl label={label} />;
+  return { type: "custom" as const, label, render };
+}
+
+/** گونه‌های کارت محصول با پیش‌نمایش کوچک؛ همان مقادیر رشته‌ای قبلی + دو گونهٔ تازه */
+export const CARD_VARIANT_OPTIONS = [
+  { value: "theme", label: "پیش‌فرض تم" },
+  { value: "classic", label: "کلاسیک" },
+  { value: "minimal", label: "مینیمال" },
+  { value: "bordered", label: "کادردار" },
+  { value: "overlay", label: "روی تصویر" },
+  { value: "horizontal", label: "افقی" },
+] as const;
+
+export type ProductCardVariant = (typeof CARD_VARIANT_OPTIONS)[number]["value"];
+
+/**
+ * پیش‌نمایش مینیاتوری گونهٔ کارت: یک مستطیل تصویر + دو خط متن، با همان نسبتی
+ * که گونهٔ واقعی دارد. انتخاب با کلیک روی خود مینیاتور انجام می‌شود.
+ */
+function CardVariantControl({
+  value,
+  onChange,
+  label,
+}: {
+  value?: unknown;
+  onChange: (next: string) => void;
+  label: string;
+}) {
+  const current = typeof value === "string" ? value : "theme";
+  return (
+    <div data-card-variant className="flex w-full flex-col gap-2">
+      <span data-card-label className="text-[12px] leading-4 font-medium text-zinc-400">
+        {label}
+      </span>
+      <div role="radiogroup" aria-label={label} className="grid grid-cols-3 gap-1.5">
+        {CARD_VARIANT_OPTIONS.map((option) => {
+          const on = current === option.value;
+          const horizontal = option.value === "horizontal";
+          const overlay = option.value === "overlay";
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={option.label}
+              data-card-option={option.value}
+              onClick={() => onChange(option.value)}
+              className={cn(
+                "flex flex-col items-stretch gap-1 rounded-lg border p-1.5 transition",
+                on
+                  ? "border-indigo-400 bg-indigo-500/15"
+                  : "border-zinc-700 bg-zinc-800/40 hover:border-zinc-500"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex overflow-hidden rounded-md bg-zinc-900/70",
+                  horizontal ? "h-7 flex-row items-stretch gap-1" : "h-7 flex-col"
+                )}
+              >
+                <span
+                  className={cn(
+                    "block bg-zinc-600",
+                    horizontal ? "w-1/3 shrink-0" : "h-4 w-full",
+                    option.value === "minimal" && "bg-zinc-700",
+                    option.value === "bordered" && "ring-1 ring-inset ring-zinc-400",
+                    overlay && "h-full"
+                  )}
+                />
+                <span className={cn("flex flex-1 flex-col justify-center gap-0.5 px-1", overlay && "hidden")}>
+                  <span className="block h-0.5 w-3/4 rounded bg-zinc-500" />
+                  <span className="block h-0.5 w-1/2 rounded bg-zinc-700" />
+                </span>
+              </span>
+              <span
+                className={cn(
+                  "truncate text-center text-[10px] leading-3",
+                  on ? "text-indigo-100" : "text-zinc-400"
+                )}
+              >
+                {option.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function cardVariantControlField(label = "استایل کارت محصول") {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Puck نوع مقدار را از پراپ بلاک استنتاج می‌کند
+  const render: CustomFieldRender<any> = (props): ReactElement => (
+    <CardVariantControl value={props.value} onChange={props.onChange} label={label} />
+  );
+  return { type: "custom" as const, label, render };
+}
+
+/**
+ * انتخاب دستی کالاها از کاتالوگ همین فروشگاه: جستجو، تصویر، عنوان، قیمت،
+ * چک‌باکس و چیپ‌های قابل حذف/جابه‌جایی. مقدار ذخیره‌شده آرایه‌ای از شناسه‌های
+ * کالاست (`manualProducts`)، پس در JSON همان‌طور خوانا می‌ماند.
+ */
+function ProductPickerControl({
+  value,
+  onChange,
+  label,
+}: {
+  value?: unknown;
+  onChange: (next: string[]) => void;
+  label: string;
+}) {
+  const { catalog } = useStore();
+  const products = catalog.products;
+  const ids = Array.isArray(value) ? value.map(String) : [];
+  const [query, setQuery] = useState("");
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+
+  const q = query.trim();
+  const rows = products.filter(
+    (product) => !q || product.title.includes(q) || product.categories.some((c) => c.includes(q))
+  );
+  const byId = (id: string) => products.find((product) => String(product.id) === id);
+
+  const toggle = (id: string) => {
+    onChange(ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]);
+  };
+  const move = (from: number, to: number) => {
+    if (from === to) return;
+    const next = [...ids];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    onChange(next);
+  };
+
+  return (
+    <div data-product-picker className="flex w-full flex-col gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <span data-picker-label className="text-[12px] leading-4 font-medium text-zinc-400">
+          {label}
+        </span>
+        <span
+          data-picker-count
+          className="rounded-md bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] leading-4 text-zinc-300"
+        >
+          {ids.length} کالا
+        </span>
+      </div>
+
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 start-2 size-3.5 -translate-y-1/2 text-zinc-500" aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="جستجوی کالا…"
+          aria-label="جستجوی کالا"
+          className="h-8 w-full rounded-lg border border-zinc-600 bg-zinc-800 ps-7 pe-2 text-xs text-zinc-100 placeholder:text-zinc-500"
+        />
+      </div>
+
+      <div
+        data-picker-list
+        className="max-h-44 overflow-y-auto rounded-lg border border-zinc-700 bg-zinc-900/60"
+      >
+        {rows.length === 0 ? (
+          <p className="px-2 py-3 text-center text-[11px] text-zinc-500">کالایی با این نام پیدا نشد.</p>
+        ) : (
+          rows.map((product) => {
+            const id = String(product.id);
+            const on = ids.includes(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                data-picker-row={id}
+                aria-pressed={on}
+                onClick={() => toggle(id)}
+                className={cn(
+                  "flex w-full items-center gap-2 border-b border-zinc-800 px-2 py-1.5 text-start transition last:border-b-0",
+                  on ? "bg-indigo-500/15" : "hover:bg-zinc-800/70"
+                )}
+              >
+                <span
+                  data-picker-check
+                  className={cn(
+                    "grid size-4 shrink-0 place-items-center rounded border text-[10px] leading-none",
+                    on ? "border-indigo-400 bg-indigo-500 text-white" : "border-zinc-600 text-transparent"
+                  )}
+                >
+                  ✓
+                </span>
+                <img src={product.image} alt="" className="size-7 shrink-0 rounded object-cover" />
+                <span className="min-w-0 flex-1 truncate text-[11px] leading-4 text-zinc-200">
+                  {product.title}
+                </span>
+                <span className="shrink-0 font-mono text-[10px] text-zinc-400">
+                  {formatNumber(product.price)}
+                </span>
+              </button>
+            );
+          })
+        )}
+      </div>
+
+      <div data-picker-chips className="flex flex-wrap gap-1">
+        {ids.length === 0 ? (
+          <span className="text-[10px] leading-4 text-zinc-500">
+            هنوز کالایی انتخاب نشده؛ از فهرست بالا انتخاب کنید.
+          </span>
+        ) : (
+          ids.map((id, index) => {
+            const product = byId(id);
+            return (
+              <span
+                key={id}
+                draggable
+                data-picker-chip={id}
+                onDragStart={() => setDragIndex(index)}
+                onDragEnd={() => setDragIndex(null)}
+                onDragOver={(event) => event.preventDefault()}
+                onDrop={(event) => {
+                  event.preventDefault();
+                  if (dragIndex !== null) move(dragIndex, index);
+                  setDragIndex(null);
+                }}
+                className="flex max-w-full items-center gap-1 rounded-full border border-zinc-600 bg-zinc-800 py-0.5 ps-1 pe-1.5 text-[10px] leading-4 text-zinc-200"
+              >
+                <GripVertical className="size-3 shrink-0 cursor-grab text-zinc-500" aria-hidden />
+                <span className="max-w-28 truncate">{product?.title ?? id}</span>
+                <button
+                  type="button"
+                  aria-label={`حذف ${product?.title ?? id}`}
+                  onClick={() => onChange(ids.filter((item) => item !== id))}
+                  className="grid size-4 place-items-center rounded-full text-zinc-400 transition hover:bg-red-500/20 hover:text-red-300"
+                >
+                  <X className="size-3" aria-hidden />
+                </button>
+              </span>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function productPickerField(label = "انتخاب دستی کالاها") {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Puck نوع مقدار را از پراپ بلاک استنتاج می‌کند
+  const render: CustomFieldRender<any> = (props): ReactElement => (
+    <ProductPickerControl value={props.value} onChange={props.onChange} label={label} />
+  );
+  return { type: "custom" as const, label, render };
+}
+
+/**
+ * کالاهای دستی انتخاب‌شده، به همان ترتیبی که در چیپ‌ها چیده شده‌اند.
+ * `null` یعنی «انتخاب دستی خالی است» تا بلاک همان نتیجهٔ گروه محصول را نشان دهد
+ * و صفحه‌های قبلی دقیقاً مثل قبل رندر شوند.
+ */
+export function manualProductsOf<T extends { id: number }>(
+  all: T[],
+  manual: unknown,
+  limit: number
+): T[] | null {
+  if (!Array.isArray(manual) || manual.length === 0) return null;
+  const picked = manual
+    .map((id) => all.find((product) => String(product.id) === String(id)))
+    .filter((product): product is T => Boolean(product));
+  return picked.length ? picked.slice(0, Math.max(limit, picked.length)) : null;
 }

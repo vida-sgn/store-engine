@@ -5,7 +5,7 @@ import { ScrollRow } from "@/components/storefront/scroll-row";
 import { useStore } from "@/components/storefront/store-context";
 import { type ProductSource } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
-import { SectionHeader, customBg, fontClassFor, isHexColor, isTone, pxClassFor, sourceHref, textOr, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "./shared";
+import { SectionHeader, customBg, fontClassFor, isHexColor, isTone, manualProductsOf, pxClassFor, sourceHref, textOr, toneSurface, type ProductCardVariant, type SectionFont, type SectionWeight, type Tone } from "./shared";
 import type { PuckEditProps } from "./product/shared";
 
 export interface ProductCarouselProps {
@@ -35,6 +35,8 @@ export interface ProductCarouselProps {
    * منسوخ (legacy): فقط برای صفحه‌های قدیمی ذخیره‌شده در Puck که هنوز `source` دارند
    * و `productGroup` ندارند. این پراپ در puck.config.tsx فیلد ندارد و باید حذف بماند.
    */
+  /** کالاهای انتخاب‌دستی (شناسه‌ها)؛ خالی یعنی همان منبع گروه محصول */
+  manualProducts?: string[];
   source?: ProductSource;
 }
 
@@ -87,13 +89,15 @@ export const ProductCarousel = ({
   subtitle,
   font = "display",
   weight = "black",
+  manualProducts,
   source,
   puck,
 }: ProductCarouselProps & PuckEditProps) => {
   const { basePath, catalog } = useStore();
   const { getProducts } = catalog;
   const group = productGroup ?? source ?? "bestsellers";
-  const products = getProducts(group, limit);
+  /** انتخاب دستی بر گروه محصول مقدم است */
+  const products = manualProductsOf(catalog.products, manualProducts, limit) ?? getProducts(group, limit);
   if (!products.length) return <></>;
 
   const meta = GROUP_META[group] ?? FALLBACK_META;

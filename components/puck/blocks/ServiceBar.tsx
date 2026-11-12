@@ -41,6 +41,8 @@ export interface ServiceBarProps {
   showTitle?: boolean;
   /** فونت عنوان تعهدها */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** تعهدها؛ خالی یعنی همان پنج تعهد پیش‌فرض امروز */
   items?: ServiceItem[];
 }
@@ -91,6 +93,7 @@ export const ServiceBar = ({
   radius = "lg",
   showTitle = true,
   font = "sans",
+  weight,
   items,
 }: ServiceBarProps) => {
   const list = items?.length ? items : ITEMS;
@@ -107,7 +110,7 @@ export const ServiceBar = ({
   return (
     <section
       dir="rtl"
-      className={cn("my-4 px-4 py-5", radiusClass, surf ? [surf.bg, surf.base] : bgClass, fontClassFor(font))}
+      className={cn("my-4 px-4 py-5", radiusClass, surf ? [surf.bg, surf.base] : bgClass, fontClassFor(font, weight))}
       style={customBg(bgTone)}
     >
       <ul

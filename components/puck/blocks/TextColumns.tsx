@@ -14,6 +14,8 @@ export interface TextColumnsProps {
   showHeading?: boolean;
   /** فونت متن بخش */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /**
    * ستون‌ها؛ از پنل قابل افزودن/ویرایش‌اند. وقتی خالی باشد چهار تعهد پیش‌فرض
    * امروز رندر می‌شود تا صفحه‌های قدیمی دقیقاً مثل قبل بمانند.
@@ -62,6 +64,7 @@ export const TextColumns = ({
   gap = "normal",
   showHeading = true,
   font = "sans",
+  weight,
   items,
 }: TextColumnsProps) => {
   const list = items?.length ? items : ITEMS;
@@ -74,7 +77,7 @@ export const TextColumns = ({
       className={cn(
         "my-10 rounded-3xl px-6 py-8",
         isTone(tone) ? (tones[tone] ?? tones.zinc) : "",
-        fontClassFor(font)
+        fontClassFor(font, weight)
       )}
       style={customBg(tone)}
     >

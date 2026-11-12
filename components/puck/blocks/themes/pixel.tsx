@@ -22,6 +22,8 @@ export type BentoTile = {
 export type BentoHeroProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -57,6 +59,7 @@ export const BentoHero = ({
   radiusCustom,
   tiles,
   font,
+  weight,
 }: BentoHeroProps) => {
   const TILES: BentoTile[] = tiles?.length
     ? tiles
@@ -82,7 +85,7 @@ export const BentoHero = ({
     <section
       dir="rtl"
       className={cn("my-6 grid md:grid-cols-4 md:grid-rows-2", pxClassFor(bentoGap, gap), surf && [surf.bg, surf.base])}
-      style={{ ...customBg(background), ...customGap(gap, gapCustom), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...customGap(gap, gapCustom), ...fontStyle(font, weight) }}
     >
       {TILES.slice(0, 5).map((t, i) => (
         <Link
@@ -136,6 +139,8 @@ function useSecondsToMidnight() {
 export interface DealsRailProps {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   limit?: number;
   /** عنوان ریل؛ پیش‌فرض همان متن امروز است */
   heading?: string;
@@ -163,6 +168,7 @@ export const DealsRail = ({
   columns = 4,
   showBadge = true,
   font,
+  weight,
 }: DealsRailProps) => {
   const HEADING = textOr(heading, "پیشنهادهای ویژه امروز");
 
@@ -181,7 +187,7 @@ export const DealsRail = ({
         // گرادیان روی رنگ پس‌زمینه می‌افتد؛ با پالت، جای گرادیان را رنگ می‌گیرد و متن هم با آن عوض می‌شود
         surf ? [surf.bg, surf.base] : "bg-gradient-to-l from-brand/25 via-surface to-surface text-ink ring-1 ring-ink/10"
       )}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-display text-2xl font-bold">
@@ -224,6 +230,8 @@ export const DealsRail = ({
 export type FeatureBannerProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -264,6 +272,7 @@ export const FeatureBanner = ({
   radiusCustom,
   showPoints = true,
   font,
+  weight,
 }: FeatureBannerProps) => {
   const IMAGE = textOr(imageUrl, "/demo/pixel/watch.jpg");
   const EYEBROW = textOr(eyebrow, "معرفی این هفته");
@@ -284,7 +293,7 @@ export const FeatureBanner = ({
         // کارت تیره با متن روشن است؛ با پالت، رنگ متن هم عوض می‌شود تا خوانا بماند
         surf ? [surf.bg, surf.base] : "bg-surface text-ink ring-1 ring-ink/10"
       )}
-      style={{ ...customBg(background), ...customRadius(radius, radiusCustom), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...customRadius(radius, radiusCustom), ...fontStyle(font, weight) }}
     >
       <div className="flex flex-col justify-center gap-4 p-6 md:p-10">
         {EYEBROW ? <span className={cn("text-xs font-bold", surf ? surf.accent : "text-brand-ink-text")}>{EYEBROW}</span> : null}
@@ -317,6 +326,8 @@ export type ArticleCardItem = { image: string; tag: string; title: string; link:
 export type ArticleCardsProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -350,6 +361,7 @@ export const ArticleCards = ({
   radius = "md",
   radiusCustom,
   font,
+  weight,
 }: ArticleCardsProps) => {
   const HEADING = textOr(heading, "راهنمای خرید و انتخاب");
   const ITEMS: ArticleCardItem[] = items?.length
@@ -371,7 +383,7 @@ export const ArticleCards = ({
         // عنوان روی پس‌زمینهٔ بلاک می‌نشیند؛ با پالت، تیره می‌شود (کارت‌ها رنگ متن خودشان را دارند)
         surf ? [surf.bg, surf.base] : "text-ink"
       )}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       {HEADING ? <h2 className="font-display text-2xl font-bold">{HEADING}</h2> : null}
       <div className={cn("grid gap-3", articleColumns[columns])}>

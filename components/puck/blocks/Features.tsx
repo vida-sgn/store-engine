@@ -16,6 +16,8 @@ export interface FeaturesProps {
   columns?: 2 | 3 | 4;
   /** فونت متن بخش */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /**
    * آیتم‌های مزیت‌ها. وقتی خالی/نباشد، همان سه مزیت ثابت امروز رندر می‌شود
    * تا صفحه‌های منتشرشدهٔ قبلی دقیقاً مثل قبل بمانند.
@@ -44,6 +46,7 @@ export const Features = ({
   tone = "zinc",
   columns = 3,
   font = "sans",
+  weight,
   items,
 }: FeaturesProps) => {
   const list = items?.length ? items : DEFAULT_ITEMS;
@@ -52,7 +55,7 @@ export const Features = ({
 
   return (
     <section
-      className={cn("my-6 rounded-3xl px-4 py-8 md:px-8", isTone(tone) ? tones[tone] : "", fontClassFor(font))}
+      className={cn("my-6 rounded-3xl px-4 py-8 md:px-8", isTone(tone) ? tones[tone] : "", fontClassFor(font, weight))}
       style={customBg(tone)}
       dir="rtl"
     >

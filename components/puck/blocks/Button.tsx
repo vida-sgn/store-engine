@@ -47,6 +47,8 @@ export interface ButtonProps {
   icon?: ButtonIcon;
   /** فونت متن دکمه */
   font?: "sans" | "display";
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
   background?: string;
 }
@@ -120,6 +122,7 @@ export const Button = ({
   radius = "md",
   icon = "none",
   font = "sans",
+  weight,
   background = "none",
 }: ButtonProps) => {
   const TEXT = textOr(text, "شروع خرید");
@@ -130,7 +133,7 @@ export const Button = ({
   return (
     <section
       dir="rtl"
-      className={cn("my-4 flex", alignClass[align], toneBgClass(background), fontClassFor(font))}
+      className={cn("my-4 flex", alignClass[align], toneBgClass(background), fontClassFor(font, weight))}
       style={customBg(background)}
     >
       <a

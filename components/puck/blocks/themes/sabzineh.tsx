@@ -11,6 +11,8 @@ import { customBg, customRadius, fontStyle, isHexColor, radiusClassFor, textOr, 
 export type PhotoHeroProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
@@ -51,6 +53,7 @@ export const PhotoHero = ({
   align = "start",
   showSearch = true,
   font,
+  weight,
 }: PhotoHeroProps) => {
   const IMAGE = textOr(imageUrl, "/demo/sabzineh/veg-hero.jpg");
   const BADGE = textOr(badge, "ارسال امروز، ۱۸ تا ۲۰");
@@ -74,7 +77,7 @@ export const PhotoHero = ({
     <section
       dir="rtl"
       className={cn("relative my-6 overflow-hidden rounded-[2rem] text-white", toneBgClass(background), framed && "p-2 md:p-3")}
-      style={{ ...customBg(background), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...fontStyle(font, weight) }}
     >
       <div className={cn("relative overflow-hidden", framed && "rounded-[1.6rem]")}>
         <img src={IMAGE} alt="" className="absolute inset-0 size-full object-cover object-center" />
@@ -129,6 +132,8 @@ export const PhotoHero = ({
 export type BundleCardProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
   font?: SectionFont;
+  /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
+  weight?: string;
   /** پس‌زمینه، فقط از پالت مشترک (یا بدون رنگ) */
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
@@ -168,6 +173,7 @@ export const BundleCard = ({
   radiusCustom,
   showImages = true,
   font,
+  weight,
 }: BundleCardProps) => {
   const IMAGE = textOr(imageUrl, "/demo/sabzineh/bread.jpg");
   const TITLE = textOr(title, "بستهٔ صبحانهٔ خانوادگی");
@@ -203,7 +209,7 @@ export const BundleCard = ({
         bundleLayout[layout],
         toneBgClass(background)
       )}
-      style={{ ...customBg(background), ...customRadius(radius, radiusCustom), ...fontStyle(font) }}
+      style={{ ...customBg(background), ...customRadius(radius, radiusCustom), ...fontStyle(font, weight) }}
     >
       {showImages ? <img src={IMAGE} alt="" className="h-full min-h-56 w-full object-cover object-center" /> : null}
       <div className="flex flex-col gap-4 p-6 md:p-8">
