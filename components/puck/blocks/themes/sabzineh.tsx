@@ -33,6 +33,8 @@ export type PhotoHeroProps = {
   align?: "start" | "center";
   /** نمایش نوار جستجو */
   showSearch?: boolean;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const photoHeroHeight = {
@@ -154,6 +156,8 @@ export type BundleCardProps = {
   radiusCustom?: number;
   /** نمایش تصویر بسته و بندانگشتی کالاها */
   showImages?: boolean;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const bundleLayout = {

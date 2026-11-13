@@ -42,6 +42,8 @@ export interface StoriesProps {
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی؛ رنگ متن خودکار بر اساس روشنایی انتخاب می‌شود */
   bgCustom?: string;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 const sizeMap = {

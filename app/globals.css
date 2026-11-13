@@ -313,19 +313,109 @@
    ========================================================================== */
 [data-builder-dark="true"] select option,
 [data-builder-dark="true"] select optgroup {
-  background-color: #18181b;
-  color: #f4f4f5;
+  background-color: #18181b !important;
+  color: #f4f4f5 !important;
 }
 /* گزینهٔ انتخاب‌شده در برخی نسخه‌های ویندوز با رنگ سیستم هایلایت می‌شود */
 [data-builder-dark="true"] select option:checked {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Round N — باگ «سفید شدن سلکت/ورودی در هاور و فوکوس»
+   --------------------------------------------------------------------------
+   CSS خودِ Puck برای `[class*="_Input"] select:hover`، `select:focus` و
+   `[class*="_InputWrapper"]:hover select` مقدار `--puck-color-white` می‌گذارد.
+   آن قاعده از ما خاص‌تر است و متن روشن ما را روی کادر سفید نامرئی می‌کرد.
+   این‌جا همهٔ حالت‌ها (عادی، هاور، فوکوس، فوکوس-ویزیبل، اکتیو و هاور والد) با
+   `!important` قفل می‌شوند تا رنگ کادر در هیچ حالتی سفید نشود.
+   ========================================================================== */
+[data-builder-dark="true"] select,
+[data-builder-dark="true"] select:hover,
+[data-builder-dark="true"] select:focus,
+[data-builder-dark="true"] select:focus-visible,
+[data-builder-dark="true"] select:active,
+[data-builder-dark="true"] [class*="_Input"]:hover select,
+[data-builder-dark="true"] [class*="_Input"]:focus-within select,
+[data-builder-dark="true"] [class*="_InputWrapper"]:hover select,
+[data-builder-dark="true"] [class*="_InputWrapper"]:focus-within select,
+[data-builder-dark="true"] input[type="text"],
+[data-builder-dark="true"] input[type="text"]:hover,
+[data-builder-dark="true"] input[type="text"]:focus,
+[data-builder-dark="true"] input[type="text"]:focus-visible,
+[data-builder-dark="true"] input[type="number"],
+[data-builder-dark="true"] input[type="number"]:hover,
+[data-builder-dark="true"] input[type="number"]:focus,
+[data-builder-dark="true"] input[type="number"]:focus-visible,
+[data-builder-dark="true"] input[type="search"],
+[data-builder-dark="true"] input[type="search"]:hover,
+[data-builder-dark="true"] input[type="search"]:focus,
+[data-builder-dark="true"] input[type="search"]:focus-visible,
+[data-builder-dark="true"] input:not([type]),
+[data-builder-dark="true"] input:not([type]):hover,
+[data-builder-dark="true"] input:not([type]):focus,
+[data-builder-dark="true"] textarea,
+[data-builder-dark="true"] textarea:hover,
+[data-builder-dark="true"] textarea:focus,
+[data-builder-dark="true"] textarea:focus-visible {
+  background-color: #27272a !important;
+  color: #f4f4f5 !important;
+  border-color: #3f3f46 !important;
+}
+[data-builder-dark="true"] select:focus,
+[data-builder-dark="true"] select:focus-visible,
+[data-builder-dark="true"] input[type="text"]:focus,
+[data-builder-dark="true"] input[type="number"]:focus,
+[data-builder-dark="true"] input[type="search"]:focus,
+[data-builder-dark="true"] textarea:focus {
+  border-color: #6366f1 !important;
+  outline: none !important;
+}
+/* متن انتخاب‌شدهٔ داخل ورودی‌ها هم روشن بماند */
+[data-builder-dark="true"] select::selection,
+[data-builder-dark="true"] input::selection,
+[data-builder-dark="true"] textarea::selection {
   background-color: #4f46e5;
   color: #ffffff;
 }
-/* سلکت‌های خودِ بیلدر (فیلدهای Puck و کنترل‌های سفارشی ما) */
-[data-builder-dark="true"] select {
-  background-color: #27272a;
-  border-color: #3f3f46;
-  color: #f4f4f5;
+/* placeholder هم در حالت هاور/فوکوس نباید تیره شود */
+[data-builder-dark="true"] input::placeholder,
+[data-builder-dark="true"] textarea::placeholder {
+  color: #a1a1aa !important;
+}
+
+/* ==========================================================================
+   Round N — رنگ فونت انتخابی کاربر (`textColor`)
+   --------------------------------------------------------------------------
+   `textColor` روی پوشش `[data-text-color]` هم به‌صورت `color` و هم به‌صورت
+   متغیر `--se-text-color` می‌نشیند. متغیر لازم است چون متن‌های داخلی بلاک‌ها
+   کلاس رنگ ثابت خودشان را دارند (`text-zinc-900`، `text-white`، …) و ممکن است
+   یک والد میانی (مثل لینک تمام‌قد پنل‌های بنر) هم رنگ خودش را داشته باشد؛
+   `inherit` در آن حالت رنگ والد میانی را می‌گرفت، ولی متغیر همیشه همان رنگ
+   انتخابی کاربر است.
+
+   قاعده‌های این بخش در هیچ لایه‌ای نیستند، پس از یوتیلیتی‌های Tailwind (که
+   داخل `@layer` هستند) قوی‌ترند.
+   ========================================================================== */
+/*
+  ریشهٔ بلاک و همهٔ متن‌های داخلی رنگ انتخابی را می‌گیرند — به‌جز دکمه‌ها.
+  استثنای دکمه باید هم روی خودِ `<button>` و هم روی محتوایش اعمال شود؛ اگر فقط
+  محتوا را با `:not(button *)` کنار بگذاریم، رنگ `!important` روی خودِ دکمه
+  می‌نشیند و برچسبش از راه ارث به همان رنگ درمی‌آید (یعنی متن سفید روی دکمهٔ
+  توپر برند خوانایی‌اش را از دست می‌داد).
+*/
+[data-text-color] > :not(button),
+[data-text-color]
+  :where(
+    h1, h2, h3, h4, h5, h6, p, span, div, li, ul, ol, dl, dt, dd,
+    strong, em, b, i, small, blockquote, figcaption, label, td, th
+  ):not(button *) {
+  color: var(--se-text-color, currentColor) !important;
+}
+/* لینک‌های بدون رنگ صریح هم رنگ فونت بلاک را بگیرند */
+[data-text-color] a:not([class*="text-"]) {
+  color: var(--se-text-color, currentColor) !important;
 }
 
 /* ==========================================================================
@@ -608,4 +698,39 @@
 [data-builder-dark="true"] [data-json-body]::-webkit-scrollbar-thumb {
   background: #3f3f46;
   border-radius: 9999px;
+}
+
+/* ==========================================================================
+   Round N — هدر دو‌ردیفی پنل تنظیمات
+   --------------------------------------------------------------------------
+   قبلاً هر شش دکمه در یک ردیف بودند و در عرض ۳۵۰px پنل سرریز می‌کردند؛
+   «تکثیر» و «حذف» از کادر بیرون می‌افتادند و اسکرول افقی می‌ساختند. حالا
+   ردیف اول عنوان + «تکثیر»/«حذف» است و ردیف دوم یک گرید چهارستونه. پنل هم
+   هیچ‌گاه اسکرول افقی نمی‌گیرد.
+   ========================================================================== */
+[data-builder-dark="true"] [data-settings-panel] {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+[data-builder-dark="true"] [data-settings-header] {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: #18181b;
+}
+/* دکمه‌های ردیف دوم: چهار ستون مساوی، بدون سرریز */
+[data-builder-dark="true"] [data-action-grid] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+[data-builder-dark="true"] [data-action-grid] > button {
+  min-width: 0;
+  padding-inline: 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

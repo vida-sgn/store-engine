@@ -93,6 +93,8 @@ const STYLE_FIELDS = new Set([
   "radius",
   "font",
   "weight",
+  /** رنگ فونت (متن)؛ در گروه «تایپوگرافی» می‌نشیند و با «کپی استایل» هم منتقل می‌شود */
+  "textColor",
   "size",
   "padding",
   "gap",
@@ -135,20 +137,14 @@ const SOURCE_FIELDS = new Set([
   "points",
   "caption",
   "alt",
-  "link",
   "buttonText",
-  "buttonLink",
   "ctaText",
   "emptyText",
-  "imageUrl",
-  "location",
-  "videoId",
   "centerText",
   "eyebrow",
   "badge",
   "searchPlaceholder",
   "secondaryText",
-  "secondaryLink",
   "guaranteeText",
   "deliveryText",
   "descriptionTitle",
@@ -222,18 +218,13 @@ const GROUP_OF_FIELD: Record<string, string> = {
   specsTitle: "text",
   reviewsTitle: "text",
   searchPlaceholder: "text",
-  link: "text",
-  buttonLink: "text",
-  secondaryLink: "text",
-  imageUrl: "text",
-  videoId: "text",
-  location: "text",
   background: "color",
   bgTone: "color",
   tone: "color",
   ringTone: "color",
   font: "type",
   weight: "type",
+  textColor: "type",
   size: "type",
   radius: "shape",
   padding: "shape",
@@ -266,7 +257,18 @@ const GROUP_OF_FIELD: Record<string, string> = {
   tiles: "source",
 };
 
-const groupOfField = (name: string): string => GROUP_OF_FIELD[name] ?? "other";
+/**
+ * استثناهای هر بلاک: `Heading` و `TextEditor` رنگ متنشان از قبل با فیلد `tone`
+ * می‌آمد (نه `textColor`). همان فیلد با عنوان «رنگ فونت (متن)» در گروه
+ * «تایپوگرافی» می‌نشیند تا همهٔ بلاک‌های متنی، رنگ فونت را در یک جا داشته باشند.
+ */
+const GROUP_BY_TYPE: Record<string, Record<string, string>> = {
+  Heading: { tone: "type" },
+  TextEditor: { tone: "type" },
+};
+
+const groupOfField = (name: string, type?: string): string =>
+  GROUP_BY_TYPE[type ?? ""]?.[name] ?? GROUP_OF_FIELD[name] ?? "other";
 
 /** فیلدهای ظاهری؛ «کپی استایل» فقط همین‌ها را برمی‌دارد */
 const styleKeysOf = (names: string[]) => names.filter((name) => tabOfField(name) === "style");
@@ -275,8 +277,20 @@ const styleKeysOf = (names: string[]) => names.filter((name) => tabOfField(name)
 const headerButtonClass =
   "inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/15 hover:text-indigo-200 disabled:cursor-not-allowed disabled:opacity-40";
 
-const dangerButtonClass =
-  "inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-zinc-300 transition hover:border-red-500 hover:bg-red-500/15 hover:text-red-300";
+/**
+ * دکمه‌های ردیف دوم هدر: چهار ستون مساوی در عرض ۳۵۰px پنل.
+ * `min-w-0` + `truncate` تضمین می‌کند هیچ‌وقت از کادر بیرون نزنند.
+ */
+const actionButtonClass =
+  "inline-flex h-7 min-w-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-zinc-700 bg-zinc-900 px-1.5 text-[11px] leading-4 font-medium whitespace-nowrap text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/15 hover:text-indigo-200 disabled:cursor-not-allowed disabled:opacity-40";
+
+/** دکمهٔ اصلی «تکثیر» — همیشه در ردیف اول، کنار عنوان بلاک */
+const duplicateButtonClass =
+  "inline-flex shrink-0 items-center gap-1 rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-white transition hover:bg-indigo-500";
+
+/** دکمهٔ «حذف» — خطرناک، ولی همیشه در دید */
+const deleteButtonClass =
+  "inline-flex shrink-0 items-center gap-1 rounded-lg bg-rose-500/15 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-rose-300 ring-1 ring-rose-500/40 transition hover:bg-rose-600 hover:text-white";
 
 /**
  * هدر دست‌ساز بالای پنل تنظیمات + نوار تب + ابزارهای سبک المنتور.
@@ -444,7 +458,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
       row.setAttribute("data-field-row", name);
       row.setAttribute("data-field-tab", tab);
       row.setAttribute("data-field-control", controlKind(row));
-      row.setAttribute("data-field-group", groupOfField(name));
+      row.setAttribute("data-field-group", groupOfField(name, selectedType));
       const hit = matches(name) && (normalizedQuery ? true : tab === activeTab || !showTabs);
       row.toggleAttribute("data-field-hidden", !hit);
       row.toggleAttribute("data-field-collapsed", collapsed.includes(groupOfField(name)));
@@ -487,13 +501,18 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
       if (!wanted.includes(group)) wanted.push(group);
     });
 
-    // سرتیترهای قدیمی (گروه‌هایی که دیگر فیلدی ندارند) پاک می‌شوند
-    root.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => {
-      if (!wanted.includes(head.dataset.seGroup ?? "")) head.remove();
-    });
+    /*
+      همهٔ سرتیترهای قبلی پاک و از نو در جای درست ساخته می‌شوند.
+      قبلاً فقط سرتیترِ گروه‌های حذف‌شده پاک می‌شد؛ اگر Puck ردیف‌ها را دوباره
+      بساخت، سرتیتر قدیمی در والد قبلی می‌ماند و یک سرتیتر تکراری (مثلاً دو
+      «سایر تنظیمات») روی پنل دیده می‌شد. ساخت مجدد، هم تکراری‌ها را حذف می‌کند
+      و هم مطمئن می‌کند سرتیتر هر گروه بالای اولین ردیف همان گروه است.
+    */
+    root.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => head.remove());
 
     activeRows.forEach((row) => {
       const group = row.getAttribute("data-field-group") ?? "other";
+      if (!wanted.includes(group)) return;
       if (root.querySelector(`[data-se-group="${group}"]`)) return;
       const meta = FIELD_GROUPS.find((item) => item.id === group);
       const head = document.createElement("button");
@@ -549,10 +568,11 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   const body = (
     <div
       ref={panelRef}
+      data-settings-panel
       data-active-tab={selectedItem ? (normalizedQuery ? "all" : activeTab) : "all"}
       data-search={normalizedQuery ? "on" : "off"}
       onClick={onPanelClick}
-      className="pb-36"
+      className="overflow-x-hidden pb-36"
     >
       {children}
     </div>
@@ -686,7 +706,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   // ریشه (صفحه) انتخاب است: تنظیمات کلی صفحه، بدون دکمهٔ تکثیر/حذف و بدون تب
   if (!selectedItem || !selector) {
     return (
-      <div className="pb-36">
+      <div data-settings-panel className="overflow-x-hidden pb-36">
         <div dir="rtl" className="mb-3 border-b border-zinc-800 pt-3 pb-2">
           <span className="block text-sm font-bold text-zinc-100">تنظیمات کلی صفحه</span>
           <span className="mt-1 block text-xs leading-5 text-zinc-400">
@@ -704,54 +724,92 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   const label = config.components[selectedItem.type]?.label ?? selectedItem.type;
   const styleKeys = styleKeysOf(fieldNames);
   const visibleGroupIds = FIELD_GROUPS.map((group) => group.id).filter((id) =>
-    fieldNames.some((name) => groupOfField(name) === id && (tabOfField(name) === activeTab || !showTabs))
+    fieldNames.some((name) => groupOfField(name, selectedType) === id && (tabOfField(name) === activeTab || !showTabs))
   );
 
   return (
     <>
-      <div dir="rtl" className="mb-2 flex flex-col gap-2 border-b border-zinc-800 pt-3 pb-2">
+      {/*
+        هدر دو‌ردیفی (Round N): قبلاً هر شش دکمه در یک ردیف بودند و در عرض ۳۵۰px
+        پنل سرریز می‌کردند؛ «تکثیر» و «حذف» بیرون از کادر می‌افتادند و اسکرول
+        افقی می‌ساختند. حالا ردیف اول عنوان + «تکثیر»/«حذف» است (همیشه در دید)
+        و ردیف دوم یک گرید چهارستونهٔ مساوی. هدر sticky است تا در اسکرول پنل
+        بالای صفحه بماند.
+      */}
+      <div
+        dir="rtl"
+        data-settings-header
+        className="sticky top-0 z-20 -mt-3 mb-2 flex flex-col gap-2 border-b border-zinc-800 bg-[#18181b] pt-3 pb-2"
+      >
         <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate text-sm font-bold text-zinc-100">{label}</span>
+          <span data-block-title className="min-w-0 truncate text-sm font-bold text-zinc-100">
+            {label}
+          </span>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button type="button" onClick={copyStyle} title="کپی استایل این بلاک" className={headerButtonClass}>
-              <Copy className="size-3.5" aria-hidden />
-              کپی استایل
-            </button>
             <button
               type="button"
-              onClick={pasteStyle}
-              disabled={!copiedStyle}
-              title="چسباندن استایل کپی‌شده"
-              className={headerButtonClass}
-            >
-              چسباندن
-            </button>
-            <button type="button" onClick={resetBlock} title="بازنشانی بلاک به پیش‌فرض" className={headerButtonClass}>
-              بازنشانی
-            </button>
-            <button type="button" onClick={() => setJsonOpen(true)} title="خروجی JSON" className={headerButtonClass}>
-              JSON
-            </button>
-            <button
-              type="button"
+              data-action="duplicate"
               onClick={() => dispatch({ type: "duplicate", sourceIndex: selector.index, sourceZone: selector.zone })}
               title="تکثیر بلاک"
-              className={headerButtonClass}
+              className={duplicateButtonClass}
             >
               <Copy className="size-3.5" aria-hidden />
               تکثیر
             </button>
             <button
               type="button"
+              data-action="delete"
               onClick={() => dispatch({ type: "remove", index: selector.index, zone: selector.zone })}
               title="حذف بلاک"
-              className={dangerButtonClass}
+              className={deleteButtonClass}
             >
               <Trash2 className="size-3.5" aria-hidden />
               حذف
             </button>
           </div>
         </div>
+
+        <div data-action-grid>
+          <button
+            type="button"
+            data-action="copy-style"
+            onClick={copyStyle}
+            title="کپی استایل این بلاک"
+            className={actionButtonClass}
+          >
+            <Copy className="size-3 shrink-0" aria-hidden />
+            کپی استایل
+          </button>
+          <button
+            type="button"
+            data-action="paste-style"
+            onClick={pasteStyle}
+            disabled={!copiedStyle}
+            title="چسباندن استایل کپی‌شده"
+            className={actionButtonClass}
+          >
+            چسباندن
+          </button>
+          <button
+            type="button"
+            data-action="reset"
+            onClick={resetBlock}
+            title="بازنشانی بلاک به پیش‌فرض"
+            className={actionButtonClass}
+          >
+            بازنشانی
+          </button>
+          <button
+            type="button"
+            data-action="json"
+            onClick={() => setJsonOpen(true)}
+            title="خروجی JSON"
+            className={actionButtonClass}
+          >
+            JSON
+          </button>
+        </div>
+
         {searchBar}
       </div>
 

@@ -21,6 +21,8 @@ export interface TextColumnsProps {
    * امروز رندر می‌شود تا صفحه‌های قدیمی دقیقاً مثل قبل بمانند.
    */
   items?: { title: string; text: string }[];
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 // TODO(backend): عنوان واقعی این بخش بعداً از پنل مدیریت و API خوانده می‌شود

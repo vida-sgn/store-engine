@@ -55,18 +55,20 @@ import {
   fontField,
   inkField,
   inkPresets,
+  inkTextField,
   layoutField,
-  linkField,
   productPickerField,
   pxField,
   pxOr,
   sectionFontField,
   sectionWeightField,
-  weightField,
   textAreaField,
+  textColorField,
   textField,
   toneKeys,
   toneOptions,
+  weightField,
+  withTextColor,
 } from "./blocks/shared";
 import type { ServiceBarProps } from "./blocks/ServiceBar";
 import type { ProductListingProps } from "./blocks/ProductListing";
@@ -515,8 +517,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         size: "medium",
         ringTone: "rose",
         shape: "circle",
@@ -533,7 +537,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: Stories,
+      render: withTextColor(Stories),
     },
     FavoritesList: {
       label: "علاقه‌مندی‌های مشتری",
@@ -544,8 +548,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { showHeading: true, background: "none", font: "sans" },
+      defaultProps: { textColor: "none", showHeading: true, background: "none", font: "sans" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -554,7 +559,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: FavoritesList,
+      render: withTextColor(FavoritesList),
     },
     ImageTiles: {
       label: "کاشی‌های تصویری (دسته‌ها)",
@@ -584,8 +589,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: sectionFontField,
         weight: sectionWeightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         shape: "portrait",
         columns: 4,
         gap: "normal",
@@ -605,7 +612,7 @@ export const puckConfig: Config<Props> = {
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "bold"),
         },
       }),
-      render: ImageTiles,
+      render: withTextColor(ImageTiles),
     },
     TextColumns: {
       label: "ستون‌های متنی (تعهدها)",
@@ -652,8 +659,10 @@ export const puckConfig: Config<Props> = {
         },
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         align: "start",
         tone: "zinc",
         columns: 4,
@@ -668,7 +677,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: TextColumns,
+      render: withTextColor(TextColumns),
     },
     SplitHero: {
       label: "بنر دو پنلی تمام‌قد",
@@ -677,18 +686,14 @@ export const puckConfig: Config<Props> = {
           type: "array",
           label: "پنل‌ها",
           arrayFields: {
-            image: textField("آدرس تصویر"),
             eyebrow: textField("بالانویس"),
             title: textField("تیتر"),
             ctaText: textField("متن دکمه"),
-            link: linkField(),
           },
           defaultItemProps: {
-            image: "/demo/terme/hero-coat.jpg",
             eyebrow: "کالکشن تازه",
             title: "پنل جدید",
             ctaText: "خرید کنید",
-            link: "category/all",
           },
           getItemSummary: (item: { title?: string }) => item?.title || "پنل بدون تیتر",
         },
@@ -719,8 +724,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         layout: "split",
         contentAlign: "start",
@@ -738,7 +745,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: SplitHero,
+      render: withTextColor(SplitHero),
     },
     Marquee: {
       label: "نوار متن یک‌خطی",
@@ -774,8 +781,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { background: "none", size: "md", padding: "md", separator: "dot", font: "display" },
+      defaultProps: { textColor: "none", background: "none", size: "md", padding: "md", separator: "dot", font: "display" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -787,17 +795,15 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "display"),
         },
       }),
-      render: Marquee,
+      render: withTextColor(Marquee),
     },
     Lookbook: {
       label: "استایل با کالاهای خریدنی",
       fields: {
-        imageUrl: textField("آدرس تصویر استایل"),
         eyebrow: textField("بالانویس"),
         title: textField("تیتر"),
         body: textAreaField("توضیح"),
         ctaText: textField("متن دکمه"),
-        link: linkField("لینک دکمه"),
         imageSide: {
           type: "radio",
           label: "جای عکس استایل",
@@ -818,8 +824,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         imageSide: "start",
         columns: 2,
@@ -844,7 +852,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: Lookbook,
+      render: withTextColor(Lookbook),
     },
     BentoHero: {
       label: "بنر کاشی‌ای نامتقارن",
@@ -853,20 +861,16 @@ export const puckConfig: Config<Props> = {
           type: "array",
           label: "کاشی‌ها",
           arrayFields: {
-            image: textField("آدرس تصویر"),
             eyebrow: textField("بالانویس"),
             title: textField("تیتر"),
             text: textAreaField("توضیح"),
             ctaText: textField("متن دکمه"),
-            link: linkField(),
           },
           defaultItemProps: {
-            image: "/demo/pixel/headphones2.jpg",
             eyebrow: "تازه‌ترین‌ها",
             title: "کاشی جدید",
             text: "",
             ctaText: "دیدن و خرید",
-            link: "category/all",
           },
           getItemSummary: (item: { title?: string }) => item?.title || "کاشی بدون تیتر",
         },
@@ -883,8 +887,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { background: "none", mainSide: "start", gap: "md", radius: "lg", font: "sans" },
+      defaultProps: { textColor: "none", background: "none", mainSide: "start", gap: "md", radius: "lg", font: "sans" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -896,7 +901,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: BentoHero,
+      render: withTextColor(BentoHero),
     },
     DealsRail: {
       label: "ریل پیشنهاد با شمارنده",
@@ -916,8 +921,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { limit: 8, background: "none", columns: 4, showBadge: true, font: "sans" },
+      defaultProps: { textColor: "none", limit: 8, background: "none", columns: 4, showBadge: true, font: "sans" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -933,17 +939,15 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: DealsRail,
+      render: withTextColor(DealsRail),
     },
     FeatureBanner: {
       label: "معرفی محصول با ویژگی‌ها",
       fields: {
-        imageUrl: textField("آدرس تصویر محصول"),
         eyebrow: textField("بالانویس"),
         title: textField("تیتر"),
         points: textAreaField("فهرست ویژگی‌ها (هر خط یک مورد)"),
         ctaText: textField("متن دکمه"),
-        link: linkField(),
         imageSide: {
           type: "radio",
           label: "جای عکس محصول",
@@ -957,8 +961,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         imageSide: "end",
         radius: "lg",
@@ -976,7 +982,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: FeatureBanner,
+      render: withTextColor(FeatureBanner),
     },
     ArticleCards: {
       label: "کارت‌های مقاله و راهنما",
@@ -986,16 +992,12 @@ export const puckConfig: Config<Props> = {
           type: "array",
           label: "کارت‌های مقاله",
           arrayFields: {
-            image: textField("آدرس تصویر"),
             tag: textField("برچسب"),
             title: textField("تیتر"),
-            link: linkField(),
           },
           defaultItemProps: {
-            image: "/demo/pixel/earbuds.jpg",
             tag: "راهنما",
             title: "مقاله جدید",
-            link: "category/all",
           },
           getItemSummary: (item: { title?: string }) => item?.title || "کارت بدون تیتر",
         },
@@ -1012,8 +1014,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         columns: 3,
         showTag: true,
@@ -1031,19 +1035,16 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: ArticleCards,
+      render: withTextColor(ArticleCards),
     },
     ArchHero: {
       label: "بنر طاقی با تیتر بزرگ",
       fields: {
-        imageUrl: textField("آدرس تصویر"),
         eyebrow: textField("بالانویس"),
         title: textField("تیتر"),
         body: textAreaField("توضیح"),
         ctaText: textField("متن دکمهٔ اصلی"),
-        link: linkField("لینک دکمهٔ اصلی"),
         secondaryText: textField("متن دکمهٔ دوم"),
-        secondaryLink: linkField("لینک دکمهٔ دوم"),
         frameShape: {
           type: "radio",
           label: "شکل قاب عکس",
@@ -1065,8 +1066,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         frameShape: "arch",
         imageSide: "end",
@@ -1084,7 +1087,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: ArchHero,
+      render: withTextColor(ArchHero),
     },
     SkinFinder: {
       label: "میان‌بُر انتخاب نوع پوست",
@@ -1111,8 +1114,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         columns: 4,
         align: "center",
@@ -1130,12 +1135,11 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: SkinFinder,
+      render: withTextColor(SkinFinder),
     },
     PhotoHero: {
       label: "بنر تصویری با جستجو",
       fields: {
-        imageUrl: textField("آدرس تصویر بنر"),
         badge: textField("برچسب بالای تیتر"),
         title: textField("تیتر"),
         body: textAreaField("توضیح"),
@@ -1161,8 +1165,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         height: "md",
         align: "start",
@@ -1180,12 +1186,11 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: PhotoHero,
+      render: withTextColor(PhotoHero),
     },
     BundleCard: {
       label: "بسته کالاهای مکمل",
       fields: {
-        imageUrl: textField("آدرس تصویر بسته"),
         title: textField("تیتر"),
         body: textAreaField("توضیح"),
         ctaText: textField("متن دکمه"),
@@ -1202,8 +1207,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         background: "none",
         layout: "split",
         radius: "xl",
@@ -1221,7 +1228,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: BundleCard,
+      render: withTextColor(BundleCard),
     },
     CartPage: {
       label: "صفحه سبد خرید",
@@ -1232,8 +1239,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { showHeading: true, background: "none", font: "sans" },
+      defaultProps: { textColor: "none", showHeading: true, background: "none", font: "sans" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -1242,7 +1250,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: CartPage,
+      render: withTextColor(CartPage),
     },
     CompareTable: {
       label: "جدول مقایسه کالاها",
@@ -1252,8 +1260,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { showHeading: true, background: "none", font: "sans" },
+      defaultProps: { textColor: "none", showHeading: true, background: "none", font: "sans" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -1262,7 +1271,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: CompareTable,
+      render: withTextColor(CompareTable),
     },
     ProductMain: {
       label: "معرفی و خرید محصول (گالری + سبد)",
@@ -1278,8 +1287,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         showThumbnails: true,
         showHighlights: true,
         showVideos: true,
@@ -1297,7 +1308,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: ProductMain,
+      render: withTextColor(ProductMain),
     },
     ProductDetailsTabs: {
       label: "توضیحات، مشخصات و دیدگاه‌ها",
@@ -1317,8 +1328,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         showReviews: true,
         collapseDescription: true,
         background: "none",
@@ -1332,7 +1345,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: ProductDetailsTabs,
+      render: withTextColor(ProductDetailsTabs),
     },
     RelatedProducts: {
       label: "کالاهای مشابه",
@@ -1357,8 +1370,10 @@ export const puckConfig: Config<Props> = {
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
         font: sectionFontField,
         weight: sectionWeightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         limit: 12,
         layout: "scroll",
         columns: 4,
@@ -1391,7 +1406,7 @@ export const puckConfig: Config<Props> = {
           ),
         },
       }),
-      render: RelatedProducts,
+      render: withTextColor(RelatedProducts),
     },
     ServiceBar: {
       label: "نوار خدمات فروشگاه",
@@ -1429,8 +1444,10 @@ export const puckConfig: Config<Props> = {
         },
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         iconSize: "medium",
         gap: "normal",
         bgTone: "white",
@@ -1447,7 +1464,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: ServiceBar,
+      render: withTextColor(ServiceBar),
     },
     ProductListing: {
       label: "فهرست کالاها (مرتب‌سازی و فیلتر)",
@@ -1464,8 +1481,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { showCategoryChips: true, columns: 5, background: "none", font: "sans" },
+      defaultProps: { textColor: "none", showCategoryChips: true, columns: 5, background: "none", font: "sans" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -1474,7 +1492,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: ProductListing,
+      render: withTextColor(ProductListing),
     },
     Container: {
       label: "کانتینر",
@@ -1549,8 +1567,10 @@ export const puckConfig: Config<Props> = {
         },
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         direction: "column",
         gap: "md",
         contentWidth: "boxed",
@@ -1586,13 +1606,12 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: Container,
+      render: withTextColor(Container),
     },
     Heading: {
       label: "عنوان",
       fields: {
         title: textField("متن عنوان"),
-        link: linkField("لینک (اختیاری)"),
         align: {
           type: "radio",
           label: "چینش",
@@ -1628,7 +1647,7 @@ export const puckConfig: Config<Props> = {
             { label: "p", value: "p" },
           ],
         },
-        tone: inkField,
+        tone: inkTextField,
         font: {
           type: "select",
           label: "فونت",
@@ -1690,7 +1709,6 @@ export const puckConfig: Config<Props> = {
       label: "دکمه",
       fields: {
         text: textField("متن دکمه"),
-        link: linkField("لینک دکمه"),
         variant: {
           type: "select",
           label: "نوع دکمه",
@@ -1753,9 +1771,11 @@ export const puckConfig: Config<Props> = {
         },
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
         background: backgroundField,
       },
       defaultProps: {
+        textColor: "none",
         variant: "default",
         size: "md",
         align: "center",
@@ -1772,7 +1792,7 @@ export const puckConfig: Config<Props> = {
           background: backgroundOr(data.props.background),
         },
       }),
-      render: Button,
+      render: withTextColor(Button),
     },
     Divider: {
       label: "جداکننده",
@@ -1854,8 +1874,10 @@ export const puckConfig: Config<Props> = {
         },
         background: backgroundField,
         font: fontField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         style: "solid",
         weight: "thin",
         width: 100,
@@ -1875,7 +1897,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: Divider,
+      render: withTextColor(Divider),
     },
     Spacer: {
       label: "فاصله‌گذار",
@@ -1888,10 +1910,8 @@ export const puckConfig: Config<Props> = {
     Image: {
       label: "تصویر",
       fields: {
-        imageUrl: textField("آدرس تصویر"),
         alt: textField("متن جایگزین (alt)"),
         caption: textField("زیرنویس"),
-        link: linkField("لینک (اختیاری)"),
         align: {
           type: "radio",
           label: "چینش",
@@ -1945,8 +1965,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         align: "center",
         width: 100,
         radius: "md",
@@ -1964,7 +1986,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: Image,
+      render: withTextColor(Image),
     },
     TextEditor: {
       label: "ویرایشگر متن",
@@ -1979,7 +2001,7 @@ export const puckConfig: Config<Props> = {
             { label: "چپ", value: "end" },
           ],
         },
-        tone: inkField,
+        tone: inkTextField,
         size: {
           type: "select",
           label: "اندازه متن",
@@ -2066,7 +2088,6 @@ export const puckConfig: Config<Props> = {
             { label: "لینک خارجی", value: "external-link" },
           ],
         },
-        link: linkField("لینک (اختیاری)"),
         view: {
           type: "radio",
           label: "نمایش",
@@ -2139,7 +2160,6 @@ export const puckConfig: Config<Props> = {
     Video: {
       label: "ویدیو",
       fields: {
-        videoId: textField("شناسه یا آدرس ویدیو"),
         aspect: {
           type: "select",
           label: "نسبت ابعاد",
@@ -2197,7 +2217,6 @@ export const puckConfig: Config<Props> = {
     GoogleMaps: {
       label: "نقشه گوگل",
       fields: {
-        location: textField("نشانی مکان"),
         zoom: {
           type: "number",
           label: "بزرگ‌نمایی (زوم)",
@@ -2244,9 +2263,10 @@ export const puckConfig: Config<Props> = {
         boxed: booleanField("کادر سفید"),
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
         background: backgroundField,
       },
-      defaultProps: { align: "start", boxed: true, font: "sans", background: "none" },
+      defaultProps: { textColor: "none", align: "start", boxed: true, font: "sans", background: "none" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -2255,7 +2275,7 @@ export const puckConfig: Config<Props> = {
           background: backgroundOr(data.props.background),
         },
       }),
-      render: RichText,
+      render: withTextColor(RichText),
     },
     HeroSlider: {
       label: "اسلایدر اصلی",
@@ -2276,8 +2296,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         interval: 6,
         size: "medium",
         radius: "lg",
@@ -2295,7 +2317,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: HeroSlider,
+      render: withTextColor(HeroSlider),
     },
     CategoryStrip: {
       label: "دسته‌بندی‌ها",
@@ -2324,8 +2346,10 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: sectionFontField,
         weight: sectionWeightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         variant: "circles",
         size: "medium",
         gap: "normal",
@@ -2346,7 +2370,7 @@ export const puckConfig: Config<Props> = {
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
         },
       }),
-      render: CategoryStrip,
+      render: withTextColor(CategoryStrip),
     },
     FlashDeals: {
       label: "پیشنهاد لحظه‌ای (شمارش معکوس)",
@@ -2362,8 +2386,10 @@ export const puckConfig: Config<Props> = {
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         limit: 10,
         radius: "lg",
         showCountdown: true,
@@ -2381,7 +2407,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: FlashDeals,
+      render: withTextColor(FlashDeals),
     },
     ProductCarousel: {
       label: "اسلایدر محصولات",
@@ -2408,8 +2434,10 @@ export const puckConfig: Config<Props> = {
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
         font: sectionFontField,
         weight: sectionWeightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         productGroup: "bestsellers",
         limit: 12,
         layout: "scroll",
@@ -2443,7 +2471,7 @@ export const puckConfig: Config<Props> = {
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
         },
       }),
-      render: ProductCarousel,
+      render: withTextColor(ProductCarousel),
     },
     RankedProducts: {
       label: "رتبه‌بندی پرفروش‌ها",
@@ -2457,8 +2485,10 @@ export const puckConfig: Config<Props> = {
         showAllLink: booleanField("نمایش لینک مشاهده همه"),
         font: sectionFontField,
         weight: sectionWeightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         limit: 12,
         radius: "lg",
         bgTone: "white",
@@ -2477,7 +2507,7 @@ export const puckConfig: Config<Props> = {
           weight: oneOf(data.props.weight, ["medium", "bold", "black"] as const, "black"),
         },
       }),
-      render: RankedProducts,
+      render: withTextColor(RankedProducts),
     },
     PromoBanners: {
       label: "بنرهای تبلیغاتی",
@@ -2502,8 +2532,10 @@ export const puckConfig: Config<Props> = {
         radius: radiusPxField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         bannerGroup: "top_pair",
         columns: 2,
         tone: "amber",
@@ -2518,7 +2550,7 @@ export const puckConfig: Config<Props> = {
           radius: radiusOr(data.props.radius, undefined, "lg"),
         },
       }),
-      render: PromoBanners,
+      render: withTextColor(PromoBanners),
     },
     Hero: {
       label: "بنر اصلی (Hero)",
@@ -2526,8 +2558,6 @@ export const puckConfig: Config<Props> = {
         title: textField("تیتر"),
         subtitle: textAreaField("زیرتیتر"),
         buttonText: textField("متن دکمه"),
-        buttonLink: linkField("لینک دکمه"),
-        imageUrl: textField("آدرس تصویر"),
         align: {
           type: "select",
           label: "چینش متن",
@@ -2539,8 +2569,9 @@ export const puckConfig: Config<Props> = {
         background: backgroundField,
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
-      defaultProps: { align: "center", background: "none", font: "sans" },
+      defaultProps: { textColor: "none", align: "center", background: "none", font: "sans" },
       resolveData: (data) => ({
         ...data,
         props: {
@@ -2549,7 +2580,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: Hero,
+      render: withTextColor(Hero),
     },
     Features: {
       label: "مزیت‌ها (Features)",
@@ -2586,8 +2617,10 @@ export const puckConfig: Config<Props> = {
         },
         font: fontField,
         weight: weightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         tone: "zinc",
         columns: 3,
         font: "sans",
@@ -2604,7 +2637,7 @@ export const puckConfig: Config<Props> = {
           font: oneOf(data.props.font, ["sans", "display"] as const, "sans"),
         },
       }),
-      render: Features,
+      render: withTextColor(Features),
     },
     ProductGrid: {
       label: "شبکه محصولات (Product Grid)",
@@ -2631,8 +2664,10 @@ export const puckConfig: Config<Props> = {
         radius: radiusPxField,
         font: sectionFontField,
         weight: sectionWeightField,
+        textColor: textColorField,
       },
       defaultProps: {
+        textColor: "none",
         productGroup: "newest",
         limit: 8,
         layout: "grid",
@@ -2676,7 +2711,7 @@ export const puckConfig: Config<Props> = {
           ),
         },
       }),
-      render: ProductGrid,
+      render: withTextColor(ProductGrid),
     },
   },
 };

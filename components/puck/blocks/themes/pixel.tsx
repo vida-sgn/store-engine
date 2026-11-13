@@ -10,13 +10,19 @@ import { discountPercent, formatNumber } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { customBg, customGap, customRadius, fontStyle, pxClassFor, radiusClassFor, resolveHref, textOr, toneSurface, type RadiusToken, type SectionFont, type Tone } from "../shared";
 
+/**
+ * کاشی‌های بنر.
+ *
+ * از Round N آدرس تصویر و لینک در پنل نیستند (دادهٔ بک‌اند است)، پس اختیاری‌اند:
+ * کاشی تازه همان تصویر پیش‌فرض را می‌گیرد و بدون لینک می‌ماند.
+ */
 export type BentoTile = {
-  image: string;
-  eyebrow: string;
-  title: string;
-  text: string;
-  ctaText: string;
-  link: string;
+  image?: string;
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  ctaText?: string;
+  link?: string;
 };
 
 export type BentoHeroProps = {
@@ -40,6 +46,8 @@ export type BentoHeroProps = {
   radiusCustom?: number;
   /** کاشی‌ها؛ خالی یعنی همان پنج کاشی پیش‌فرض امروز */
   tiles?: BentoTile[];
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const bentoGap = {
@@ -90,7 +98,7 @@ export const BentoHero = ({
       {TILES.slice(0, 5).map((t, i) => (
         <Link
           key={i}
-          href={resolveHref(basePath, t.link)}
+          href={resolveHref(basePath, t.link ?? "")}
           className={cn(
             // کاشی‌ها روی عکس با گرادیان تیره می‌نشینند؛ متنشان همیشه روشن است، مستقل از تن بلاک
             "group relative flex min-h-44 flex-col justify-end overflow-hidden bg-surface p-5 text-white ring-1 ring-ink/10",
@@ -100,7 +108,11 @@ export const BentoHero = ({
           )}
           style={customRadius(radius, radiusCustom)}
         >
-          <img src={t.image} alt="" className="absolute inset-0 size-full object-cover object-center opacity-80 transition duration-700 group-hover:scale-105" />
+          <img
+            src={t.image || "/demo/pixel/headphones2.jpg"}
+            alt=""
+            className="absolute inset-0 size-full object-cover object-center opacity-80 transition duration-700 group-hover:scale-105"
+          />
           <span className="absolute inset-0 bg-gradient-to-t from-[#0b0f17] via-[#0b0f17]/40 to-transparent" />
           <span className="relative flex flex-col gap-1.5">
             {t.eyebrow ? <span className="text-xs font-bold text-brand-ink">{t.eyebrow}</span> : null}
@@ -152,6 +164,8 @@ export interface DealsRailProps {
   columns?: 2 | 3 | 4;
   /** نمایش شمارندهٔ زمان باقی‌مانده */
   showBadge?: boolean;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 const dealsCardWidth = {
@@ -256,6 +270,8 @@ export type FeatureBannerProps = {
   radiusCustom?: number;
   /** نمایش فهرست ویژگی‌ها */
   showPoints?: boolean;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 /** بنر معرفی یک محصول شاخص با فهرست ویژگی‌ها */
@@ -321,7 +337,8 @@ export const FeatureBanner = ({
   );
 };
 
-export type ArticleCardItem = { image: string; tag: string; title: string; link: string };
+/** کارت مقاله؛ تصویر و لینک از پنل حذف شده‌اند و از بک‌اند می‌آیند */
+export type ArticleCardItem = { image?: string; tag?: string; title?: string; link?: string };
 
 export type ArticleCardsProps = {
   /** فونت متن بلاک؛ «معمولی» = فونت متن، «تیتر تم» = فونت تیتر */
@@ -344,6 +361,8 @@ export type ArticleCardsProps = {
   radius?: RadiusToken | number;
   /** گردی سفارشی گوشه‌ها (px)؛ سازگاری با صفحه‌های Round J */
   radiusCustom?: number;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const articleColumns = {
@@ -390,7 +409,7 @@ export const ArticleCards = ({
         {ITEMS.map((a, i) => (
           <Link
             key={i}
-            href={resolveHref(basePath, a.link)}
+            href={resolveHref(basePath, a.link ?? "")}
             className={cn(
               "group flex flex-col overflow-hidden ring-1",
               // کارت روی سطح خودش می‌نشیند؛ با تن، سطح کارت روشن می‌شود تا متن و برچسبش خوانا بماند
@@ -399,7 +418,12 @@ export const ArticleCards = ({
             )}
             style={customRadius(radius, radiusCustom)}
           >
-            <img src={a.image} alt="" loading="lazy" className="aspect-[16/9] w-full object-cover object-center transition duration-500 group-hover:scale-105" />
+            <img
+              src={a.image || "/demo/pixel/earbuds.jpg"}
+              alt=""
+              loading="lazy"
+              className="aspect-[16/9] w-full object-cover object-center transition duration-500 group-hover:scale-105"
+            />
             <span className="flex flex-col gap-1.5 p-4">
               {showTag && a.tag ? <span className={cn("text-xs", surf ? surf.accent : "text-brand-ink-text")}>{a.tag}</span> : null}
               <span className="leading-7 font-bold">{a.title}</span>

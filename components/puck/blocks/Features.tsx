@@ -23,6 +23,8 @@ export interface FeaturesProps {
    * تا صفحه‌های منتشرشدهٔ قبلی دقیقاً مثل قبل بمانند.
    */
   items?: FeatureItem[];
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 const colsMap: Record<2 | 3 | 4, string> = {

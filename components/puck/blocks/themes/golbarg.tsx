@@ -37,6 +37,8 @@ export type ArchHeroProps = {
   imageSide?: "start" | "end";
   /** نمایش دکمهٔ دوم */
   showSecondaryCta?: boolean;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const archFrame = {
@@ -141,6 +143,8 @@ export type SkinFinderProps = {
   align?: "start" | "center";
   /** نمایش توضیح زیر نام هر نوع پوست */
   showHint?: boolean;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const skinColumns = {

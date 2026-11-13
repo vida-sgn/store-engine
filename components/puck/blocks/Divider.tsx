@@ -56,6 +56,8 @@ export interface DividerProps {
   centerText?: string;
   /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
   background?: string;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 const styleClass: Record<DividerStyle, string> = {

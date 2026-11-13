@@ -44,6 +44,8 @@ export interface HeroSliderProps {
   background?: "none" | Tone | string;
   /** کد هگز پس‌زمینهٔ سفارشی (سازگاری با صفحه‌های Round J) */
   bgCustom?: string;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 /** منبع داده اسلایدر؛ یک درخواست، چون json-server مسیرهای تودرتو را سرو نمی‌کند */

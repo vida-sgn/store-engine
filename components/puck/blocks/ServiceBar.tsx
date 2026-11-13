@@ -45,6 +45,8 @@ export interface ServiceBarProps {
   weight?: string;
   /** تعهدها؛ خالی یعنی همان پنج تعهد پیش‌فرض امروز */
   items?: ServiceItem[];
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 // TODO: تعهدهای واقعی فروشگاه بعداً از بک‌اند ادمین می‌آید؛

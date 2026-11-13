@@ -7,12 +7,19 @@ import { formatNumber, getCatalog } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { customBg, fontClassFor, fontStyle, resolveHref, textOr, toneBgClass, toneSurface, type SectionFont, type Tone } from "../shared";
 
+/**
+ * پنل‌های بنر دوتکه.
+ *
+ * از Round N آدرس تصویر و لینک از پنل حذف شده‌اند (دادهٔ بک‌اند است)، پس این
+ * کلیدها اختیاری‌اند: پنل تازه‌ای که در ادیتور اضافه شود تا وقتی بک‌اند عکسش را
+ * ندهد، همان تصویر پیش‌فرض را نشان می‌دهد و بدون لینک می‌ماند.
+ */
 export type SplitPanel = {
-  image: string;
-  eyebrow: string;
-  title: string;
-  ctaText: string;
-  link: string;
+  image?: string;
+  eyebrow?: string;
+  title?: string;
+  ctaText?: string;
+  link?: string;
   /** دکمهٔ خط‌دار به‌جای دکمهٔ توپر؛ پیش‌فرض پنل دوم خط‌دار است */
   outline?: boolean;
 };
@@ -34,6 +41,8 @@ export type SplitHeroProps = {
   weight?: string;
   /** پنل‌ها؛ خالی یعنی همان دو پنل پیش‌فرض امروز */
   panels?: SplitPanel[];
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const splitHeroColumns = {
@@ -86,14 +95,18 @@ export const SplitHero = ({
       {PANELS.map((p, i) => (
         <Link
           key={i}
-          href={resolveHref(basePath, p.link)}
+          href={resolveHref(basePath, p.link ?? "")}
           className={cn(
             "group relative flex flex-col justify-end overflow-hidden text-white",
             splitHeroHeight[height],
             framed && "rounded-xl"
           )}
         >
-          <img src={p.image} alt="" className="absolute inset-0 size-full object-cover object-center transition duration-700 group-hover:scale-[1.02]" />
+          <img
+            src={p.image || "/demo/terme/hero-coat.jpg"}
+            alt=""
+            className="absolute inset-0 size-full object-cover object-center transition duration-700 group-hover:scale-[1.02]"
+          />
           <div
             className={cn(
               "relative flex flex-col gap-3 bg-gradient-to-t from-black/60 to-transparent p-6 pt-24 md:p-12",
@@ -135,6 +148,8 @@ export type MarqueeProps = {
   padding?: "sm" | "md" | "lg";
   /** جداکنندهٔ بین عبارت‌ها */
   separator?: "dot" | "star" | "dash";
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const marqueeSize = {
@@ -220,6 +235,8 @@ export type LookbookProps = {
   columns?: 2 | 3;
   /** نمایش قیمت زیر کالاها */
   showPrice?: boolean;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 };
 
 const lookbookRow = {

@@ -25,6 +25,8 @@ export interface ProductListingProps {
   font?: SectionFont;
   /** وزن متن؛ «inherit» یعنی همان وزن فعلی (بدون تغییر) */
   weight?: string;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 const gridCols = {

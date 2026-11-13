@@ -34,6 +34,8 @@ export interface ImageProps {
   showCaption?: boolean;
   /** رنگ پس‌زمینهٔ بلوک (پریست یا هگز سفارشی) */
   background?: string;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 const alignClass: Record<ImageAlign, string> = {

@@ -34,6 +34,8 @@ export interface RelatedProductsProps {
   weight?: SectionWeight;
   /** کالاهای انتخاب‌دستی (شناسه‌ها)؛ خالی یعنی همان منبع گروه محصول */
   manualProducts?: string[];
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
@@ -120,7 +122,7 @@ export const RelatedProducts = ({
           ))}
         </div>
       ) : (
-        <ScrollRow wrap={Boolean(puck?.isEditing)}>
+        <ScrollRow wrap={Boolean(puck?.isEditing)} columns={columns}>
           {products.map((product) => (
             <ProductCard key={product.id} product={product} className="ring-1 ring-black/5" variant={cardVariant} />
           ))}

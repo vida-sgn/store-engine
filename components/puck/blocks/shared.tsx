@@ -256,12 +256,15 @@ function ColorControl({
   value,
   onChange,
   presets,
+  palette,
   id,
   label,
 }: {
   value?: unknown;
   onChange: (next: string) => void;
   presets: readonly ColorPreset[];
+  /** رنگ نمایشی هر پریست؛ برای پریست‌های «رنگ متن» با پالت پس‌زمینه یکی نیست */
+  palette?: Record<string, string>;
   id?: string;
   label: string;
 }) {
@@ -275,7 +278,9 @@ function ColorControl({
   /** متن در حال تایپ؛ `null` یعنی «همان مقدار prop» (بدون useEffect و رندر آبشاری) */
   const [draft, setDraft] = useState<string | null>(null);
   const text = draft ?? hex ?? "";
-  const shown = hex ?? PRESET_HEX[active ?? ""] ?? "#ffffff";
+  /** رنگ شروعِ کالرپیکر و سواچ هر پریست (هگز، پالت اختصاصی، یا پالت مشترک) */
+  const hexOf = (preset: string) => palette?.[preset] ?? PRESET_HEX[preset] ?? "#ffffff";
+  const shown = hex ?? hexOf(active ?? "");
   const activeLabel = hex ? hex : (presets.find((preset) => preset.value === active)?.label ?? "—");
 
   const commit = (next: string) => {
@@ -301,6 +306,10 @@ function ColorControl({
         {presets.map((preset) => {
           const on = !hex && preset.value === active;
           const transparent = isTransparentPreset(preset.value);
+          /** هگزِ خود پریست (مثل «مشکی/تیره» و «سفید») همان رنگ سواچ است */
+          const swatch = isHexColor(preset.value)
+            ? preset.value
+            : (palette?.[preset.value] ?? SWATCH_HEX[preset.value] ?? "#71717a");
           return (
             <button
               key={preset.value}
@@ -310,7 +319,7 @@ function ColorControl({
               aria-pressed={on}
               data-swatch={preset.value}
               onClick={() => onChange(preset.value)}
-              style={transparent ? undefined : { backgroundColor: SWATCH_HEX[preset.value] ?? "#71717a" }}
+              style={transparent ? undefined : { backgroundColor: swatch }}
               className={cn(
                 "relative grid size-6 place-items-center rounded-full border text-[11px] leading-none transition",
                 on
@@ -341,7 +350,7 @@ function ColorControl({
           type="text"
           dir="ltr"
           value={text}
-          placeholder={PRESET_HEX[active ?? ""] ?? "#ffffff"}
+          placeholder={hexOf(active ?? "")}
           maxLength={7}
           onChange={(event) => {
             setDraft(event.target.value);
@@ -486,7 +495,11 @@ function PxControl({
  * هگز) را ذخیره می‌کند. بدون این annotation، `onChange` با واریانس معکوس
  * ناسازگار می‌شد.
  */
-export function colorField(label: string, presets: readonly ColorPreset[] = bgPresets) {
+export function colorField(
+  label: string,
+  presets: readonly ColorPreset[] = bgPresets,
+  palette?: Record<string, string>
+) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Puck نوع مقدار فیلد را از پراپ کامپوننت استنتاج می‌کند و این فیلد عمداً هر رشته‌ای را می‌پذیرد
   const render: CustomFieldRender<any> = (props): ReactElement => (
     <ColorControl
@@ -494,6 +507,7 @@ export function colorField(label: string, presets: readonly ColorPreset[] = bgPr
       onChange={props.onChange}
       id={props.id}
       presets={presets}
+      palette={palette}
       label={label}
     />
   );
@@ -581,6 +595,102 @@ export const inkField = colorField("رنگ", inkPresets);
 export const customInk = (value: unknown): CSSProperties | undefined =>
   isHexColor(value) ? { color: value } : undefined;
 
+/* ==========================================================================
+   Round N — رنگ فونت (متن) برای همهٔ بلاک‌های متنی
+   --------------------------------------------------------------------------
+   Moosavi: «می‌خوام رنگ فونت رو هم بشه عوض کرد». تا امروز فقط رنگ پس‌زمینه
+   قابل تغییر بود و رنگ متن هر بلاک در کلاس‌های خودش قفل شده بود.
+   `textColor` یک مقدار است (`none` | هگز) که هم به‌صورت استایل درون‌خطی روی
+   ریشهٔ بلاک می‌نشیند و هم با ویژگی `data-text-color` متن‌های داخلی را
+   (که کلاس رنگ ثابت دارند) با قاعدهٔ CSS در `globals.css` رنگ می‌کند.
+   ========================================================================== */
+
+/**
+ * رنگ متنی هر پریست. پالت `tone` برای پس‌زمینه ساخته شده (سطح ۵۰) و روی متن
+ * تقریباً سفید است؛ پس برای متن همان خانوادهٔ رنگی در سطح تیره (۹۰۰) استفاده
+ * می‌شود تا کنتراست روی زمینهٔ روشن حفظ شود.
+ */
+const TEXT_INK_HEX: Record<string, string> = {
+  rose: "#881337",
+  sky: "#0c4a6e",
+  amber: "#78350f",
+  emerald: "#064e3b",
+  violet: "#2e1065",
+  zinc: "#18181b",
+};
+
+/**
+ * پریست‌های «رنگ فونت (متن)»: پیش‌فرض + دو رنگ پرکاربرد به‌صورت هگز + پالت.
+ * مقدار هگز مستقیم در فیلد ذخیره می‌شود، پس کالرپیکر و باکس هگز هم همان را
+ * نشان می‌دهند و هیچ ترجمهٔ اضافه‌ای لازم نیست.
+ */
+export const textColorPresets: ColorPreset[] = [
+  { label: "پیش‌فرض", value: "none" },
+  { label: "مشکی/تیره", value: "#18181b" },
+  { label: "سفید", value: "#ffffff" },
+  ...inkPresets,
+];
+
+/** فیلد مشترک «رنگ فونت (متن)»؛ در گروه «تایپوگرافی» پنل تنظیمات می‌نشیند */
+export const textColorField = colorField("رنگ فونت (متن)", textColorPresets, TEXT_INK_HEX);
+
+/**
+ * همان فیلد رنگ متن، برای بلاک‌هایی که رنگ متنشان از قبل با `tone` می‌آمد
+ * (`Heading` و `TextEditor`). مقدار و رفتار دقیقاً همان `tone` قبلی است و فقط
+ * عنوان و جایگاهش در پنل عوض می‌شود.
+ */
+export const inkTextField = colorField("رنگ فونت (متن)", inkPresets, TEXT_INK_HEX);
+
+/** نرمال‌سازی `textColor` در `resolveData`: «بدون رنگ» یا هگز کوچک‌شده */
+export const textColorOr = (value: unknown) => colorOr(value, ["none", ...toneKeys] as const, "none");
+
+/**
+ * استایل درون‌خطی رنگ فونت. «پیش‌فرض» (`none`) هیچ استایلی نمی‌دهد تا بلاک
+ * دقیقاً مثل قبل رندر شود.
+ */
+export const textColorStyle = (value: unknown): CSSProperties | undefined => {
+  if (isHexColor(value)) return { color: value };
+  if (typeof value === "string" && value !== "none" && value in TEXT_INK_HEX) {
+    return { color: TEXT_INK_HEX[value] };
+  }
+  return undefined;
+};
+
+/**
+ * پوشش بلاک برای اعمال «رنگ فونت» روی همهٔ متن‌هایش.
+ *
+ * چرا پوشش و نه استایل روی ریشهٔ بلاک؟ چون متن‌های داخلی بلاک‌ها کلاس رنگ ثابت
+ * دارند (`text-zinc-900`، `text-white`، …) و رنگ ارثی به آن‌ها نمی‌رسد. این
+ * پوشش رنگ را یک پله بالاتر می‌گذارد و قاعدهٔ `[data-text-color]` در
+ * `globals.css` همان رنگ را به متن‌های داخلی می‌رساند.
+ *
+ * وقتی رنگ «پیش‌فرض» است هیچ المانی اضافه نمی‌شود، پس DOM و ظاهر صفحه‌های
+ * موجود ذره‌ای تغییر نمی‌کند.
+ */
+export function withTextColor(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Puck نوع props هر بلاک را از خودِ کامپوننت می‌گیرد؛ این پوشش باید props هر بلاکی را بپذیرد
+  Component: (props: any) => ReactElement
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- همان دلیل بالا برای خروجی پوشش
+): (props: any) => ReactElement {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- props هر بلاک، از جمله textColor
+  const Wrapped = (props: any): ReactElement => {
+    const style = textColorStyle(props?.textColor);
+    if (!style) return <Component {...props} />;
+    /**
+     * رنگ هم مستقیم روی پوشش می‌نشیند و هم به‌صورت متغیر CSS می‌رود؛ قاعدهٔ
+     * `[data-text-color]` در `globals.css` همان متغیر را به متن‌های داخلی بلاک
+     * می‌دهد تا کلاس‌های رنگ ثابت (و والدهای میانی) جلوی آن را نگیرند.
+     */
+    const css = { ...style, "--se-text-color": style.color } as CSSProperties;
+    return (
+      <div data-text-color style={css}>
+        <Component {...props} />
+      </div>
+    );
+  };
+  return Wrapped;
+}
+
 /**
  * استایل درون‌خطی فونت بلاک.
  *
@@ -594,11 +704,14 @@ export const customInk = (value: unknown): CSSProperties | undefined =>
  * کلاس فونت را در ریشهٔ خود هاردکد کرده (مثل نوار متن) به‌جای این تابع از
  * `fontClassFor` با پیش‌فرض خودش استفاده می‌کند تا هر دو گزینه اثر داشته باشد.
  */
-export const fontStyle = (value: unknown, weight?: unknown): CSSProperties | undefined => {
+export const fontStyle = (value: unknown, weight?: unknown, textColor?: unknown): CSSProperties | undefined => {
   const css: CSSProperties = {};
   if (value === "display") css.fontFamily = "var(--font-display)";
   const weightCss = weightStyleOf(weight);
   if (weightCss) css.fontWeight = weightCss;
+  /** رنگ فونت در همان استایل می‌نشیند تا با پس‌زمینهٔ سفارشی یک جا اعمال شود */
+  const ink = textColorStyle(textColor);
+  if (ink) Object.assign(css, ink);
   return Object.keys(css).length ? css : undefined;
 };
 
@@ -897,12 +1010,12 @@ export type StylePreset = {
  * بلاک واقعاً دارد، پس کلید اضافه هیچ اثری روی بلاک‌های دیگر ندارد.
  */
 export const STYLE_PRESETS: StylePreset[] = [
-  { id: "shop", label: "فروشگاهی", dot: "#4f46e5", props: { background: "#ffffff", bgTone: "#ffffff", radius: 18, weight: "black" } },
-  { id: "soft", label: "نرم و گرد", dot: "#7c3aed", props: { background: "#f6f4ff", bgTone: "#f6f4ff", radius: 28, weight: "bold" } },
-  { id: "minimal", label: "مینیمال", dot: "#71717a", props: { background: "none", bgTone: "transparent", radius: 12, weight: "bold" } },
-  { id: "dark", label: "تیره", dot: "#18181b", props: { background: "#101528", bgTone: "#101528", radius: 20, weight: "black" } },
-  { id: "festival", label: "جشنواره", dot: "#ec4899", props: { background: "#2a0e22", bgTone: "#2a0e22", radius: 24, weight: "black" } },
-  { id: "amber", label: "کهربایی", dot: "#f59e0b", props: { background: "#fff7e8", bgTone: "#fff7e8", radius: 16, weight: "black" } },
+  { id: "shop", label: "فروشگاهی", dot: "#4f46e5", props: { background: "#ffffff", bgTone: "#ffffff", textColor: "#18181b", radius: 18, weight: "black" } },
+  { id: "soft", label: "نرم و گرد", dot: "#7c3aed", props: { background: "#f6f4ff", bgTone: "#f6f4ff", textColor: "#2e1065", radius: 28, weight: "bold" } },
+  { id: "minimal", label: "مینیمال", dot: "#71717a", props: { background: "none", bgTone: "transparent", textColor: "none", radius: 12, weight: "bold" } },
+  { id: "dark", label: "تیره", dot: "#18181b", props: { background: "#101528", bgTone: "#101528", textColor: "#f4f4f5", radius: 20, weight: "black" } },
+  { id: "festival", label: "جشنواره", dot: "#ec4899", props: { background: "#2a0e22", bgTone: "#2a0e22", textColor: "#ffffff", radius: 24, weight: "black" } },
+  { id: "amber", label: "کهربایی", dot: "#f59e0b", props: { background: "#fff7e8", bgTone: "#fff7e8", textColor: "#78350f", radius: 16, weight: "black" } },
 ];
 
 /**

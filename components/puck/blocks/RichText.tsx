@@ -16,6 +16,8 @@ export interface RichTextProps {
   weight?: string;
   /** پس‌زمینه: پریست پالت یا کد هگز سفارشی */
   background?: "none" | Tone | string;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 /**

@@ -38,6 +38,8 @@ export interface ProductCarouselProps {
   /** کالاهای انتخاب‌دستی (شناسه‌ها)؛ خالی یعنی همان منبع گروه محصول */
   manualProducts?: string[];
   source?: ProductSource;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 // TODO: عنوان و زیرعنوان واقعی هر گروه بعداً از بک‌اند ادمین / page_builder API می‌آید؛
@@ -128,7 +130,7 @@ export const ProductCarousel = ({
           ))}
         </div>
       ) : (
-        <ScrollRow wrap={Boolean(puck?.isEditing)}>
+        <ScrollRow wrap={Boolean(puck?.isEditing)} columns={columns}>
           {products.map((product) => (
             <ProductCard key={product.id} product={product} className="ring-1 ring-zinc-100" variant={cardVariant !== "theme" ? cardVariant : undefined} />
           ))}

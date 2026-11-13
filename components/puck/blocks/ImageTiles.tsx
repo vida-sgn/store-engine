@@ -25,6 +25,8 @@ export interface ImageTilesProps {
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-bold` (همان تیتر قبلی) */
   weight?: SectionWeight;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین می‌آید؛

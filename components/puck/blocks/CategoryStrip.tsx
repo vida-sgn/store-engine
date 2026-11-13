@@ -26,6 +26,8 @@ export interface CategoryStripProps {
   font?: SectionFont;
   /** وزن تیتر بخش؛ پیش‌فرض `font-black` */
   weight?: SectionWeight;
+  /** رنگ فونت بلاک؛ «پیش‌فرض» یعنی همان رنگ فعلی خودِ بلاک */
+  textColor?: string;
 }
 
 // TODO: عنوان واقعی این بخش بعداً از بک‌اند ادمین / page_builder API می‌آید؛
