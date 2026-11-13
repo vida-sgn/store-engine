@@ -127,6 +127,156 @@ const mosalasHome: Data = {
   ],
 };
 
+/**
+ * props ریشهٔ صفحه. تایپ پیش‌فرض Puck برای ریشه فقط `title` را می‌شناسد، ولی
+ * فیلدهای صفحه (عرض صفحه، فاصلهٔ بخش‌ها) در `config.root.fields` تعریف شده‌اند و
+ * در داده ذخیره می‌شوند؛ این تابع آن‌ها را بدون شکستن تایپ عبور می‌دهد.
+ */
+const rootProps = (props: Record<string, unknown>) => props as unknown as Data["root"]["props"];
+
+/**
+ * صفحه اصلی «فروشگاه نمونه» (Shop 1) — Round O.
+ *
+ * دادهٔ ذخیره‌شدهٔ این فروشگاه یک صفحهٔ آزمایشی بود (یک FavoritesList سبز نئونی
+ * خالی + CartPage خالی) و ویتترین به‌جای صفحهٔ اصلی یک جعبهٔ خالی نشان می‌داد.
+ * این قالب، هم به‌عنوان fallback پیش‌فرض فروشگاه ثبت می‌شود و هم در
+ * `.data/pages/demo-home.json` نوشته می‌شود تا بیلدر و ویتترین یک چیدمان کامل
+ * و هم‌رنگ ببینند: بنر اصلی، نوار خدمات، دسته‌بندی‌ها، پیشنهاد لحظه‌ای، شبکه
+ * محصولات، بنرهای تبلیغاتی، پرفروش‌ها و تعهدهای فروشگاه.
+ */
+const demoHome: Data = {
+  root: { props: rootProps({ title: "فروشگاه نمونه | خرید آنلاین", pageWidth: "1280", sectionSpacing: 20 }) },
+  content: [
+    {
+      type: "HeroSlider",
+      props: {
+        id: "HeroSlider-demo",
+        interval: 6,
+        size: "medium",
+        radius: "lg",
+        showSideCards: true,
+        showDots: true,
+      },
+    },
+    {
+      type: "ServiceBar",
+      props: {
+        id: "ServiceBar-demo",
+        iconSize: "medium",
+        gap: "normal",
+        bgTone: "white",
+        radius: "lg",
+        // showTitle در این بلاک متنِ هر تعهد را نشان می‌دهد (نه تیتر بخش)
+        showTitle: true,
+      },
+    },
+    {
+      type: "CategoryStrip",
+      props: {
+        id: "CategoryStrip-demo",
+        variant: "circles",
+        size: "medium",
+        gap: "normal",
+        showTitle: true,
+        radius: "lg",
+      },
+    },
+    {
+      type: "FlashDeals",
+      props: {
+        id: "FlashDeals-demo",
+        limit: 10,
+        radius: "lg",
+        showCountdown: true,
+        bgTone: "brand",
+        showSubtitle: true,
+        showAllLink: true,
+      },
+    },
+    {
+      type: "ProductGrid",
+      props: {
+        id: "ProductGrid-demo",
+        heading: "تازه‌ترین‌ها",
+        productGroup: "newest",
+        limit: 8,
+        layout: "grid",
+        columns: 4,
+        gap: "normal",
+        bgTone: "white",
+        showHeading: true,
+        showAllLink: true,
+        radius: "lg",
+      },
+    },
+    {
+      type: "PromoBanners",
+      props: {
+        id: "PromoBanners-demo",
+        bannerGroup: "top_pair",
+        columns: 2,
+        tone: "amber",
+        radius: "lg",
+      },
+    },
+    {
+      type: "ProductCarousel",
+      props: {
+        id: "ProductCarousel-demo",
+        productGroup: "bestsellers",
+        limit: 12,
+        layout: "scroll",
+        columns: 4,
+        radius: "lg",
+        bgTone: "white",
+        showSubtitle: true,
+        showAllLink: true,
+      },
+    },
+    {
+      type: "RankedProducts",
+      props: {
+        id: "RankedProducts-demo",
+        limit: 12,
+        radius: "lg",
+        bgTone: "white",
+        showHeading: true,
+        showAllLink: true,
+      },
+    },
+    {
+      type: "Hero",
+      props: {
+        id: "Hero-demo",
+        title: "امروز هم چیزهای خوب دارد",
+        subtitle: "ارسال سریع، ضمانت اصالت و ۷ روز مهلت بازگشت — پیشنهادهای تازه هر روز به‌روز می‌شوند.",
+        buttonText: "دیدن پیشنهادها",
+        align: "center",
+        background: "none",
+        font: "display",
+        weight: "black",
+      },
+    },
+    {
+      type: "TextColumns",
+      props: {
+        id: "TextColumns-demo",
+        align: "start",
+        tone: "zinc",
+        columns: 4,
+        gap: "normal",
+        showHeading: true,
+        items: [
+          { title: "ارسال سریع", text: "تحویل ۲۴ ساعته در تهران و ۴۸ ساعته در شهرستان" },
+          { title: "ضمانت اصالت", text: "همهٔ کالاها اورجینال و دارای گارانتی رسمی" },
+          { title: "۷ روز بازگشت", text: "اگر نپسندیدید، بدون پرسش مرجوع کنید" },
+          { title: "پشتیبانی واقعی", text: "گفتگوی آنلاین با کارشناس، هر روز ۹ تا ۲۱" },
+        ],
+      },
+    },
+  ],
+};
+
 /** قالب صفحه محصول؛ یک بار طراحی می‌شود و برای همه محصولات با داده خودشان رندر می‌شود */
 const productTemplate: Data = {
   root: { props: { title: "صفحه محصول" } },
@@ -234,6 +384,9 @@ const sharedTemplates: Record<string, Data> = {
 
 const shopTemplates: Record<string, Record<string, Data>> = {
   mosalas: { home: mosalasHome },
+  // فروشگاه نمونه (id=1) صفحه اصلی اختصاصی دارد؛ اگر دادهٔ ذخیره‌شده پاک شود هم
+  // ویتترین همین چیدمان کامل را نشان می‌دهد (نه یک صفحهٔ خالی).
+  demo: { home: demoHome },
 };
 
 /** themeId: تمی که ادمین انتخاب کرده؛ بدون آن تم پیش‌فرض فروشگاه */

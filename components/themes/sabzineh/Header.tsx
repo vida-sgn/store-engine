@@ -15,7 +15,7 @@ export function SabzinehHeader({ shop }: { shop: HeaderShop }) {
   const [menu, setMenu] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-white text-[#17301f] shadow-[0_1px_0_#e3ebe0]">
+    <header data-store-header className="sticky top-0 z-40 bg-white text-[#17301f] shadow-[0_1px_0_#e3ebe0]">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <button type="button" onClick={() => setMenu(true)} aria-label="منو" className="grid size-11 place-items-center rounded-full md:hidden">
           <Menu className="size-6" />

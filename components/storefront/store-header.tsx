@@ -246,7 +246,7 @@ export function StoreHeader({ shop }: { shop: HeaderShop }) {
         </div>
       ) : null}
 
-      <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-white/95 backdrop-blur">
+      <header data-store-header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:gap-6">
           <button type="button" onClick={() => setMenuOpen(true)} aria-label="منو" className="-ms-1 rounded-lg p-1.5 text-zinc-700 md:hidden">
             <Menu className="size-6" />

@@ -24,7 +24,7 @@ export function PixelHeader({ shop }: { shop: HeaderShop }) {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0f17]/95 text-slate-100 backdrop-blur">
+    <header data-store-header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0f17]/95 text-slate-100 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:h-[72px] md:gap-6">
         <button type="button" onClick={() => setMenu(true)} aria-label="منو" className="grid size-11 place-items-center rounded-xl md:hidden">
           <Menu className="size-6" />

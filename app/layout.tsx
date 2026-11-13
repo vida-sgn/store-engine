@@ -24,12 +24,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
+    /**
+     * `suppressHydrationWarning` روی `<html>` و `<body>`:
+     * افزونه‌های مرورگر (مثل Liner با `data-liner-extension-version` یا
+     * `data-be-installed`) پیش از hydration ویژگی به این دو تگ اضافه می‌کنند و
+     * React تفاوت ویژگی‌ها را «hydration mismatch» می‌خواند و در کنسول خطا
+     * می‌دهد. این پراپ فقط یک سطح پایین را نادیده می‌گیرد (نه کل درخت) و خطای
+     * افزونه‌ها را خاموش می‌کند؛ خطای واقعی درخت همچنان گزارش می‌شود.
+     */
     <html
       lang="fa"
       dir="rtl"
+      suppressHydrationWarning
       className={`${vazirmatn.variable} ${geistMono.variable} ${displayFontClasses} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body suppressHydrationWarning className="min-h-full flex flex-col">
+        {children}
+      </body>
     </html>
   );
 }

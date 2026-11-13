@@ -15,7 +15,7 @@ export function GolbargHeader({ shop }: { shop: HeaderShop }) {
   const [menu, setMenu] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#fff6f4]/95 text-[#3a1f2b] backdrop-blur">
+    <header data-store-header className="sticky top-0 z-40 bg-[#fff6f4]/95 text-[#3a1f2b] backdrop-blur">
       <p className="bg-[#3a1f2b] px-4 py-2 text-center text-xs text-[#fbe4e0]">
         {shop.announcement ?? "۲ نمونه رایگان با هر سفارش · ارسال رایگان بالای ۱٫۵ میلیون تومان"}
       </p>

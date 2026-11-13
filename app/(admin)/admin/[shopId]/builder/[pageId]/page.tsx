@@ -280,9 +280,13 @@ const headerButtonClass =
 /**
  * دکمه‌های ردیف دوم هدر: چهار ستون مساوی در عرض ۳۵۰px پنل.
  * `min-w-0` + `truncate` تضمین می‌کند هیچ‌وقت از کادر بیرون نزنند.
+ *
+ * Round O: ارتفاع به h-8 و padding به px-2 رسید تا متن‌ها (مثل «کپی سبک») با
+ * آیکن جا شوند و به لبهٔ دکمه نچسبند؛ پس‌زمینه هم یک پله روشن‌تر از پنل است
+ * تا چهار دکمه مثل هم و خوانا دیده شوند.
  */
 const actionButtonClass =
-  "inline-flex h-7 min-w-0 items-center justify-center gap-1 overflow-hidden rounded-md border border-zinc-700 bg-zinc-900 px-1.5 text-[11px] leading-4 font-medium whitespace-nowrap text-zinc-300 transition hover:border-indigo-500 hover:bg-indigo-500/15 hover:text-indigo-200 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex h-8 min-w-0 items-center justify-center gap-1 overflow-hidden rounded-lg border border-zinc-700/80 bg-zinc-800/80 px-2 text-[11px] leading-4 font-medium whitespace-nowrap text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-700/80 hover:text-zinc-50 disabled:cursor-not-allowed disabled:opacity-40";
 
 /** دکمهٔ اصلی «تکثیر» — همیشه در ردیف اول، کنار عنوان بلاک */
 const duplicateButtonClass =
@@ -303,6 +307,18 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   const { selectedItem, getSelectorForId, config, dispatch, appState } = usePuck();
   const selector = selectedItem ? getSelectorForId(selectedItem.props.id) : undefined;
   const panelRef = useRef<HTMLDivElement | null>(null);
+  /**
+   * میزبان فیلدهای Puck. همهٔ برچسب‌گذاری ردیف‌ها و تزریق سرتیتر گروه‌ها فقط
+   * داخل همین المان انجام می‌شود.
+   *
+   * Round O: قبلاً اسکوپ، کل پنل بود؛ در حالت «تنظیمات کلی صفحه» نوار جستجو هم
+   * داخل همان پنل رندر می‌شد و وقتی React درخت را جابه‌جا می‌کرد، یک سرتیتر
+   * تزریق‌شده به داخل کادر جستجو منتقل می‌شد و برای همیشه همان‌جا می‌ماند
+   * (چون پاک‌سازی فقط داخل پنل بود). حالا یک لایهٔ اختصاصی `data-fields-host`
+   * داریم: نه هدر، نه نوار اکشن، نه جستجو و نه تب‌ها هرگز ردیف فیلد حساب
+   * نمی‌شوند و هیچ سرتیتری بیرون از این میزبان ساخته نمی‌شود.
+   */
+  const fieldsHostRef = useRef<HTMLDivElement | null>(null);
 
   const selectionId = selectedItem?.props.id;
   const selectedType = selectedItem?.type;
@@ -444,10 +460,10 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
    * فقط با `display:none` مدیریت کند — بدون unmount کردن `children`.
    */
   useEffect(() => {
-    const root = panelRef.current;
-    if (!root || fieldNames.length === 0) return;
-    const rows = Array.from(root.querySelectorAll<HTMLElement>('[class*="PuckFields-field"]')).filter(
-      (el) => !el.parentElement?.closest('[class*="PuckFields-field"]')
+    const host = fieldsHostRef.current;
+    if (!host || fieldNames.length === 0) return;
+    const rows = Array.from(host.querySelectorAll<HTMLElement>('[class*="PuckFields-field"]')).filter(
+      (el) => host.contains(el) && !el.parentElement?.closest('[class*="PuckFields-field"]')
     );
     // اگر ساختار DOM با انتظار ما یکی نبود، هیچ فیلدی پنهان نمی‌شود (امن‌ترین حالت)
     if (rows.length !== fieldNames.length) return;
@@ -489,31 +505,46 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
    * سرتیتر بی‌محتوا بالای فهرست دیده می‌شد.
    */
   useEffect(() => {
-    const root = panelRef.current;
-    if (!root || fieldNames.length === 0 || normalizedQuery) return;
-    const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-field-row]"));
+    const host = fieldsHostRef.current;
+    /*
+      پاک‌سازی سراسری سرتیترها — نه فقط داخل میزبان.
+      اگر React گره‌ای را جابه‌جا کند، یک سرتیتر تزریق‌شده می‌تواند به بیرون از
+      میزبان (مثلاً داخل کادر جستجو یا هدر) منتقل شود. چون این سرتیترها با DOM
+      دستی ساخته شده‌اند، React آن‌ها را پاک نمی‌کند و تا ابد می‌مانند؛ پس هر
+      سرتیتری که خارج از میزبان باشد هم برداشته می‌شود.
+    */
+    document.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => {
+      if (!host || !host.contains(head)) head.remove();
+    });
+    if (!host || fieldNames.length === 0 || normalizedQuery) return;
+    const rows = Array.from(host.querySelectorAll<HTMLElement>("[data-field-row]")).filter((row) => host.contains(row));
     if (rows.length !== fieldNames.length) return;
     const activeRows = rows.filter((row) => !showTabs || row.getAttribute("data-field-tab") === activeTab);
 
     const wanted: string[] = [];
     activeRows.forEach((row) => {
-      const group = row.getAttribute("data-field-group") ?? "other";
-      if (!wanted.includes(group)) wanted.push(group);
+      const group = row.getAttribute("data-field-group");
+      if (group && !wanted.includes(group)) wanted.push(group);
     });
 
     /*
-      همهٔ سرتیترهای قبلی پاک و از نو در جای درست ساخته می‌شوند.
+      همهٔ سرتیترهای قبلی داخل میزبان پاک و از نو در جای درست ساخته می‌شوند.
       قبلاً فقط سرتیترِ گروه‌های حذف‌شده پاک می‌شد؛ اگر Puck ردیف‌ها را دوباره
       بساخت، سرتیتر قدیمی در والد قبلی می‌ماند و یک سرتیتر تکراری (مثلاً دو
       «سایر تنظیمات») روی پنل دیده می‌شد. ساخت مجدد، هم تکراری‌ها را حذف می‌کند
       و هم مطمئن می‌کند سرتیتر هر گروه بالای اولین ردیف همان گروه است.
     */
-    root.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => head.remove());
+    host.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => head.remove());
 
     activeRows.forEach((row) => {
-      const group = row.getAttribute("data-field-group") ?? "other";
-      if (!wanted.includes(group)) return;
-      if (root.querySelector(`[data-se-group="${group}"]`)) return;
+      const group = row.getAttribute("data-field-group");
+      // ردیفِ بدون گروه هرگز سرتیتر نمی‌گیرد (قبلاً به «سایر تنظیمات» نسبت داده می‌شد)
+      if (!group || !wanted.includes(group)) return;
+      if (!host.contains(row)) return;
+      if (host.querySelector(`[data-se-group="${group}"]`)) return;
+      const parent = row.parentElement;
+      // سرتیتر فقط وقتی ساخته می‌شود که والدِ ردیف داخل میزبان باشد
+      if (!parent || !host.contains(parent)) return;
       const meta = FIELD_GROUPS.find((item) => item.id === group);
       const head = document.createElement("button");
       head.type = "button";
@@ -522,7 +553,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
       head.innerHTML = `<span class="se-group-dot"></span><span class="se-group-label">${
         meta?.label ?? "سایر تنظیمات"
       }</span><span class="se-group-chev">⌄</span>`;
-      row.parentElement?.insertBefore(head, row);
+      parent.insertBefore(head, row);
     });
   });
 
@@ -531,12 +562,12 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
    * المان) تا باز و بسته کردن گروه هیچ فیلدی را از فرم Puck خارج نکند.
    */
   useEffect(() => {
-    const root = panelRef.current;
-    if (!root) return;
-    root.querySelectorAll<HTMLElement>("[data-field-row]").forEach((row) => {
+    const host = fieldsHostRef.current;
+    if (!host) return;
+    host.querySelectorAll<HTMLElement>("[data-field-row]").forEach((row) => {
       row.toggleAttribute("data-field-collapsed", collapsed.includes(row.getAttribute("data-field-group") ?? "other"));
     });
-    root.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => {
+    host.querySelectorAll<HTMLElement>("[data-se-group]").forEach((head) => {
       const isCollapsed = collapsed.includes(head.dataset.seGroup ?? "");
       head.toggleAttribute("data-se-collapsed", isCollapsed);
       head.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
@@ -574,7 +605,14 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
       onClick={onPanelClick}
       className="overflow-x-hidden pb-36"
     >
-      {children}
+      {/*
+        Round O: میزبان اختصاصی فیلدها. هر چیز دیگری (هدر اکشن‌ها، نوار جستجو،
+        تب‌ها، پریست‌ها) بیرون از این المان است، پس هیچ‌وقت ردیف فیلد یا سرتیتر
+        گروه نمی‌گیرد.
+      */}
+      <div ref={fieldsHostRef} data-fields-host className="flex flex-col">
+        {children}
+      </div>
     </div>
   );
 
@@ -584,9 +622,19 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
   }, [appState.data, jsonScope, selectedItem]);
   const jsonText = useMemo(() => JSON.stringify(jsonValue, null, 2), [jsonValue]);
 
+  /**
+   * نوار جستجوی پنل (Round O).
+   * قبلاً آیکن با `absolute` + `top-1/2` چیده می‌شد و چون CSS خودِ Puck روی
+   * ورودی‌ها `!important` می‌گذارد، آیکن بیرون از کادر و بالای آن می‌افتاد.
+   * حالا یک ردیف flex است: آیکن و ورودی کنار هم، هر دو داخل یک کادر واحد.
+   */
   const searchBar = (
-    <div className="relative mb-2" dir="rtl">
-      <Search className="pointer-events-none absolute top-1/2 start-2.5 size-3.5 -translate-y-1/2 text-zinc-500" aria-hidden />
+    <div
+      dir="rtl"
+      data-settings-searchbar
+      className="mb-2 flex h-9 items-center gap-2 rounded-xl border border-zinc-700/80 bg-zinc-900/90 px-3 transition focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500/30"
+    >
+      <Search className="size-3.5 shrink-0 text-zinc-400" aria-hidden />
       <input
         type="search"
         value={query}
@@ -594,14 +642,14 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
         placeholder="جستجو در تنظیمات…"
         aria-label="جستجو در تنظیمات"
         data-settings-search
-        className="h-8 w-full rounded-lg border border-zinc-700 bg-zinc-900 ps-8 pe-8 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+        className="h-full w-full min-w-0 flex-1 border-0 bg-transparent text-xs text-zinc-100 outline-none placeholder:text-zinc-500"
       />
       {normalizedQuery ? (
         <button
           type="button"
           onClick={() => setQuery("")}
           aria-label="پاک کردن جستجو"
-          className="absolute top-1/2 end-1.5 grid size-5 -translate-y-1/2 place-items-center rounded-md text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+          className="grid size-5 shrink-0 place-items-center rounded-md text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
         >
           <X className="size-3.5" aria-hidden />
         </button>
@@ -777,8 +825,7 @@ function FieldsWithActions({ children }: { children: ReactNode }) {
             title="کپی استایل این بلاک"
             className={actionButtonClass}
           >
-            <Copy className="size-3 shrink-0" aria-hidden />
-            کپی استایل
+            کپی سبک
           </button>
           <button
             type="button"

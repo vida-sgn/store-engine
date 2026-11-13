@@ -17,7 +17,7 @@
   --color-page: var(--page);
   --color-ink: var(--ink);
   --color-surface: var(--surface);
-  --font-display: var(--theme-display);
+  --font-display: var(--theme-display, var(--font-vazirmatn));
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -72,7 +72,15 @@
   --page: #f4f4f5;
   --ink: #18181b;
   --surface: #ffffff;
-  --theme-display: var(--font-sans);
+  /*
+    Round O: نام صریح فونت تیترِ مدرن. Vazirmatn از next/font با متغیر
+    `--font-sans` روی <html> می‌آید؛ این alias همان را با نام معنادار
+    `--font-vazirmatn` در دسترس می‌گذارد تا `--font-display` و تم‌ها به آن
+    اشاره کنند (به‌جای فونت‌های نسخ/مرکزی قدیمی که تیترها را شبیه روزنامه
+    می‌کردند).
+  */
+  --font-vazirmatn: var(--font-sans);
+  --theme-display: var(--font-vazirmatn);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -727,10 +735,61 @@
 }
 [data-builder-dark="true"] [data-action-grid] > button {
   min-width: 0;
+  height: 32px;
   padding-inline: 6px;
   font-size: 11px;
-  line-height: 1.5;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* ==========================================================================
+   Round O — نوار جستجوی پنل تنظیمات (Glitch B)
+   --------------------------------------------------------------------------
+   قبلاً آیکن ذره‌بین با `absolute` بیرون از کادر ورودی می‌افتاد (بالای آن) و
+   خطای دیداری می‌ساخت. حالا کادر جستجو یک ردیف flex است و آیکن/ورودی کنار هم
+   می‌نشینند. اما CSS خودِ Puck برای هر `input[type="search"]` پس‌زمینه و
+   حاشیهٔ `!important` می‌گذارد؛ این قاعده ورودیِ داخل نوار جستجو را شفاف
+   می‌کند تا فقط کادر بیرونی (که خودمان استایل داده‌ایم) دیده شود.
+   ========================================================================== */
+[data-builder-dark="true"] [data-settings-searchbar] input[type="search"],
+[data-builder-dark="true"] [data-settings-searchbar] input[type="search"]:hover,
+[data-builder-dark="true"] [data-settings-searchbar] input[type="search"]:focus,
+[data-builder-dark="true"] [data-settings-searchbar] input[type="search"]:focus-visible {
+  height: 100% !important;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #f4f4f5 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+[data-builder-dark="true"] [data-settings-searchbar] input[type="search"]::placeholder {
+  color: #71717a !important;
+}
+/* حذف دکمهٔ پیش‌فرض پاک‌کردن مرورگر؛ دکمهٔ خودمان را داریم */
+[data-builder-dark="true"] [data-settings-searchbar] input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* ==========================================================================
+   Round O — هدر فروشگاه: ناوبری تک‌خطی و بدون اسکرول‌بار
+   ========================================================================== */
+/* هیچ لینک ناوبری هدر نباید دو خطی شود (منوی تم‌ها و هدر مارکت) */
+[data-store-header] nav a,
+[data-store-header] nav button {
+  white-space: nowrap;
+}
+/* ردیف افقی دسته‌ها بدون نوار اسکرول دیده شود */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }

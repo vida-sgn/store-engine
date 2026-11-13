@@ -16,7 +16,7 @@ export interface ThemeDef {
   /** زمینه کارت‌ها و پنل‌ها */
   surface?: string;
   /** متغیر فونت تیتر از lib/fonts؛ بدون آن تیترها هم Vazirmatn هستند */
-  displayFont?: "--font-naskh" | "--font-kufi" | "--font-markazi" | "--font-lalezar";
+  displayFont?: "--font-kufi" | "--font-lalezar";
   dark?: boolean;
 }
 
@@ -43,7 +43,7 @@ export const themes: Record<ThemeId, ThemeDef> = {
     brand: "#111111",
     brandInk: "#7a1f2b",
     page: "#ffffff",
-    displayFont: "--font-naskh",
+    // Round O: فونت نسخ (Noto Naskh) حذف شد؛ تیترها با Vazirmatn مدرن رندر می‌شوند
   },
   pixel: {
     id: "pixel",
@@ -66,7 +66,7 @@ export const themes: Record<ThemeId, ThemeDef> = {
     brand: "#c2185b",
     brandInk: "#3a1f2b",
     page: "#fff6f4",
-    displayFont: "--font-markazi",
+    // Round O: فونت مرکزی (Markazi serif) حذف شد؛ تیترها Vazirmatn مدرن
   },
   sabzineh: {
     id: "sabzineh",
@@ -180,6 +180,6 @@ export function themeVars(theme: ThemeDef, overrides?: { brand?: string; brandIn
     "--page": theme.page,
     "--ink": theme.ink ?? "#18181b",
     "--surface": theme.surface ?? "#ffffff",
-    "--theme-display": theme.displayFont ? `var(${theme.displayFont})` : "var(--font-sans)",
+    "--theme-display": theme.displayFont ? `var(${theme.displayFont})` : "var(--font-vazirmatn)",
   };
 }
