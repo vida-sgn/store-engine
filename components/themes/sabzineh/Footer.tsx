@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getCatalog } from "@/lib/catalog";
+import { loadCatalogData } from "@/lib/catalog/remote";
 
 /** پاورقی سبزینه: ساعت‌های ارسال، دسته‌ها و راه‌های تماس روی زمینه سبز تیره */
-export function SabzinehFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
-  const { categories } = getCatalog(shopSlug);
+export async function SabzinehFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
+  const { categories } = await loadCatalogData(shopSlug);
   return (
     <footer className="mt-16 bg-[#17301f] text-[#cfe3d3]">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-4 py-12 text-sm md:grid-cols-4">

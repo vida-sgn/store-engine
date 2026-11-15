@@ -9,6 +9,10 @@ export interface Category {
 
 /** یک گزینه قابل انتخاب کالا: نسخه گجت، حجم محصول آرایشی، وزن خوراکی و … */
 export interface ProductVariant {
+  /** شناسه تنوع در بک‌اند؛ کاتالوگ‌های نمونه ندارند */
+  id?: number;
+  /** موجودی همین تنوع (فقط کاتالوگ بک‌اند) */
+  stock?: number;
   name: string;
   note?: string;
   /** قیمت این گزینه؛ اگر نباشد همان قیمت کالا */
@@ -17,6 +21,14 @@ export interface ProductVariant {
 
 export interface Product {
   id: number;
+  /** فیلدهای کاتالوگ بک‌اند: نامک، کد کالا و تنوعی که «افزودن به سبد» می‌خرد */
+  slug?: string;
+  sku?: string;
+  variantId?: number;
+  /** قیمت استعلامی؛ خرید آنلاین ندارد */
+  inquiry?: boolean;
+  /** شناسه محتوای استخراج‌شده سایت فعلی برای همین کالا (از روی کد کالا پیدا می‌شود) */
+  legacyId?: number;
   title: string;
   image: string;
   /** قیمت نهایی (تومان) */

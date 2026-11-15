@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RenderPuck } from "@/components/puck/render-puck";
 import type { PageData } from "@/components/storefront/page-data";
-import { getCatalog } from "@/lib/catalog";
+import { loadCatalog } from "@/lib/catalog/remote";
 import { loadComparePage, loadListingPage, loadProductPage } from "@/lib/page-context";
 import { getPageData, getPageTitle } from "@/lib/page-store";
-import { resolveShop } from "@/lib/shops";
+import { findShop } from "@/lib/shop-lookup";
 import { getDefaultPage } from "@/lib/templates";
 import { getShopThemeId } from "@/lib/theme-store";
 
@@ -38,11 +38,11 @@ async function resolveRoute(
     return pageData ? { pageId: "product", pageData } : null;
   }
   if (segment === "category" || segment === "search") {
-    const pageData = loadListingPage(shopSlug, segment, param, query);
+    const pageData = await loadListingPage(shopSlug, segment, param, query);
     return pageData ? { pageId: "category", pageData } : null;
   }
   if (segment === "compare") {
-    return { pageId: "compare", pageData: loadComparePage(shopSlug, query) };
+    return { pageId: "compare", pageData: await loadComparePage(shopSlug, query) };
   }
   return { pageId: segment, pageData: null };
 }
@@ -53,7 +53,7 @@ async function loadPuckPage(shopSlug: string, pageId: string) {
 
 export async function generateMetadata({ params, searchParams }: StorefrontPageProps): Promise<Metadata> {
   const { shopSlug, slug } = await params;
-  const shopTitle = resolveShop(shopSlug)?.title ?? "فروشگاه";
+  const shopTitle = (await findShop(shopSlug))?.title ?? "فروشگاه";
   const route = await resolveRoute(shopSlug, slug, await searchParams);
   const pageData = route?.pageData;
 
@@ -68,7 +68,7 @@ export async function generateMetadata({ params, searchParams }: StorefrontPageP
       title:
         pageData.categorySlug === null
           ? `جستجوی «${pageData.query}»`
-          : getCatalog(shopSlug).getCategory(pageData.categorySlug)?.title ?? "همه کالاها",
+          : (await loadCatalog((await findShop(shopSlug))?.slug ?? shopSlug)).getCategory(pageData.categorySlug)?.title ?? "همه کالاها",
     };
   }
 
@@ -81,7 +81,7 @@ export async function generateMetadata({ params, searchParams }: StorefrontPageP
 
 export default async function StorefrontPage({ params, searchParams }: StorefrontPageProps) {
   const { shopSlug, slug } = await params;
-  const shop = resolveShop(shopSlug);
+  const shop = await findShop(shopSlug);
 
   if (!shop) {
     notFound();

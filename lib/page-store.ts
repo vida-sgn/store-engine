@@ -1,36 +1,56 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Data } from "@measured/puck";
+import { backendFetch, isUnavailable } from "./backend";
 import { resolveShop } from "./shops";
 
 /**
- * ذخیره‌گاه فایل‌محور برای JSON صفحات منتشرشده (`.data/pages`).
- * جایگزین موقت localStorage است تا ویتترین بتواند سمت سرور (SDUI واقعی)
- * همان داده‌ای را رندر کند که ادمین منتشر کرده؛ در نسخه نهایی
- * این ماژول با بک‌اند Go جایگزین می‌شود.
+ * ذخیره‌گاه JSON صفحات منتشرشده.
+ * منبع اصلی بک‌اند Go است (ماژول pagebuilder با کش Redis). فقط فروشگاه‌هایی که در بک‌اند
+ * وجود ندارند (فروشگاه‌های نمایشی تم‌ها) از ذخیره‌گاه فایل‌محور `.data/pages` استفاده می‌کنند.
  */
 const DATA_DIR = path.join(process.cwd(), ".data", "pages");
 
+const slugOf = (shop: string) => resolveShop(shop)?.slug ?? shop;
+
 function pageFilePath(shop: string, pageId: string): string {
-  // ادمین با id و ویتترین با slug صدا می‌زند؛ هر دو باید به یک فایل برسند
-  shop = resolveShop(shop)?.slug ?? shop;
   // کلیدها فقط حروف، عدد و خط تیره؛ تا هر ورودی دیگری مسیر فایل را دستکاری نکند
-  const key = `${shop}-${pageId}`.replace(/[^a-zA-Z0-9_-]/g, "");
+  const key = `${slugOf(shop)}-${pageId}`.replace(/[^a-zA-Z0-9_-]/g, "");
   return path.join(DATA_DIR, `${key}.json`);
 }
 
-export async function getPageData(shop: string, pageId: string): Promise<Data | null> {
+async function readPageFile(shop: string, pageId: string): Promise<Data | null> {
   try {
-    const raw = await readFile(pageFilePath(shop, pageId), "utf8");
-    return JSON.parse(raw) as Data;
+    return JSON.parse(await readFile(pageFilePath(shop, pageId), "utf8")) as Data;
   } catch {
     return null;
   }
 }
 
-export async function savePageData(shop: string, pageId: string, data: Data): Promise<void> {
-  await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(pageFilePath(shop, pageId), JSON.stringify(data, null, 2), "utf8");
+export async function getPageData(shop: string, pageId: string): Promise<Data | null> {
+  const res = await backendFetch<Data>(slugOf(shop), `/store/pages/${encodeURIComponent(pageId)}`);
+  if (res.data) return res.data;
+  // فروشگاه در بک‌اند هست ولی این صفحه منتشر نشده: قالب پیش‌فرض نمایش داده می‌شود
+  if (!isUnavailable(res)) return null;
+  return readPageFile(shop, pageId);
+}
+
+export type SaveResult = { ok: true } | { ok: false; status: number; message: string };
+
+/**
+ * انتشار صفحه. cookie نشست ادمین است که مرورگر فرستاده؛ بک‌اند با همان دسترسی «صفحه‌ساز» را
+ * بررسی می‌کند.
+ */
+export async function savePageData(shop: string, pageId: string, data: Data, cookie: string | null): Promise<SaveResult> {
+  const res = await backendFetch(slugOf(shop), `/admin/pages/${encodeURIComponent(pageId)}`, { method: "PUT", body: JSON.stringify(data), cookie });
+  if (res.status >= 200 && res.status < 300) return { ok: true };
+  if (res.code === "tenant_not_found") {
+    await mkdir(DATA_DIR, { recursive: true });
+    await writeFile(pageFilePath(shop, pageId), JSON.stringify(data, null, 2), "utf8");
+    return { ok: true };
+  }
+  // بک‌اند خاموش یا دسترسی ناکافی: صفحه ذخیره نشده و باید به کاربر گفته شود
+  return { ok: false, status: res.status || 503, message: res.message ?? "ذخیره صفحه انجام نشد" };
 }
 
 /** اعتبارسنجی حداقلی برای بدنه‌ای که ادعای Puck Data بودن دارد. */
@@ -49,13 +69,14 @@ export function getPageTitle(data: Data): string | undefined {
 }
 
 /** شناسه صفحه‌هایی که برای این فروشگاه منتشر شده‌اند (برای فهرست صفحه‌ها در پنل ادمین) */
-export async function listPublishedPages(shop: string): Promise<string[]> {
-  const slug = resolveShop(shop)?.slug ?? shop;
+export async function listPublishedPages(shop: string, cookie: string | null): Promise<string[]> {
+  const slug = slugOf(shop);
+  const res = await backendFetch<{ data: { slug: string }[] }>(slug, "/admin/pages", { cookie });
+  if (res.data) return res.data.data.map((p) => p.slug);
+  if (!isUnavailable(res)) return [];
   try {
     const files = await readdir(DATA_DIR);
-    return files
-      .filter((f) => f.startsWith(`${slug}-`) && f.endsWith(".json"))
-      .map((f) => f.slice(slug.length + 1, -".json".length));
+    return files.filter((f) => f.startsWith(`${slug}-`) && f.endsWith(".json")).map((f) => f.slice(slug.length + 1, -".json".length));
   } catch {
     return [];
   }

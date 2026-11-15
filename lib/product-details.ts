@@ -26,6 +26,13 @@ export interface ProductDetails {
  */
 const details = raw as unknown as Record<string, ProductDetails>;
 
+const idByCode = new Map(Object.entries(details).map(([id, d]) => [d.code.toLowerCase(), Number(id)]));
+
+/** شناسه قدیمی کالا از روی کد کالا؛ پل بین کاتالوگ بک‌اند و محتوای استخراج‌شده سایت فعلی */
+export function legacyIdForCode(code: string): number | undefined {
+  return code ? idByCode.get(code.toLowerCase()) : undefined;
+}
+
 export function getProductDetails(id: number): ProductDetails | null {
   return details[id] ?? null;
 }

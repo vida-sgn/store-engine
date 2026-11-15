@@ -1,5 +1,6 @@
 import type { ComparePageData, ListingPageData, ProductPageData } from "@/components/storefront/page-data";
-import { getCatalog, sortOptions, type Product, type SortKey } from "./catalog";
+import { sortOptions, type Product, type SortKey } from "./catalog";
+import { loadCatalog } from "./catalog/remote";
 import { recordPriceHistory } from "./price-history";
 import { getProductDetails, type ProductDetails } from "./product-details";
 import { resolveShop } from "./shops";
@@ -7,28 +8,31 @@ import { resolveShop } from "./shops";
 const slugOf = (shop: string) => resolveShop(shop)?.slug ?? shop;
 
 /**
- * جزئیات صفحه محصول: مثلث مارکت از فایل استخراج‌شده سایت فعلی می‌خواند و
- * کاتالوگ‌های نمونه تم‌ها جزئیات را روی خود کالا دارند.
+ * جزئیات صفحه محصول. فیلدهای خود کالا (که ادمین در پنل ویرایش می‌کند) اولویت دارند؛ محتوای
+ * استخراج‌شده سایت فعلی مثلث مارکت فقط بخش‌هایی را پر می‌کند که بک‌اند هنوز ندارد
+ * (توضیحات ساخت‌یافته و ویدئوها) یا خالی مانده‌اند.
  */
 function detailsFor(shopSlug: string, product: Product): ProductDetails {
-  const extracted = shopSlug === "mosalas" ? getProductDetails(product.id) : null;
-  if (extracted) return extracted;
+  // کالای بک‌اند با کد کالا به محتوای قدیمی وصل می‌شود؛ کالای کاتالوگ نمونه (بدون کد) با شناسه
+  const legacyId = product.legacyId ?? (product.sku === undefined ? product.id : undefined);
+  const extracted = shopSlug === "mosalas" && legacyId ? getProductDetails(legacyId) : null;
+  const images = product.images?.length ? product.images : extracted?.images.length ? extracted.images : [product.image];
   return {
-    code: "",
-    titleEn: "",
-    images: product.images?.length ? product.images : [product.image],
-    summary: product.summary ?? "",
-    highlights: product.highlights ?? [],
-    specs: product.specs ?? [],
-    content: [],
-    videos: [],
+    code: product.sku ?? extracted?.code ?? "",
+    titleEn: extracted?.titleEn ?? "",
+    images,
+    summary: product.summary || extracted?.summary || "",
+    highlights: product.highlights?.length ? product.highlights : (extracted?.highlights ?? []),
+    specs: product.specs?.length ? product.specs : (extracted?.specs ?? []),
+    content: extracted?.content ?? [],
+    videos: extracted?.videos ?? [],
   };
 }
 
 /** داده صفحه محصول برای قالب Puck؛ هم ویتترین و هم پیش‌نمایش صفحه‌ساز از این می‌خوانند */
 export async function loadProductPage(shop: string, id: number): Promise<ProductPageData | null> {
   const slug = slugOf(shop);
-  const catalog = getCatalog(slug);
+  const catalog = await loadCatalog(slug);
   const product = catalog.getProduct(id);
   if (!product) return null;
   const category = product.categories[0];
@@ -45,9 +49,9 @@ export async function loadProductPage(shop: string, id: number): Promise<Product
 }
 
 /** داده صفحه مقایسه از روی `?ids=`؛ مشخصات فنی فقط سمت سرور در دسترس است */
-export function loadComparePage(shop: string, params: Record<string, string | string[] | undefined>): ComparePageData {
+export async function loadComparePage(shop: string, params: Record<string, string | string[] | undefined>): Promise<ComparePageData> {
   const slug = slugOf(shop);
-  const catalog = getCatalog(slug);
+  const catalog = await loadCatalog(slug);
   const raw = Array.isArray(params.ids) ? params.ids[0] : params.ids ?? "";
   const ids = [...new Set(raw.split(",").map(Number).filter(Boolean))].slice(0, 4);
   const items = ids.flatMap((id) => {
@@ -58,29 +62,33 @@ export function loadComparePage(shop: string, params: Record<string, string | st
 }
 
 /** نمونه پیش‌فرض پیش‌نمایش در صفحه‌ساز: کالایی که گالری و مشخصات کامل دارد */
-export function previewProductId(shop: string): number {
+export async function previewProductId(shop: string): Promise<number> {
   const slug = slugOf(shop);
-  return slug === "mosalas" ? 177 : getCatalog(slug).products[0]?.id ?? 0;
+  const catalog = await loadCatalog(slug);
+  // ۱۷۷ ماساژور تفنگی است که گالری، ویدئو و مشخصات کامل دارد
+  return (slug === "mosalas" ? catalog.getProduct(177)?.id : undefined) ?? catalog.products[0]?.id ?? 0;
 }
 
 /** چند کالای نمونه برای پیش‌نمایش صفحه مقایسه */
-export function previewCompareIds(shop: string): string {
+export async function previewCompareIds(shop: string): Promise<string> {
   const slug = slugOf(shop);
-  return slug === "mosalas" ? "177,147,140" : getCatalog(slug).products.slice(0, 3).map((p) => p.id).join(",");
+  const catalog = await loadCatalog(slug);
+  const preferred = slug === "mosalas" ? [177, 147, 140].flatMap((id) => catalog.getProduct(id) ?? []) : [];
+  return (preferred.length ? preferred : catalog.products.slice(0, 3)).map((p) => p.id).join(",");
 }
 
 type Params = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value) ?? "";
 
-export function loadListingPage(
+export async function loadListingPage(
   shop: string,
   kind: "category" | "search",
   categorySlug: string | undefined,
   params: Params
-): ListingPageData | null {
+): Promise<ListingPageData | null> {
   const isSearch = kind === "search";
   const slug = isSearch ? null : categorySlug || "all";
-  if (slug && slug !== "all" && !getCatalog(slugOf(shop)).getCategory(slug)) return null;
+  if (slug && slug !== "all" && !(await loadCatalog(slugOf(shop))).getCategory(slug)) return null;
   const sort = first(params.sort);
   return {
     kind: "listing",

@@ -12,6 +12,7 @@ import { STYLE_PRESETS } from "@/components/puck/blocks/shared";
 import { PageDataProvider, type PageData } from "@/components/storefront/page-data";
 import { StoreProvider } from "@/components/storefront/store-context";
 import { getCatalog } from "@/lib/catalog";
+import type { CatalogData } from "@/lib/catalog/remote";
 import { displayFontClasses } from "@/lib/fonts";
 import { resolveShop, shopTheme, shopThemeVars, type Shop, type ShopTheme } from "@/lib/shops";
 import { themes, type ThemeId } from "@/lib/themes";
@@ -1013,6 +1014,21 @@ export default function BuilderPage() {
   const [preview, setPreview] = useState<{ key: string; data: PageData | null } | null>(null);
   const previewKey = `${pageId}/${previewProduct ?? ""}`;
   const shopKey = shop?.slug ?? shopId;
+  // کاتالوگ واقعی فروشگاه (از بک‌اند)؛ تا رسیدنش بلاک‌ها با کاتالوگ نمونه رندر می‌شوند
+  const [catalogData, setCatalogData] = useState<CatalogData | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/catalog/${shopKey}`)
+      .then(async (res) => (res.ok ? ((await res.json()) as CatalogData) : null))
+      .catch(() => null)
+      .then((data) => {
+        if (!cancelled && data) setCatalogData(data);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [shopKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1094,7 +1110,7 @@ export default function BuilderPage() {
 
   return (
     <div className="relative h-screen w-full" dir="rtl" data-builder-dark="true">
-      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay} themeId={shop?.themeId}>
+      <StoreProvider shopSlug={shop?.slug ?? shopId} shopTitle={shop?.title ?? "فروشگاه"} snappPay={shop?.snappPay} themeId={shop?.themeId} catalogData={catalogData ?? undefined}>
         <PageDataProvider value={pageData}>
           <Puck
             config={activeConfig}
@@ -1191,7 +1207,7 @@ export default function BuilderPage() {
               onChange={(e) => setPreviewProduct(Number(e.target.value))}
               className="max-w-56 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs"
             >
-              {getCatalog(shop?.slug ?? shopId).products.map((p) => (
+              {(catalogData?.products ?? getCatalog(shop?.slug ?? shopId).products).map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title}
                 </option>

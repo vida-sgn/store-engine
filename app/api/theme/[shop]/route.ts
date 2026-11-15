@@ -1,7 +1,8 @@
 import type { NextRequest } from "next/server";
 import { rm } from "node:fs/promises";
 import path from "node:path";
-import { resolveShop } from "@/lib/shops";
+import { backendFetch, isUnavailable } from "@/lib/backend";
+import { findShop } from "@/lib/shop-lookup";
 import { templatePages } from "@/lib/templates";
 import { getShopThemeConfig, saveShopThemeId } from "@/lib/theme-store";
 import { isThemeId } from "@/lib/themes";
@@ -16,8 +17,15 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
 }
 
 export async function PUT(req: NextRequest, { params }: Ctx) {
-  const shop = resolveShop((await params).shop);
+  const shop = await findShop((await params).shop);
   if (!shop) return Response.json({ error: "فروشگاه پیدا نشد" }, { status: 404 });
+
+  // فروشگاهی که در بک‌اند هست فقط با نشست کارمند همان فروشگاه قابل تغییر است؛ فروشگاه‌های
+  // نمایشی فرانت‌اند (که در بک‌اند نیستند) مثل قبل آزادند
+  const me = await backendFetch<{ data: { user: { is_staff: boolean } } }>(shop.slug, "/auth/me", { cookie: req.headers.get("cookie") });
+  if (!isUnavailable(me) && !me.data?.data.user.is_staff) {
+    return Response.json({ error: "برای تغییر تم وارد پنل مدیریت شوید" }, { status: 401 });
+  }
 
   let body: Record<string, unknown>;
   try {

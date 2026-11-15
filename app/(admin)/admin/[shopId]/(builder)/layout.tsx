@@ -1,8 +1,12 @@
 import React from "react";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { listPublishedPages } from "@/lib/page-store";
-import { resolveShop } from "@/lib/shops";
+import { RegisterShop } from "@/components/admin/register-shop";
+import { findShop } from "@/lib/shop-lookup";
 import { templatePages } from "@/lib/templates";
+import { AdminProvider } from "@/components/admin/session";
 import { PageSwitcher } from "./page-switcher";
 
 const customPageLabels: Record<string, string> = {
@@ -17,8 +21,9 @@ export default async function AdminLayout({
   params,
 }: LayoutProps<"/admin/[shopId]">) {
   const { shopId } = await params;
-  const shop = resolveShop(shopId);
-  const published = await listPublishedPages(shopId);
+  const shop = await findShop(shopId);
+  if (!shop) notFound();
+  const published = await listPublishedPages(shopId, (await headers()).get("cookie"));
 
   const templateIds = new Set<string>(templatePages.map((p) => p.id));
   const pages = [
@@ -30,6 +35,9 @@ export default async function AdminLayout({
   ];
 
   return (
+    // صفحه‌ساز و تم هم پشت ورود ادمین هستند
+    <AdminProvider tenant={shop.slug} shopTitle={shop.title} basePath={`/admin/${shopId}`}>
+    <RegisterShop shop={shop}>
     <div className="flex min-h-screen flex-col bg-slate-50">
       <header
         dir="rtl"
@@ -39,6 +47,9 @@ export default async function AdminLayout({
           پنل مدیریت {shop?.title ?? "فروشگاه‌ساز"}
         </span>
         <nav className="flex min-w-0 items-center gap-4 overflow-x-auto text-sm [&>*]:shrink-0">
+          <Link href={`/admin/${shopId}`} className="text-slate-600 transition hover:text-indigo-600">
+            ← پنل مدیریت
+          </Link>
           <PageSwitcher shopId={shopId} pages={pages} />
           <Link
             href={`/admin/${shopId}/theme`}
@@ -59,5 +70,7 @@ export default async function AdminLayout({
       </header>
       <div className="flex-1">{children}</div>
     </div>
+    </RegisterShop>
+    </AdminProvider>
   );
 }

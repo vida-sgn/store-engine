@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/catalog";
+import { findShop } from "@/lib/shop-lookup";
 import { resolveShop, shops } from "@/lib/shops";
 import { getShopThemeConfig } from "@/lib/theme-store";
 import { themeList, themes } from "@/lib/themes";
@@ -13,7 +14,7 @@ function demoShopFor(themeId: string) {
 
 export default async function AdminThemePage({ params }: PageProps<"/admin/[shopId]/theme">) {
   const { shopId } = await params;
-  const shop = resolveShop(shopId);
+  const shop = await findShop(shopId);
   if (!shop) notFound();
   const config = await getShopThemeConfig(shopId);
   const active = config?.themeId ?? shop.themeId;

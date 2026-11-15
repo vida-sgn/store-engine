@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getCatalog } from "@/lib/catalog";
+import { loadCatalogData } from "@/lib/catalog/remote";
 
 /** پاورقی گلبرگ: کارت مشاوره پوست و ستون‌های لینک روی زمینه بنفش تیره */
-export function GolbargFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
-  const { categories } = getCatalog(shopSlug);
+export async function GolbargFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
+  const { categories } = await loadCatalogData(shopSlug);
   return (
     <footer className="mt-16 rounded-t-[2.5rem] bg-[#3a1f2b] text-[#f3dcd6]">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12">

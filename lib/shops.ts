@@ -57,9 +57,20 @@ export const shops: Shop[] = [
   { id: "6", slug: "sabzineh", title: "سبزینه", tagline: "سوپرمارکت آنلاین", themeId: "sabzineh", demo: true },
 ];
 
+/**
+ * فروشگاه‌هایی که از وب‌سایت ویترینو ساخته شده‌اند و در فهرست بالا نیستند. سرور بعد از پیدا
+ * کردنشان در بک‌اند (lib/shop-lookup) و مرورگر با کامپوننت RegisterShop اینجا ثبتشان می‌کند تا
+ * resolveShop همگام برای آن‌ها هم جواب بدهد.
+ */
+const dynamicShops = new Map<string, Shop>();
+
+export function rememberShop(shop: Shop): void {
+  dynamicShops.set(shop.slug, shop);
+}
+
 /** فروشگاه را هم با id و هم با slug پیدا می‌کند تا پنل ادمین و ویتترین به یک منبع برسند. */
 export function resolveShop(idOrSlug: string): Shop | undefined {
-  return shops.find((shop) => shop.id === idOrSlug || shop.slug === idOrSlug);
+  return shops.find((shop) => shop.id === idOrSlug || shop.slug === idOrSlug) ?? dynamicShops.get(idOrSlug);
 }
 
 export function shopTheme(shop: Shop): ThemeDef {

@@ -5,6 +5,18 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* پالت وب‌سایت ویترینو (صفحه‌های app/(site))؛ برگرفته از طرح «Vitrino Website» */
+  --color-v-ink: #0a0a0a;
+  --color-v-muted: #5f5e5c;
+  --color-v-sand: #f1f0ec;
+  --color-v-line: #e5e7eb;
+  --color-v-blue: #4570ff;
+  --color-v-blue-deep: #2c52e0;
+  --color-v-sky: #d6e0ff;
+  --color-v-lime: #c6ff94;
+  --color-v-orange: #ff6808;
+  --color-v-lilac: #c293f1;
+  --color-v-lilac-soft: #ebdcff;
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   /* متن برند روی زمینهٔ صفحه؛ با برند تیره روشن می‌شود (lib/themes → readableBrand) */

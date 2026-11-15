@@ -374,7 +374,30 @@ export const templatePages = [
   { id: "cart", label: "سبد خرید" },
 ] as const;
 
+/**
+ * صفحه اصلی شروع برای فروشگاه تازه‌ای که هنوز چیزی در صفحه‌ساز منتشر نکرده است: یک بنر
+ * خوش‌آمد، جدیدترین محصولات (با افزودن اولین محصول پر می‌شود) و نوار خدمات.
+ */
+const starterHome: Data = {
+  root: { props: { title: "صفحه اصلی" } },
+  content: [
+    {
+      type: "Hero",
+      props: {
+        id: "Hero-starter",
+        title: "به فروشگاه ما خوش آمدید",
+        subtitle: "این متن و همه بخش‌های صفحه را از «صفحه‌ساز» در پنل مدیریت تغییر دهید.",
+        buttonText: "مشاهده محصولات",
+        buttonLink: "category/all",
+      },
+    },
+    { type: "ProductGrid", props: { id: "ProductGrid-starter" } },
+    { type: "ServiceBar", props: { id: "ServiceBar-starter" } },
+  ],
+};
+
 const sharedTemplates: Record<string, Data> = {
+  home: starterHome,
   product: productTemplate,
   category: listingTemplate,
   favorites: favoritesTemplate,

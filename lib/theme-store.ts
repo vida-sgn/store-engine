@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { resolveShop, type Shop, type ShopTheme } from "./shops";
+import { findShop } from "./shop-lookup";
+import type { Shop, ShopTheme } from "./shops";
 import { isThemeId, type ThemeId } from "./themes";
 
 export interface StoredThemeConfig {
@@ -19,7 +20,7 @@ function sanitizeHex(val: unknown): string | undefined {
 }
 
 export async function getShopThemeConfig(shopIdOrSlug: string): Promise<StoredThemeConfig | null> {
-  const shop = resolveShop(shopIdOrSlug);
+  const shop = await findShop(shopIdOrSlug);
   if (!shop) return null;
   try {
     const raw = JSON.parse(await readFile(themeFilePath(shop), "utf8")) as Record<string, unknown>;
@@ -43,7 +44,7 @@ export async function getShopThemeId(shopIdOrSlug: string): Promise<ThemeId | nu
 
 /** فروشگاه به همراه تم و رنگ‌های سفارشی که ادمین انتخاب کرده */
 export async function resolveShopWithTheme(shopIdOrSlug: string): Promise<Shop | undefined> {
-  const shop = resolveShop(shopIdOrSlug);
+  const shop = await findShop(shopIdOrSlug);
   if (!shop) return undefined;
   const cfg = await getShopThemeConfig(shop.slug);
   return {

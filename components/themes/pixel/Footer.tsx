@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck, RotateCcw, ShieldCheck, Truck } from "lucide-react";
-import { getCatalog } from "@/lib/catalog";
+import { loadCatalogData } from "@/lib/catalog/remote";
 
 const promises = [
   { icon: BadgeCheck, title: "ضمانت اصالت کالا", text: "همه کالاها با گارانتی معتبر" },
@@ -10,8 +10,8 @@ const promises = [
 ];
 
 /** پاورقی تیره پیکسل: نوار تعهدها، ستون‌های لینک و راهنمای خرید */
-export function PixelFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
-  const { categories } = getCatalog(shopSlug);
+export async function PixelFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
+  const { categories } = await loadCatalogData(shopSlug);
   return (
     <footer className="mt-16 border-t border-white/10 bg-[#080b12] text-slate-300">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-12">

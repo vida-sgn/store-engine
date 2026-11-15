@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getCatalog } from "@/lib/catalog";
+import { loadCatalogData } from "@/lib/catalog/remote";
 
 /** پاورقی کرم‌رنگ ترمه با ستون‌های راهنما */
-export function TermeFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
-  const { categories } = getCatalog(shopSlug);
+export async function TermeFooter({ title, basePath, shopSlug }: { title: string; basePath: string; shopSlug: string }) {
+  const { categories } = await loadCatalogData(shopSlug);
   return (
     <footer className="mt-16 bg-[#f2efe9] text-[#111]">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-14 md:px-8">

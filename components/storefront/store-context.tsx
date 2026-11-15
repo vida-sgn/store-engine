@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext } from "react";
-import { getCatalog, type Catalog } from "@/lib/catalog";
+import { createContext, useContext, useMemo } from "react";
+import { createCatalog, getCatalog, type Catalog, type Category, type Product } from "@/lib/catalog";
 import type { SnappPayBranding } from "@/lib/shops";
 import type { ThemeId } from "@/lib/themes";
 
@@ -12,6 +12,8 @@ type StoreContextValue = {
   themeId: ThemeId;
   /** کاتالوگ همین فروشگاه */
   catalog: Catalog;
+  /** کاتالوگ از بک‌اند آمده و خرید واقعی (ورود، تسویه، سفارش) فعال است */
+  live: boolean;
   /** پیشوند مسیرهای ویتترین؛ لینک‌های داخل بلاک‌ها از این ساخته می‌شوند */
   basePath: string;
 };
@@ -21,6 +23,7 @@ const StoreContext = createContext<StoreContextValue>({
   shopTitle: "فروشگاه",
   themeId: "market",
   catalog: getCatalog("demo"),
+  live: false,
   basePath: "/store/demo",
 });
 
@@ -33,16 +36,31 @@ export function StoreProvider({
   shopTitle,
   snappPay,
   themeId = "market",
+  catalogData,
   children,
 }: {
+  /** داده کاتالوگ بک‌اند که سرور خوانده است؛ بدون آن کاتالوگ نمونه فرانت‌اند استفاده می‌شود */
+  catalogData?: { categories: Category[]; products: Product[]; source: "api" | "sample" };
   shopSlug: string;
   shopTitle: string;
   snappPay?: SnappPayBranding;
   themeId?: ThemeId;
   children: React.ReactNode;
 }) {
+  const value = useMemo<StoreContextValue>(
+    () => ({
+      shopSlug,
+      shopTitle,
+      snappPay,
+      themeId,
+      catalog: catalogData ? createCatalog(catalogData.categories, catalogData.products) : getCatalog(shopSlug),
+      live: catalogData?.source === "api",
+      basePath: `/store/${shopSlug}`,
+    }),
+    [shopSlug, shopTitle, snappPay, themeId, catalogData]
+  );
   return (
-    <StoreContext.Provider value={{ shopSlug, shopTitle, snappPay, themeId, catalog: getCatalog(shopSlug), basePath: `/store/${shopSlug}` }}>
+    <StoreContext.Provider value={value}>
       {children}
     </StoreContext.Provider>
   );
